@@ -14,8 +14,10 @@ import { iconBellOnTag } from '@ni/nimble-components/dist/esm/icons/bell-on';
 import { iconCheckTag } from '@ni/nimble-components/dist/esm/icons/check';
 import { iconDatabaseCheckTag } from '@ni/nimble-components/dist/esm/icons/database-check';
 import {
+    applicationBackgroundColor,
     bodyFont,
     containerBackgroundColor,
+    headerBackgroundColor,
     headlineFont,
     iconColor,
     mediumPadding,
@@ -71,6 +73,10 @@ const storyStyles = `
     .dashboard-chip-attention {
         color: var(${warningFontColor.cssCustomProperty});
         border-color: currentColor;
+    }
+
+    nimble-theme-provider[theme='light'] :is(.dashboard-chip-ready, .dashboard-chip-attention) {
+        background-color: color-mix(in oklab, var(${headerBackgroundColor.cssCustomProperty}) 10%, var(${applicationBackgroundColor.cssCustomProperty}));
     }
 
     .dashboard-chip-ready [slot='start'],
@@ -159,18 +165,74 @@ const metadata: Meta<DashboardCardArgs> = {
         </${fvDashboardCardTag}>
     `),
     argTypes: {
-        layout: { options: Object.values(FvDashboardCardLayout), control: 'inline-radio', table: { category: apiCategory.attributes } },
-        corners: { options: Object.values(FvDashboardCardCorners), control: 'inline-radio', table: { category: apiCategory.attributes } },
-        severity: { options: Object.values(FvDashboardCardSeverity), control: 'select', table: { category: apiCategory.attributes } },
-        icon: { options: ['none', 'bell', 'check'], control: 'select', table: { category: apiCategory.slots } },
-        context: { control: 'text', table: { category: apiCategory.slots } },
-        title: { control: 'text', table: { category: apiCategory.slots } },
-        subtitle: { control: 'text', table: { category: apiCategory.slots } },
-        status: { options: ['none', 'ready', 'attention'], control: 'select', table: { category: apiCategory.slots } },
-        actions: { options: ['none', 'one', 'two'], control: 'select', table: { category: apiCategory.slots } },
-        content: { name: 'default', options: ['none', 'text', 'progress', 'inset'], control: 'select', table: { category: apiCategory.slots } },
-        supporting: { control: 'text', table: { category: apiCategory.slots } },
-        footer: { control: 'text', table: { category: apiCategory.slots } }
+        layout: {
+            description: 'Selects the standard card or hero status layout. Defaults to standard.',
+            options: Object.values(FvDashboardCardLayout),
+            control: 'inline-radio',
+            table: { category: apiCategory.attributes }
+        },
+        corners: {
+            description: 'Selects rounded or square corners. Defaults to rounded.',
+            options: Object.values(FvDashboardCardCorners),
+            control: 'inline-radio',
+            table: { category: apiCategory.attributes }
+        },
+        severity: {
+            description: 'Sets the status border and icon color independently of layout. Defaults to none. Supply text to communicate status as well as color.',
+            options: Object.values(FvDashboardCardSeverity),
+            control: 'select',
+            table: { category: apiCategory.attributes }
+        },
+        icon: {
+            description: 'Optional leading icon colored by severity. Aligns with the title when context is absent. This control selects example icons.',
+            options: ['none', 'bell', 'check'],
+            control: 'select',
+            table: { category: apiCategory.slots }
+        },
+        context: {
+            description: 'Optional category label displayed above the title.',
+            control: 'text',
+            table: { category: apiCategory.slots }
+        },
+        title: {
+            description: 'Primary heading or value. Supply a heading element with the appropriate semantic level.',
+            control: 'text',
+            table: { category: apiCategory.slots }
+        },
+        subtitle: {
+            description: 'Supporting message displayed directly below the title.',
+            control: 'text',
+            table: { category: apiCategory.slots }
+        },
+        status: {
+            description: 'Status indicators beside the title. This control selects example chips; the slot accepts arbitrary elements.',
+            options: ['none', 'ready', 'attention'],
+            control: 'select',
+            table: { category: apiCategory.slots }
+        },
+        actions: {
+            description: 'Interactive controls beside the title. Assign controls directly without a layout wrapper. This control selects example buttons.',
+            options: ['none', 'one', 'two'],
+            control: 'select',
+            table: { category: apiCategory.slots }
+        },
+        content: {
+            name: 'default',
+            description: 'Primary content below the header. Wrap text in an element. This control selects example content; progress and inset styling are supplied by the story.',
+            options: ['none', 'text', 'progress', 'inset'],
+            control: 'select',
+            table: { category: apiCategory.slots }
+        },
+        supporting: {
+            description: 'Supporting metadata below the primary content.',
+            control: 'text',
+            table: { category: apiCategory.slots }
+        },
+        footer: {
+            description: 'Footer content below a separator.',
+            control: 'text',
+            table: { category: apiCategory.slots }
+        }
     },
     args: {
         layout: FvDashboardCardLayout.standard,

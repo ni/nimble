@@ -84,31 +84,52 @@ describe('FvDashboardCard', () => {
         expect(header.hidden).toBeFalse();
     });
 
-    it('updates icon alignment when context or title content changes', async () => {
+    it('hides the empty header after reconnecting and removing context and title', async () => {
         ({ element, connect, disconnect } = await setup(
             html`<${fvDashboardCardTag}>
-                <span slot="icon">Icon</span>
+                <span slot="context">Context</span>
                 <span slot="title">Title</span>
             </${fvDashboardCardTag}>`
         ));
         await connect();
         await waitForUpdatesAsync();
-        const icon = element.shadowRoot!.querySelector<HTMLElement>('.icon')!;
-        expect(icon.classList.contains('align-title')).toBeTrue();
-
-        const context = document.createElement('span');
-        context.slot = 'context';
-        element.append(context);
+        await disconnect();
+        await connect();
         await waitForUpdatesAsync();
-        expect(icon.classList.contains('align-title')).toBeFalse();
 
-        context.remove();
+        const header = element.shadowRoot!.querySelector<HTMLElement>('.header-row')!;
+        element.querySelector('[slot="context"]')!.remove();
         await waitForUpdatesAsync();
-        expect(icon.classList.contains('align-title')).toBeTrue();
+        expect(header.hidden).toBeFalse();
 
         element.querySelector('[slot="title"]')!.remove();
         await waitForUpdatesAsync();
-        expect(icon.classList.contains('align-title')).toBeFalse();
+        expect(header.hidden).toBeTrue();
+    });
+
+    it('updates the correct region when forwarded slot content changes', async () => {
+        const wrapper = await fixture(html`<div></div>`);
+        ({ connect, disconnect } = wrapper);
+        const root = wrapper.element.attachShadow({ mode: 'open' });
+        root.innerHTML = `<${fvDashboardCardTag}><slot name="card-title" slot="title"></slot></${fvDashboardCardTag}>`;
+        element = root.querySelector(fvDashboardCardTag)!;
+        await connect();
+        await waitForUpdatesAsync();
+
+        const header = element.shadowRoot!.querySelector<HTMLElement>('.header-row')!;
+        const content = element.shadowRoot!.querySelector<HTMLElement>('.content')!;
+        const title = document.createElement('span');
+        title.slot = 'card-title';
+        title.textContent = 'Forwarded title';
+        wrapper.element.append(title);
+        await waitForUpdatesAsync();
+        expect(header.hidden).toBeFalse();
+        expect(content.hidden).toBeTrue();
+
+        title.remove();
+        await waitForUpdatesAsync();
+        expect(header.hidden).toBeTrue();
+        expect(content.hidden).toBeTrue();
     });
 
     it('hides optional regions when their slots are empty and updates when content changes', async () => {

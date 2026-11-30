@@ -1,4 +1,4 @@
-import { attr, observable } from '@ni/fast-element';
+import { attr, observable, volatile } from '@ni/fast-element';
 import { DesignSystem, FoundationElement } from '@ni/fast-foundation';
 import { styles } from './styles';
 import { template } from './template';
@@ -31,12 +31,15 @@ function slotHasAssignedElements(slot: HTMLSlotElement): boolean {
  * @slot footer - Footer content.
  */
 export class FvDashboardCard extends FoundationElement {
+    /** Selects the standard card or hero status layout. */
     @attr
     public layout: FvDashboardCardLayout = FvDashboardCardLayout.standard;
 
+    /** Selects rounded or square corners. */
     @attr
     public corners: FvDashboardCardCorners = FvDashboardCardCorners.rounded;
 
+    /** Sets the status border and icon color independently of layout. */
     @attr
     public severity: FvDashboardCardSeverity = FvDashboardCardSeverity.none;
 
@@ -77,6 +80,7 @@ export class FvDashboardCard extends FoundationElement {
     public hasFooterContent = false;
 
     /** @internal */
+    @volatile
     public get hasHeaderContent(): boolean {
         return this.hasContextContent || this.hasTitleContent || this.hasSubtitleContent
             || this.hasStatusContent || this.hasActionsContent;
@@ -84,7 +88,7 @@ export class FvDashboardCard extends FoundationElement {
 
     /** @internal */
     public handleSlotChange(event: Event): boolean {
-        const slot = event.target as HTMLSlotElement;
+        const slot = event.currentTarget as HTMLSlotElement;
         const hasContent = slotHasAssignedElements(slot);
 
         switch (slot.name) {

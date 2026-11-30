@@ -20,8 +20,9 @@ const metadata: Meta = {
 export default metadata;
 
 const contentStates = [
-    ['Compact', false],
-    ['Complete', true]
+    ['Compact', false, true],
+    ['Complete', true, true],
+    ['Without context', true, false]
 ] as const;
 type ContentState = (typeof contentStates)[number];
 
@@ -35,14 +36,14 @@ const corners = Object.values(FvDashboardCardCorners);
 const layouts = Object.values(FvDashboardCardLayout);
 
 const component = (
-    [contentName, complete]: ContentState,
+    [contentName, complete, context]: ContentState,
     [widthName, width]: Width,
     cornerMode: FvDashboardCardCorners,
     layout: FvDashboardCardLayout
 ): ViewTemplate => html`
     <div style="width: ${() => width}px; margin: 8px;">
         <${fvDashboardCardTag} corners="${() => cornerMode}" layout="${() => layout}">
-            <span slot="context">Dashboard card</span>
+            ${context ? html`<span slot="context">Dashboard card</span>` : ''}
             <span slot="title">${() => `${contentName} ${widthName} ${cornerMode}`}</span>
             ${complete
                 ? html`
