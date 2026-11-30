@@ -75,7 +75,7 @@ const storyStyles = `
         border-color: currentColor;
     }
 
-    nimble-theme-provider[theme='light'] :is(.dashboard-chip-ready, .dashboard-chip-attention) {
+    nimble-theme-provider:is([theme='light'], [theme='dark']) :is(.dashboard-chip-ready, .dashboard-chip-attention) {
         background-color: color-mix(in oklab, var(${headerBackgroundColor.cssCustomProperty}) 10%, var(${applicationBackgroundColor.cssCustomProperty}));
     }
 
