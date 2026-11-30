@@ -20,9 +20,10 @@ const metadata: Meta = {
 export default metadata;
 
 const contentStates = [
-    ['Compact', false, true],
-    ['Complete', true, true],
-    ['Without context', true, false]
+    ['Compact', false, true, true],
+    ['Complete', true, true, true],
+    ['Without context', true, false, true],
+    ['Status and actions only', true, false, false]
 ] as const;
 type ContentState = (typeof contentStates)[number];
 
@@ -36,7 +37,7 @@ const corners = Object.values(FvDashboardCardCorners);
 const layouts = Object.values(FvDashboardCardLayout);
 
 const component = (
-    [contentName, complete, context]: ContentState,
+    [contentName, complete, context, title]: ContentState,
     [widthName, width]: Width,
     cornerMode: FvDashboardCardCorners,
     layout: FvDashboardCardLayout
@@ -44,13 +45,13 @@ const component = (
     <div style="width: ${() => width}px; margin: 8px;">
         <${fvDashboardCardTag} corners="${() => cornerMode}" layout="${() => layout}">
             ${context ? html`<span slot="context">Dashboard card</span>` : ''}
-            <span slot="title">${() => `${contentName} ${widthName} ${cornerMode}`}</span>
+            ${title ? html`<span slot="title">${() => `${contentName} ${widthName} ${cornerMode}`}</span>` : ''}
             ${complete
                 ? html`
                       <span slot="status">Ready</span>
                       <${iconBellOnTag} slot="icon" aria-hidden="true"></${iconBellOnTag}>
                       <${buttonTag} slot="actions">View details</${buttonTag}>
-                      <span slot="subtitle">A concise subtitle below the title.</span>
+                      ${title ? html`<span slot="subtitle">A concise subtitle below the title.</span>` : ''}
                       <p>Primary card content.</p>
                       <span slot="supporting">Updated just now</span>
                       <span slot="footer">View details</span>
@@ -62,6 +63,40 @@ const component = (
 
 export const themeMatrix: StoryFn = createMatrixThemeStory(
     createMatrix(component, [contentStates, widths, corners, layouts])
+);
+
+if (!customElements.get('dashboard-card-slot-wrapper')) {
+    customElements.define('dashboard-card-slot-wrapper', class extends HTMLElement {
+        public constructor() {
+            super();
+            this.attachShadow({ mode: 'open' }).innerHTML = `
+                <${fvDashboardCardTag}>
+                    <slot name="card-context" slot="context"></slot>
+                    <slot name="card-title" slot="title"></slot>
+                    <slot name="card-subtitle" slot="subtitle"></slot>
+                </${fvDashboardCardTag}>
+            `;
+        }
+
+        public connectedCallback(): void {
+            this.shadowRoot!.querySelector(fvDashboardCardTag)!.layout = this.getAttribute('layout') === 'hero'
+                ? FvDashboardCardLayout.hero
+                : FvDashboardCardLayout.standard;
+        }
+    });
+}
+
+export const forwardedSlotsMatrix: StoryFn = createMatrixThemeStory(
+    createMatrix(
+        (layout: FvDashboardCardLayout): ViewTemplate => html`
+            <dashboard-card-slot-wrapper layout="${() => layout}" style="display: block; width: 320px; margin: 8px;">
+                <span slot="card-context">Forwarded context</span>
+                <h2 slot="card-title">Forwarded title</h2>
+                <p slot="card-subtitle">Forwarded subtitle</p>
+            </dashboard-card-slot-wrapper>
+        `,
+        [layouts]
+    )
 );
 
 export const severityMatrix: StoryFn = createMatrixThemeStory(

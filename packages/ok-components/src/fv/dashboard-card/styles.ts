@@ -67,24 +67,24 @@ export const styles = css`
         overflow-wrap: anywhere;
     }
 
-    ::slotted([slot='context']),
-    ::slotted([slot='title']),
-    ::slotted([slot='subtitle']) {
+    slot[name='context']::slotted(*),
+    slot[name='title']::slotted(*),
+    slot[name='subtitle']::slotted(*) {
         margin: 0;
     }
 
-    .title-group ::slotted([slot='context']) {
+    slot[name='context']::slotted(*) {
         color: ${tooltipCaptionFontColor};
         font: ${tooltipCaptionFont};
         text-transform: uppercase;
     }
 
-    .title-group ::slotted([slot='title']) {
+    slot[name='title']::slotted(*) {
         color: ${bodyPlus1EmphasizedFontColor};
         font: ${bodyPlus1EmphasizedFont};
     }
 
-    .title-group ::slotted([slot='subtitle']) {
+    slot[name='subtitle']::slotted(*) {
         color: ${bodyFontColor};
         font: ${bodyFont};
     }
@@ -151,7 +151,7 @@ export const styles = css`
         box-shadow: none;
     }
 
-    :host([layout='hero']) ::slotted([slot='title']) {
+    :host([layout='hero']) slot[name='title']::slotted(*) {
         font: ${titleFont};
     }
 

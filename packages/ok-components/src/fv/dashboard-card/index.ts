@@ -86,9 +86,18 @@ export class FvDashboardCard extends FoundationElement {
             || this.hasStatusContent || this.hasActionsContent;
     }
 
+    public override connectedCallback(): void {
+        super.connectedCallback();
+        this.shadowRoot?.querySelectorAll('slot').forEach(slot => this.updateSlotContent(slot));
+    }
+
     /** @internal */
     public handleSlotChange(event: Event): boolean {
-        const slot = event.currentTarget as HTMLSlotElement;
+        this.updateSlotContent(event.currentTarget as HTMLSlotElement);
+        return true;
+    }
+
+    private updateSlotContent(slot: HTMLSlotElement): void {
         const hasContent = slotHasAssignedElements(slot);
 
         switch (slot.name) {
@@ -120,8 +129,6 @@ export class FvDashboardCard extends FoundationElement {
                 this.hasDefaultContent = hasContent;
                 break;
         }
-
-        return true;
     }
 }
 

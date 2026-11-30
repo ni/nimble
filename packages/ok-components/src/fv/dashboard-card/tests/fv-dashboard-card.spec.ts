@@ -107,6 +107,55 @@ describe('FvDashboardCard', () => {
         expect(header.hidden).toBeTrue();
     });
 
+    it('updates all regions after slot content changes while disconnected', async () => {
+        ({ element, connect, disconnect } = await setup(
+            html`<${fvDashboardCardTag}>
+                <span slot="title">Title</span>
+                <span slot="supporting">Supporting</span>
+            </${fvDashboardCardTag}>`
+        ));
+        await connect();
+        await waitForUpdatesAsync();
+        await disconnect();
+        element.querySelector('[slot="title"]')!.remove();
+        element.querySelector('[slot="supporting"]')!.remove();
+        element.insertAdjacentHTML('beforeend', `
+            <span slot="icon">Icon</span><span slot="context">Context</span>
+            <span slot="subtitle">Subtitle</span><span slot="status">Status</span>
+            <button slot="actions">Action</button><span>Content</span><span slot="footer">Footer</span>
+        `);
+        await waitForUpdatesAsync();
+        await connect();
+        await waitForUpdatesAsync();
+
+        expect(element.hasTitleContent).toBeFalse();
+        expect(element.hasSupportingContent).toBeFalse();
+        expect(element.hasIconContent).toBeTrue();
+        expect(element.hasContextContent).toBeTrue();
+        expect(element.hasSubtitleContent).toBeTrue();
+        expect(element.hasStatusContent).toBeTrue();
+        expect(element.hasActionsContent).toBeTrue();
+        expect(element.hasDefaultContent).toBeTrue();
+        expect(element.hasFooterContent).toBeTrue();
+    });
+
+    it('hides the title group when only status or actions are present', async () => {
+        ({ element, connect, disconnect } = await setup(
+            html`<${fvDashboardCardTag}><span slot="status">Ready</span></${fvDashboardCardTag}>`
+        ));
+        await connect();
+        await waitForUpdatesAsync();
+        const titleGroup = element.shadowRoot!.querySelector<HTMLElement>('.title-group')!;
+        expect(titleGroup.hidden).toBeTrue();
+
+        element.insertAdjacentHTML('beforeend', '<span slot="title">Title</span>');
+        await waitForUpdatesAsync();
+        expect(titleGroup.hidden).toBeFalse();
+        element.querySelector('[slot="title"]')!.remove();
+        await waitForUpdatesAsync();
+        expect(titleGroup.hidden).toBeTrue();
+    });
+
     it('updates the correct region when forwarded slot content changes', async () => {
         const wrapper = await fixture(html`<div></div>`);
         ({ connect, disconnect } = wrapper);
@@ -129,6 +178,14 @@ describe('FvDashboardCard', () => {
         title.remove();
         await waitForUpdatesAsync();
         expect(header.hidden).toBeTrue();
+        expect(content.hidden).toBeTrue();
+
+        await disconnect();
+        wrapper.element.append(title);
+        await waitForUpdatesAsync();
+        await connect();
+        await waitForUpdatesAsync();
+        expect(header.hidden).toBeFalse();
         expect(content.hidden).toBeTrue();
     });
 

@@ -12,7 +12,7 @@ export const template = html<FvDashboardCard>`
     <article class="card-shell ${x => (x.hasIconContent ? 'has-icon' : '')}" part="card-shell">
         <div class="icon ${x => (x.hasTitleContent && !x.hasContextContent ? 'align-title' : '')}" ?hidden="${x => !x.hasIconContent}">${slot('icon')}</div>
         <header class="header-row" ?hidden="${x => !x.hasHeaderContent}">
-            <div class="title-group">
+            <div class="title-group" ?hidden="${x => !x.hasContextContent && !x.hasTitleContent && !x.hasSubtitleContent}">
                 ${slot('context')}
                 ${slot('title')}
                 ${slot('subtitle')}
