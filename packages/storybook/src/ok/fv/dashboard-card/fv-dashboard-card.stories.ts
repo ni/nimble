@@ -15,7 +15,6 @@ import { iconCheckTag } from '@ni/nimble-components/dist/esm/icons/check';
 import { iconDatabaseCheckTag } from '@ni/nimble-components/dist/esm/icons/database-check';
 import {
     bodyFont,
-    cardBorderColor,
     containerBackgroundColor,
     headlineFont,
     iconColor,
@@ -98,22 +97,8 @@ const storyStyles = `
 
     .dashboard-progress progress {
         width: 100%;
-        height: var(${smallPadding.cssCustomProperty});
-        border: 0;
-        appearance: none;
-        background: var(${cardBorderColor.cssCustomProperty});
-    }
-
-    .dashboard-progress progress::-webkit-progress-bar {
-        background: var(${cardBorderColor.cssCustomProperty});
-    }
-
-    .dashboard-progress progress::-webkit-progress-value {
-        background: var(${warningFontColor.cssCustomProperty});
-    }
-
-    .dashboard-progress progress::-moz-progress-bar {
-        background: var(${warningFontColor.cssCustomProperty});
+        accent-color: var(${warningFontColor.cssCustomProperty});
+        pointer-events: none;
     }
 
     .dashboard-inset {

@@ -27,6 +27,7 @@ export const styles = css`
     ${display('block')}
 
     :host {
+        --ok-private-dashboard-card-status-color: initial;
         display: block;
         color: ${bodyFontColor};
         font: ${bodyFont};

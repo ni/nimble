@@ -74,6 +74,10 @@ export const severityMatrix: StoryFn = createMatrixThemeStory(
                 <${iconBellOnTag} slot="icon" aria-hidden="true"></${iconBellOnTag}>
                 <span slot="title">${() => `${layout}: ${severity}`}</span>
                 <span slot="subtitle">Status is communicated by text and color.</span>
+                <${fvDashboardCardTag} severity="none">
+                    <${iconBellOnTag} slot="icon" aria-hidden="true"></${iconBellOnTag}>
+                    <span slot="title">Nested neutral card</span>
+                </${fvDashboardCardTag}>
             </${fvDashboardCardTag}>
         `,
         [Object.values(FvDashboardCardSeverity), layouts]
