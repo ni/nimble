@@ -27,7 +27,7 @@ executes a query.
   alternatives for the current workflow.
 - The editor displays condition chips, AND/OR controls, parentheses, an
   insertion caret, and a condition-editing popover.
-- A modal confirmation dialog protects saved-query deletion.
+- A modal confirmation dialog asks before deleting a saved query.
 
 ### Related Components
 
@@ -49,8 +49,8 @@ without changing the expression.
 
 #### Editing conditions and expressions
 
-Users insert conditions at the caret using field autocomplete or the Add
-condition affordance. A condition chip opens an editor for its field, operator,
+Users insert conditions at the caret using field autocomplete or Add
+condition. A condition chip opens an editor for its field, operator,
 and operand; its remove action removes the condition. Changing a field or
 operand kind clears an incompatible value; changing an operator with the same
 field and operand kind preserves the value and revalidates it.

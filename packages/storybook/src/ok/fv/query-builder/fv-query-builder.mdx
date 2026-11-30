@@ -5,43 +5,33 @@ import * as queryBuilderStories from './fv-query-builder.stories';
 <Meta of={queryBuilderStories} />
 <Title of={queryBuilderStories} />
 
-The query builder combines the query editor with saved queries, Nigel assistance, and actions to apply or save changes. The host application supplies the fields and operators, Working query, saved queries, and asynchronous save and delete handlers. The builder keeps track of drafts. **Save** persists and applies on success; **Apply** applies without saving.
-
-The **Queries** split button opens the editor with its primary action and saved-query menu. Its label reads **Query** when **Working query** is selected, and changes to the selected saved-query name otherwise. The menu identifies the unsaved workspace as **Working query** and lists saved query names. In the Working query view, **Apply** is primary, **Save as new…** is in the action menu, and **Cancel** closes the popover while keeping the draft. In create and saved-query edit views, **Save** is primary and **Apply** is in the action menu. Save persists and applies only after the save succeeds; Apply applies without saving. The saved-query edit menu also contains **Delete**, which opens a modal confirmation dialog. Create and edit views include a name field. All views share the same active draft.
-
-Place the query builder directly in an application toolbar or a toolbar slot. It sizes to its split button and has no internal toolbar, surrounding border, or toolbar padding. The containing toolbar controls spacing and alignment. The query popover starts at up to 600px wide, stays within the viewport, and can open above the split button when space below is limited. Its contents scroll when necessary. Drag the popover header to move it, or drag its bottom corner resize handle to change its width and height; the query editor expands vertically to use the available space. For keyboard movement, focus the popover itself with Shift+Tab from its first control, then use the arrow keys; hold Shift with the arrow keys to resize instead. A focus ring identifies the focused popover. Arrow keys within form controls keep their normal behavior, and Escape closes the popover. The popover stays within the viewport while moving, scrolling, and resizing. Double-click the header to return it to its anchored position. Closing the popover also resets its position; its resized dimensions are retained. Footer actions stay together.
+Build and apply filters, manage saved queries, and request query suggestions from Nigel.
 
 <Canvas of={queryBuilderStories.configurable} />
+
+## API
+
 <Controls of={queryBuilderStories.configurable} />
+<ComponentApisLink />
 
-## Configuring the example
+## Usage
 
-Use `preset` to choose an empty, grouped, invalid, saved, or complex query. Set `query` to override the preset with a custom query document, and use `definition` to configure fields and operators.
+Place the query builder in an application toolbar or toolbar slot. It sizes to its split button and has no internal toolbar, border, or toolbar padding.
 
-The Controls panel also lets you change the saved queries, disabled state, and feature flags. Enable `persistence` to try the in-memory save and delete handlers. Enable `failFirstSave` to make the first save fail, then retry without losing the draft.
+Set `definition`, `query`, and `savedQueries` as JavaScript properties, not HTML attributes. The definition supplies fields and operators, including stable field IDs, JSON Pointer paths, and JSON Schemas for values. A query is a versioned document that can contain nested groups. The host application executes the query and is responsible for authorization and translation to its backend format.
 
-Enable `aiPreview` to show a sample generated query. Sending a Nigel prompt also shows this sample. The example does not call an AI service.
-
-## Visual tests
-
-The [builder state matrix](?path=/story/tests-ok-fv-query-builder--states-theme-matrix), [editor feature matrix](?path=/story/tests-ok-fv-query-builder--features-theme-matrix), and [menu feature matrix](?path=/story/tests-ok-fv-query-builder--menu-features-theme-matrix) test the builder across themes and backgrounds. The [editor operand matrix](?path=/story/tests-ok-fv-query-editor--operands-theme-matrix) shows open condition popovers for conditions without values, booleans, collections, ranges, array members, and custom-property values.
-
-The builder matrices use two columns and separate menu and editor configurations to keep snapshots below 16,000 CSS pixels high. Popovers stay beside their examples rather than locking to the browser viewport. With Storybook running, use `node packages/storybook/src/ok/fv/query-builder/test-query-stories.mjs` from the repository root to check story completion, selected-query state, popover containment, and capture dimensions. Pass a base URL as the first argument to test a production build.
-
-Set `BROWSER=webkit` to run the same checks in WebKit. The interaction checks cover keyboard activation and pointer clicks held across rendering frames, including Safari's non-focusing button behavior.
-
-## Portable data contract
-
-Set `definition`, `query`, and `savedQueries` as JavaScript properties, not HTML attributes. The definition specifies stable field IDs, JSON Pointer paths, JSON Schemas for values, and the values each operator accepts. A query is a versioned document that can contain nested groups. The editor keeps unfinished conditions and expressions in a `QueryEditorDraft` rather than exposing them as an executable query.
+Provide `saveHandler` and `deleteHandler` to enable saving and deleting saved queries. Listen for `query-apply` to apply a query in your application:
 
 ```ts
 import {
     fvQueryBuilderTag,
     type QueryBuilderDefinition,
+    type QueryBuilderSaveRequest,
     type QueryBuilderSavedQuery,
     type QueryDocument
 } from '@ni/ok-components/dist/esm/fv/query-builder';
 
+declare function saveQuery(request: QueryBuilderSaveRequest): Promise<QueryBuilderSavedQuery>;
 declare function deleteSavedQuery(id: string): Promise<void>;
 declare function applyToResults(query: QueryDocument, selectedId?: string): void;
 
@@ -87,11 +77,7 @@ const builder = document.createElement(fvQueryBuilderTag);
 builder.definition = definition;
 builder.query = query;
 builder.savedQueries = savedQueries;
-builder.saveHandler = async request => ({
-    id: request.id ?? 'new-query',
-    name: request.name,
-    document: request.document
-});
+builder.saveHandler = saveQuery;
 builder.deleteHandler = async id => {
     await deleteSavedQuery(id);
 };
@@ -104,19 +90,25 @@ builder.addEventListener('query-apply', event => {
 });
 ```
 
-Provide `saveHandler` and `deleteHandler` to enable save and delete actions. A save request creates or updates a saved query and contains a copy of its name and query document. The handler returns the saved record. If the promise rejects, the builder keeps the draft and shows an error so the user can retry. The host application handles authorization, IDs, permanent storage, and translation to backend query formats.
+The save handler receives a name and query document and returns the saved record. The host manages IDs and storage. If a save or delete handler rejects, the builder displays an error and retains the draft.
 
-The action split button remains available while editing. Activating Save or Apply validates the draft; an unchanged saved query is applied without another save request. The query name field is required and shows missing-name validation through Nimble's error text; persistence failures remain separate operation errors.
+### Applying and saving queries
 
-The Features Theme Matrix keeps each action split-button menu open so visual snapshots include the options available for each feature configuration.
+The **Queries** button opens the editor. Its menu lists **Working query** and saved queries. The button shows **Query** for Working query or the selected saved-query name.
 
-The saved-query menu omits its action divider when no creation, editing, or deletion actions are available for the current selection.
+**Apply** validates and applies a draft without saving it. In Working query, **Save as new…** saves a copy with a new ID. When creating or editing a saved query, **Save** saves and then applies it; **Update saved query** saves changes without applying them. An unchanged saved query can be applied without another save request. Names are required, and deleting a query requires confirmation.
 
-Unsaved edits show a dirty dot on both the saved-query menu item and the selected-query split button, including when the saved-query catalog loads asynchronously.
+The builder keeps a separate draft for each query. Switching queries applies the selected draft if it is valid; an invalid or incomplete draft remains editable without changing the applied query. Unsaved changes are marked in the menu and on the Queries button. Closing the popover keeps drafts; canceling creation restores the source selection.
 
-When the selected saved query has unsaved changes, **Save** saves those changes under the same ID and applies the saved query. **Update saved query** in the action menu saves the changes without applying them. **Apply** applies the draft without saving it. In the Working query view, **Save as new…** saves a copy with a new ID.
+If the host removes a saved query with unsaved edits, the builder keeps those edits as an **Unsaved draft** without the deleted ID. Catalog updates refresh clean selections without replacing unsaved work.
 
-All four feature flags default to `true`. The JavaScript properties `showNigelPrompt`, `allowSavedQueryCreation`, `allowSavedQueryEditing`, and `allowSavedQueryDeletion` retain their default-on behavior. HTML uses the false-by-default boolean attributes `hide-nigel-prompt`, `disable-saved-query-creation`, `disable-saved-query-editing`, and `disable-saved-query-deletion` to opt out. `showNigelPrompt` controls Nigel assistance and the generated-query preview. Creation controls new saved queries, including copies; editing controls changing names and updating existing records. Deletion remains independently available when editing is disabled, without exposing the name or update controls. Disabling creation does not prevent applying query conditions or updating existing saved queries.
+`query-apply` includes the validated document and selected saved-query ID, or `undefined` for Working query. An empty query is valid and means no filtering. `query-change` includes the draft, a validated document or `null`, the condition count (`ruleCount`), and validity. The `issues` property and `validity-change` event report invalid assignments.
+
+### Optional features
+
+The JavaScript properties `showNigelPrompt`, `allowSavedQueryCreation`, `allowSavedQueryEditing`, and `allowSavedQueryDeletion` default to `true`. To opt out in HTML, use the boolean attributes `hide-nigel-prompt`, `disable-saved-query-creation`, `disable-saved-query-editing`, and `disable-saved-query-deletion`.
+
+Creation includes saving copies; editing includes changing names and updating saved queries. Deletion can remain enabled when editing is disabled. Disabling creation does not prevent applying conditions or updating saved queries.
 
 ```ts
 builder.showNigelPrompt = false;
@@ -134,30 +126,16 @@ builder.allowSavedQueryDeletion = false;
 ></ok-fv-query-builder>
 ```
 
-Switching queries keeps the draft for the query you leave and automatically applies the selected query's draft if it is valid, including when returning to **Working query**. There is no Clear all footer action; the host can still clear the query through the component API. If the host removes a dirty saved query, its draft remains available as an **Unsaved draft**; it is no longer applied or emitted with the deleted saved-query ID. Catalog refreshes update clean selections while retaining dirty work. An incomplete or invalid draft remains available for editing without changing the applied query. **Apply** validates the draft, emits `query-apply` with the query document and selected saved-query ID (`undefined` for Working query), then closes the popover. **Save** persists first and applies only after persistence succeeds. Cancel closes without applying and keeps existing working drafts; canceling a new-query form restores its source selection.
+### Nigel assistance
 
-The builder does not execute queries. An empty query document is valid and means no filtering. Users cannot apply incomplete or invalid drafts. Malformed query assignments are rejected without replacing the working query; `issues` and `validity-change` report the error. The `query-change` event includes a copy of the draft, a validated query document or `null`, the condition count (`ruleCount`), and validity. Use `labels` to localize the builder and editor.
+When a user sends an **Ask Nigel** prompt, the builder emits `query-ai-request` with the trimmed prompt, current draft, and a valid query document or `null`. Your application can respond by setting `aiQueryPreview` to a generated query document for the user to review. The builder does not call an AI service or save generated queries.
 
-## Nigel assistance
-
-**Ask Nigel** is a ghost button in the query editor heading, 8px above the editor outline. Clicking it shows a Spright chat input below the button. Sending a prompt emits `query-ai-request` with the trimmed prompt text and a copy of the current draft. The host application can then set `aiQueryPreview` to a generated query document for review in the same popover. The builder does not call an AI service or save generated queries.
-
-The prompt placeholder combines the localized description and example so that the input has an accessible name.
-
-## Visual hierarchy
-
-The **Queries** split button uses ghost appearance. The action split button uses accent-filled appearance, with its primary action and menu alternatives kept beside the **Cancel** button. In the saved-query view, the **Name** field and **Ask Nigel** button share a row, and the chat input uses Spright styling. Delete opens a modal confirmation dialog.
-
-The query editor controls the appearance of condition chips and AND/OR controls, with a dashed preview at the caret for the next condition or logical operator. The popover has aligned content insets, 16px gaps between sections, and 8px gaps between actions. **Query conditions** uses the control-label font tokens; **Name** uses the text field's native label.
+Set `showNigelPrompt` to `false` to hide the prompt and preview. Use `labels` to localize the builder and editor.
 
 ## Accessibility
 
-Both buttons in the Queries split button support keyboard interaction. They are in a named group rather than a nested toolbar. The dropdown menu has an accessible name and identifies the selected query. The query popover is a nonmodal dialog anchored to the split button. The saved-query view has a visible label for the name field, and **Ask Nigel** exposes whether the prompt is expanded in either view.
+The Queries button and its menu support keyboard navigation. Opening the editor focuses the query input; **Edit saved query** and **Save as new…** focus the name field. Closing the popover returns focus to the Queries button. Unsaved-change indicators have accessible text, and save and delete errors are announced.
 
-Unsaved-change indicators include accessible text. The builder announces save and delete errors. The Queries button focuses the query input; **Edit saved query** and **Save as new…** focus the name field. Dismissing the popover returns focus to the Queries split button. Within the query editor, condition popovers and select dropdowns handle Escape separately from the query popover.
+Drag the popover header to move it or its bottom corner to resize it. To use the keyboard, press Shift+Tab from the first control to focus the popover, then use the arrow keys to move it or Shift+arrow keys to resize it. Double-clicking the header or closing the popover restores its anchored position. Closing retains the resized dimensions.
 
-In the popover's footer, the action split button's primary action is the first tab stop, followed by its menu toggle and **Cancel**.
-
-Moving and resizing the popover are optional conveniences. The popover is also usable in its anchored position.
-
-<ComponentApisLink />
+The [query editor documentation](?path=/docs/ok-fv-query-editor--docs) describes condition editing and keyboard interaction.

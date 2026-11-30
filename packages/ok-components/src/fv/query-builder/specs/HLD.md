@@ -21,12 +21,11 @@ the host retains control of persistence, execution, authorization, and AI.
 
 ### Component boundaries
 
-`ok-fv-query-editor` owns expression editing, validation, condition controls,
-and option resolution. It can be used without the builder. The
-`ok-fv-query-builder` composes it with the Queries menu, working and saved
-drafts, Apply/Save actions, optional Nigel prompt, and modal deletion
-confirmation. Both are FAST web components. Their public usage and events are
-documented in Storybook.
+`ok-fv-query-editor` handles expression editing, validation, condition controls,
+and option resolution. It can be used without the builder. `ok-fv-query-builder`
+adds the Queries menu, working and saved drafts, Apply and Save actions, an
+optional Nigel prompt, and a deletion confirmation dialog. Both are FAST web
+components. Their usage and events are documented in Storybook.
 
 The host supplies the definition, current query, saved-query catalog,
 localized labels, and optional resolver and persistence handlers. It maps
@@ -74,7 +73,7 @@ the editor; an invalid but well-formed draft remains inspectable.
 
 `validateDefinition` and `validateQuery` validate untrusted data and return
 structured issues. The standalone schemas describe the serialized shapes;
-runtime validation additionally checks definition-dependent field/operator
+runtime validation also checks definition-dependent field/operator
 compatibility, operands, group depth, and other constraints. JSON Schema
 Draft 2020-12 fragments are interpreted with locally registered standard
 meta-schemas; nonlocal schema references are rejected. Validation does not
@@ -110,7 +109,7 @@ The builder tracks working drafts independently of the applied document and
 reconciles them with host catalog updates. Selecting a valid draft applies it;
 invalid drafts remain editable. Host removal of a dirty saved record preserves
 its edits as an unsaved draft. Save and delete handlers return promises; errors
-are surfaced and pending work is retained. Save applies only after persistence
+are shown and pending work is retained. Save applies only after persistence
 succeeds, while Apply does not persist. Delete requires modal confirmation.
 Feature flags control Nigel and each saved-query capability independently.
 
@@ -118,7 +117,7 @@ Feature flags control Nigel and each saved-query capability independently.
 
 Component tests cover contract validation, editor and builder behavior, and
 error handling. Storybook provides configurable examples and Chromatic matrix
-stories across themes, including editor and menu states. The documented
+stories across themes, including editor and menu states. The
 `test-query-stories.mjs` browser checks exercise the stories and interactions
 in Chromium or WebKit. User-facing setup and API examples remain in the
 Storybook documentation linked above.
