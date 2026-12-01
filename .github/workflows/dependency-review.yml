@@ -15,3 +15,4 @@ jobs:
         uses: actions/dependency-review-action@v5.0.1
         with:
           comment-summary-in-pr: on-failure
+          fail-on-severity: critical
