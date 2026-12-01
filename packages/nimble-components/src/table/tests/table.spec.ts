@@ -500,7 +500,7 @@ describe('Table', () => {
             column1.groupIndex = 0;
             await waitForUpdatesAsync();
 
-            await pageObject.dispatchViewportScrollEventAsync();
+            pageObject.dispatchViewportScrollEvent();
             expect(pageObject.isRowHoverStylingEnabled()).toBeFalse();
         });
 
@@ -510,7 +510,7 @@ describe('Table', () => {
             column1.groupIndex = 0;
             await waitForUpdatesAsync();
 
-            await pageObject.dispatchViewportScrollEventAsync();
+            pageObject.dispatchViewportScrollEvent();
             await pageObject.waitForScrollingToEndAsync();
             expect(pageObject.isRowHoverStylingEnabled()).toBeTrue();
         });
