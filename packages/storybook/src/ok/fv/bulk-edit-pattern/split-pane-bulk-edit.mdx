@@ -92,6 +92,24 @@ The example uses 120 in-memory records and `BulkEditState`. It covers selection
 read-only mode, collapse, and pointer/keyboard resizing. “Fail next save” is
 demo-only.
 
+The query builder filters asset fields with Is and Is not. Text fields also
+support Contains. Status, Workspace, Location, and Model support Is one of,
+which uses a multi-select. Combine conditions with AND, OR, and groups, then
+choose Apply. Text search further narrows the results.
+
+The filter bar summarizes the applied query and result count. Click the
+summary to edit the query, or choose Clear filters to remove it without
+clearing text search. Editing or canceling a query does not change the applied
+filter. Applying an empty query removes the query filter. Filtering preserves
+selected rows and pending edits, even when those rows are hidden.
+
+The saved-query menu starts with Available assets and Battery Lab assets.
+Selecting a query applies its draft if it is valid. Save persists the query
+and applies it after a successful save; Update saved query persists changes
+without applying them. The story uses in-memory handlers for creating,
+updating, and deleting queries, so reloading restores the initial queries.
+Nigel assistance is disabled.
+
 <Canvas of={bulkEditPatternStories.splitPaneBulkEdit} />
 
 With Storybook running, run this from the repository root:
@@ -100,7 +118,7 @@ With Storybook running, run this from the repository root:
 node packages/storybook/src/ok/fv/bulk-edit-pattern/test-bulk-edit.mjs
 ```
 
-Set `STORYBOOK_URL` to check a different running Storybook instance. The check
+Set `STORYBOOK_URL` to check a different running Storybook instance. The script
 also checks accessible field names, full-height panes, the secondary pixel
 minimum, and narrow commit-bar actions.
 
