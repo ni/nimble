@@ -40,14 +40,21 @@ export const template = html<FvSplitButton>`
     ${when(
         x => x.open,
         html<FvSplitButton>`
+            <div
+                popover="manual"
+                style="position: fixed; inset: 0; width: auto; height: auto; max-width: none; max-height: none; margin: 0; padding: 0; border: 0; pointer-events: none; opacity: 0;"
+                aria-hidden="true"
+                ${ref('menuViewport')}
+            ></div>
             <${anchoredRegionTag}
                 popover="manual"
+                :viewportElement="${x => x.menuViewport ?? null}"
                 fixed-placement
                 auto-update-mode="auto"
                 horizontal-inset
                 horizontal-positioning-mode="dynamic"
                 horizontal-default-position="${x => x.menuHorizontalDefaultPosition}"
-                vertical-positioning-mode="locktodefault"
+                vertical-positioning-mode="dynamic"
                 vertical-default-position="bottom"
                 ${ref('region')}
             >

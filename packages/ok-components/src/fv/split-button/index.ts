@@ -47,6 +47,10 @@ export class FvSplitButton extends FoundationElement {
     public region?: AnchoredRegion;
 
     /** @internal */
+    @observable
+    public menuViewport?: HTMLElement;
+
+    /** @internal */
     public disabledChanged(): void {
         if (this.disabled) {
             this.setOpen(false);
@@ -55,7 +59,12 @@ export class FvSplitButton extends FoundationElement {
 
     /** @internal */
     public openChanged(): void {
-        if (!this.open) {
+        if (this.open && this.isConnected) {
+            document.addEventListener('scroll', this.viewportChangeHandler, true);
+            window.addEventListener('resize', this.viewportChangeHandler);
+        } else {
+            document.removeEventListener('scroll', this.viewportChangeHandler, true);
+            window.removeEventListener('resize', this.viewportChangeHandler);
             this.region?.removeEventListener('loaded', this.focusMenuWhenReady);
         }
         // FAST reinserts the cached conditional view after the open-state observers run.
@@ -65,9 +74,17 @@ export class FvSplitButton extends FoundationElement {
                 return;
             }
             if (this.open && !region.matches(':popover-open')) {
+                if (this.menuViewport?.isConnected && !this.menuViewport.matches(':popover-open')) {
+                    // The top layer keeps the viewport independent of transformed ancestors.
+                    this.menuViewport.showPopover();
+                }
+                this.updateMenuAvailableHeight();
                 region.showPopover();
             } else if (!this.open && region.matches(':popover-open')) {
                 region.hidePopover();
+                if (this.menuViewport?.matches(':popover-open')) {
+                    this.menuViewport.hidePopover();
+                }
             }
         }));
     }
@@ -89,6 +106,8 @@ export class FvSplitButton extends FoundationElement {
         this.removeEventListener('keydown', this.menuKeydownHandler);
         document.removeEventListener('click', this.documentClickHandler);
         document.removeEventListener('keydown', this.keydownHandler);
+        document.removeEventListener('scroll', this.viewportChangeHandler, true);
+        window.removeEventListener('resize', this.viewportChangeHandler);
         super.disconnectedCallback();
     }
 
@@ -195,6 +214,29 @@ export class FvSplitButton extends FoundationElement {
             this.querySelector<HTMLElement>('[slot="menu"]')?.focus();
         }
     };
+
+    private readonly viewportChangeHandler = (): void => {
+        if (this.updateMenuAvailableHeight()) {
+            this.region?.update();
+        }
+    };
+
+    private updateMenuAvailableHeight(): boolean {
+        const region = this.region;
+        const toggle = this.toggleButton;
+        if (!region?.isConnected || !toggle?.isConnected) {
+            return false;
+        }
+        const documentHeight = document.documentElement.clientHeight;
+        const viewportHeight = documentHeight > 0 ? documentHeight : window.innerHeight;
+        const rect = toggle.getBoundingClientRect();
+        const height = `${Math.max(0, Math.min(viewportHeight, Math.max(rect.top, viewportHeight - rect.bottom)))}px`;
+        if (region.style.getPropertyValue('--split-button-menu-available-height') === height) {
+            return false;
+        }
+        region.style.setProperty('--split-button-menu-available-height', height);
+        return true;
+    }
 
     private focusMenu(): void {
         DOM.queueUpdate(() => {

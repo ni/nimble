@@ -346,7 +346,7 @@ export const styles = css`
             flex-direction: column;
             gap: ${standardPadding};
             width: 100%;
-            max-height: min(70vh, 520px);
+            max-height: min(70vh, 520px, var(--editor-panel-available-height, 70vh));
             overflow: auto;
             padding: ${standardPadding};
             border: ${borderWidth} solid ${popupBorderColor};

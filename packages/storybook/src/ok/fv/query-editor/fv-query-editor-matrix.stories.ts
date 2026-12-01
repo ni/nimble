@@ -105,6 +105,9 @@ const openConditions: NonNullable<StoryFn['play']> = async ({ canvasElement }) =
         if (!region) {
             throw new Error('Matrix condition callout was not rendered.');
         }
+        // Keep offscreen matrix examples below their chips.
+        region.verticalPositioningMode = 'locktodefault';
+        region.update();
         if (!region.initialLayoutComplete) {
             await new Promise<void>(resolve => {
                 region.addEventListener('loaded', () => resolve(), { once: true });

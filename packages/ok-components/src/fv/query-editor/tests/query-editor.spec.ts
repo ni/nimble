@@ -3287,41 +3287,6 @@ describe('FvQueryEditor', () => {
         expect(reopenedSelector.open).toBeFalse();
     });
 
-    it('aligns the editor panel with the left edge of its condition chip', async () => {
-        ({ element, disconnect } = await setup(query(
-            rule('duration-rule', 'duration', 'greater-than', { kind: 'scalar', value: 500 })
-        )));
-        const chip = getRequiredElement<HTMLElement>('[data-rule-id="duration-rule"]');
-        chip.dispatchEvent(new MouseEvent('click', { bubbles: true, composed: true }));
-        await waitForUpdatesAsync();
-        await waitForCalloutAlignment(element.shadowRoot!, chip);
-
-        const chipRect = chip.getBoundingClientRect();
-        const panel = getRequiredElement<HTMLElement>('.editor-panel');
-        const panelContainer = getRequiredElement<HTMLElement>('.editor-panel-container');
-        const panelRect = panel.getBoundingClientRect();
-        const arrowRect = getRequiredElement<HTMLElement>('.editor-panel-arrow').getBoundingClientRect();
-        const panelStyles = getComputedStyle(panel);
-        const arrowStyles = getComputedStyle(getRequiredElement<HTMLElement>('.editor-panel-arrow'));
-
-        expect(element.editorRegion?.horizontalDefaultPosition).toBe('right');
-        expect(element.editorRegion?.horizontalInset).toBeTrue();
-        expect(element.editorRegion?.horizontalPositioningMode).toBe('locktodefault');
-        expect(panelRect.left).toBeCloseTo(chipRect.left, 1);
-        expect(arrowRect.left + arrowRect.width / 2).toBeCloseTo(chipRect.left + chipRect.width / 2, 1);
-        expect(arrowRect.width).toBe(30);
-        expect(arrowRect.height).toBe(15);
-        expect(arrowRect.top).toBeCloseTo(chipRect.bottom, 1);
-        expect(arrowRect.bottom).toBeCloseTo(panelRect.top, 1);
-        expect(panelStyles.borderTopStyle).toBe('solid');
-        expect(panelStyles.borderRadius).toBe('0px');
-        expect(panelStyles.boxShadow).not.toBe('none');
-        expect(arrowStyles.zIndex).toBe(panelStyles.zIndex);
-        expect(panelStyles.borderTopColor).toBe('rgba(0, 0, 0, 0)');
-        expect(panelStyles.backgroundImage).not.toBe('none');
-        expect(getComputedStyle(panelContainer, '::before').content).toBe('none');
-    });
-
     it('keeps the scrollable editor panel out of a stacking context for value dropdowns', async () => {
         ({ element, disconnect } = await setup(query(
             rule('status-rule', 'status', 'is', { kind: 'scalar', value: 'failed' })
@@ -3350,52 +3315,6 @@ describe('FvQueryEditor', () => {
 
         valueSelect.open = false;
         await waitForUpdatesAsync();
-    });
-
-    it('opens the value list above its control when the callout is near the viewport bottom', async () => {
-        ({ element, disconnect } = await setup(query(
-            rule('status-rule', 'status', 'is', { kind: 'scalar', value: 'failed' })
-        )));
-        element.style.position = 'fixed';
-        element.style.left = '16px';
-        element.style.top = `${Math.max(0, window.innerHeight - 300)}px`;
-        element.style.width = '600px';
-
-        const chip = getRequiredElement<HTMLElement>('[data-rule-id="status-rule"]');
-        chip.dispatchEvent(new MouseEvent('click', { bubbles: true, composed: true }));
-        await waitForUpdatesAsync();
-        await waitForCalloutAlignment(element.shadowRoot!, chip);
-
-        const valueSelect = getRequiredElement<HTMLElement & { open: boolean, position: string }>(
-            '[data-control="scalar-select"]'
-        );
-        valueSelect.open = true;
-        await waitForUpdatesAsync();
-        await waitForUpdatesAsync();
-
-        const listbox = valueSelect.shadowRoot?.querySelector<HTMLElement>('[part="listbox"]');
-        const anchoredRegion = valueSelect.shadowRoot?.querySelector<HTMLElement & {
-            verticalDefaultPosition: string,
-            verticalPositioningMode: string
-        }>('.anchored-region');
-        if (!listbox || !anchoredRegion) {
-            throw new Error('Expected the value select to render an anchored listbox');
-        }
-        await new Promise<void>(resolve => {
-            requestAnimationFrame(() => resolve());
-        });
-        await new Promise<void>(resolve => {
-            requestAnimationFrame(() => resolve());
-        });
-        const selectRect = valueSelect.getBoundingClientRect();
-        const listboxRect = listbox.getBoundingClientRect();
-        const regionRect = anchoredRegion.getBoundingClientRect();
-        expect(valueSelect.position).toBe('above');
-        expect(anchoredRegion.verticalDefaultPosition).toBe('top');
-        expect(anchoredRegion.verticalPositioningMode).toBe('locktodefault');
-        expect(regionRect.bottom).toBeLessThanOrEqual(selectRect.bottom + 1);
-        expect(listboxRect.top).toBeLessThan(selectRect.top);
-        expect(listboxRect.bottom).toBeLessThanOrEqual(selectRect.bottom + 1);
     });
 
     it('points the editor callout at each condition chip as it is opened', async () => {

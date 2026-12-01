@@ -60,4 +60,21 @@ export const editorPanelCalloutStyles = `
         border-inline: 14px solid transparent;
         border-block-end: 14px solid var(${applicationBackgroundColor.cssCustomProperty});
     }
+
+    .editor-region.top .editor-panel-container[data-has-arrow='true'] {
+        padding-block-start: 0;
+        padding-block-end: 15px;
+    }
+
+    .editor-region.top .editor-panel-container[data-has-arrow='true'] .editor-panel {
+        background-position: bottom left;
+        border-top-color: var(${popupBorderColor.cssCustomProperty});
+        border-bottom-color: transparent;
+    }
+
+    .editor-region.top .editor-panel-arrow {
+        inset-block-start: auto;
+        inset-block-end: 0;
+        transform: translateX(-50%) rotate(180deg);
+    }
 `;

@@ -58,7 +58,7 @@ export const styles = css`
         .saved-query-menu {
             box-sizing: border-box;
             width: min(320px, calc(100vw - 32px));
-            max-height: min(60vh, 480px);
+            max-height: min(60vh, 480px, max(0px, calc(var(--split-button-menu-available-height, 100vh) - ${smallPadding})));
             overflow: auto;
         }
 

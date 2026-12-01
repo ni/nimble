@@ -418,6 +418,10 @@ export class FvQueryEditor extends FoundationElement {
 
     /** @internal */
     @observable
+    public editorViewport?: HTMLElement;
+
+    /** @internal */
+    @observable
     public editorPanelElement?: HTMLElement;
 
     /** @internal */
@@ -1196,7 +1200,12 @@ export class FvQueryEditor extends FoundationElement {
 
     /** @internal */
     public handleEditorRegionLayout(): void {
-        if (this.updateEditorPanelAvailableWidth(this.activeEditorTrigger)) {
+        if (this.editorViewport?.isConnected && !this.editorViewport.matches(':popover-open')) {
+            // The top layer keeps the viewport independent of transformed ancestors.
+            this.editorViewport.showPopover();
+            this.editorRegion?.update();
+        }
+        if (this.updateEditorPanelAvailableSize(this.activeEditorTrigger)) {
             this.editorRegion?.update();
         }
         this.updateEditorPanelArrowOffset();
@@ -1843,7 +1852,7 @@ export class FvQueryEditor extends FoundationElement {
 
     private readonly editorViewportChangeHandler = (): void => {
         this.updateSuggestionsPopover();
-        if (this.updateEditorPanelAvailableWidth(this.activeEditorTrigger)) {
+        if (this.updateEditorPanelAvailableSize(this.activeEditorTrigger)) {
             this.editorRegion?.update();
         }
     };
@@ -3220,10 +3229,13 @@ export class FvQueryEditor extends FoundationElement {
 
     private updateEditorAnchor(): void {
         if (this.editorRegion) {
+            if (this.editorViewport?.isConnected && !this.editorViewport.matches(':popover-open')) {
+                this.editorViewport.showPopover();
+            }
             const anchor = this.activeEditorTrigger?.isConnected
                 ? this.activeEditorTrigger
                 : null;
-            this.updateEditorPanelAvailableWidth(anchor);
+            this.updateEditorPanelAvailableSize(anchor);
             this.editorRegion.anchorElement = anchor;
             this.editorRegion.update();
         }
@@ -3257,18 +3269,27 @@ export class FvQueryEditor extends FoundationElement {
         this.editorPanelArrowOffset = `${triggerRect.width / 2}px`;
     }
 
-    private updateEditorPanelAvailableWidth(anchor: HTMLElement | null): boolean {
+    private updateEditorPanelAvailableSize(anchor: HTMLElement | null): boolean {
         const region = this.editorRegion;
         if (!anchor?.isConnected || !region?.isConnected) {
             return false;
         }
         const documentWidth = document.documentElement.clientWidth;
         const viewportWidth = documentWidth > 0 ? documentWidth : window.innerWidth;
-        const availableWidth = `${Math.max(0, viewportWidth - anchor.getBoundingClientRect().left - 16)}px`;
-        if (region.style.getPropertyValue('--editor-panel-available-width') === availableWidth) {
+        const documentHeight = document.documentElement.clientHeight;
+        const viewportHeight = documentHeight > 0 ? documentHeight : window.innerHeight;
+        const anchorRect = anchor.getBoundingClientRect();
+        const availableWidth = `${Math.max(0, viewportWidth - anchorRect.left - 16)}px`;
+        const availableHeight = `${Math.max(0, Math.min(viewportHeight, Math.max(
+            anchorRect.top,
+            viewportHeight - anchorRect.bottom
+        )) - 15)}px`;
+        if (region.style.getPropertyValue('--editor-panel-available-width') === availableWidth
+            && region.style.getPropertyValue('--editor-panel-available-height') === availableHeight) {
             return false;
         }
         region.style.setProperty('--editor-panel-available-width', availableWidth);
+        region.style.setProperty('--editor-panel-available-height', availableHeight);
         return true;
     }
 

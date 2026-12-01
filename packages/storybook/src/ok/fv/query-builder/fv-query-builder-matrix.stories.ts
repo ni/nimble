@@ -235,3 +235,68 @@ export const menuFeaturesThemeMatrix: StoryFn = createMatrixThemeStory(html`
     </div>
 `);
 menuFeaturesThemeMatrix.play = prepareBuilders;
+
+const viewportState = states.find(state => state.view === 'saved' && !state.confirmation
+    && !state.pending && !state.error && state.persistence !== false)!;
+const viewportExample = html`
+    ${disableStorybookZoomTransform}
+    <div style="min-height: 100vh;">${component(viewportState)}</div>
+`;
+
+const prepareViewportExample: NonNullable<StoryFn['play']> = async context => {
+    context.canvasElement.querySelector('section')?.removeAttribute('inert');
+    await prepareBuilders(context);
+    const builder = context.canvasElement.querySelector<FvQueryBuilder>(fvQueryBuilderTag)!;
+    const region = builder.queryPopoverRegion!;
+    region.fixedPlacement = true;
+    region.horizontalViewportLock = true;
+    region.verticalViewportLock = true;
+    region.verticalPositioningMode = 'dynamic';
+    region.update();
+    await waitForUpdatesAsync();
+    const dialog = builder.shadowRoot?.querySelector<HTMLElement>('.query-popover');
+    if (!dialog) {
+        throw new Error('Matrix query popover was not rendered.');
+    }
+    for (let i = 0; i < 150; i++) {
+        dialog.dispatchEvent(new KeyboardEvent('keydown', {
+            key: 'ArrowDown', bubbles: true, composed: true
+        }));
+    }
+    await waitForUpdatesAsync();
+};
+
+const openViewportActionMenu: NonNullable<StoryFn['play']> = async context => {
+    await prepareViewportExample(context);
+    const button = context.canvasElement.querySelector<FvQueryBuilder>(fvQueryBuilderTag)
+        ?.shadowRoot?.querySelector<FvSplitButton>('.query-action-split-button');
+    if (!button) {
+        throw new Error('Matrix query action button was not rendered.');
+    }
+    button.handleToggleClick();
+    await waitForUpdatesAsync();
+};
+
+const openViewportCondition: NonNullable<StoryFn['play']> = async context => {
+    await prepareViewportExample(context);
+    const editor = context.canvasElement.querySelector<FvQueryBuilder>(fvQueryBuilderTag)?.queryEditor;
+    const chip = editor?.shadowRoot?.querySelector<HTMLElement>('[data-rule-id]');
+    if (!chip) {
+        throw new Error('Matrix condition chip was not rendered.');
+    }
+    chip.click();
+    await waitForUpdatesAsync();
+};
+
+export const bottomActionMenuLightTheme: StoryFn = createFixedThemeStory(viewportExample, backgroundStates[0]);
+bottomActionMenuLightTheme.play = openViewportActionMenu;
+export const bottomActionMenuColorTheme: StoryFn = createFixedThemeStory(viewportExample, backgroundStates[1]);
+bottomActionMenuColorTheme.play = openViewportActionMenu;
+export const bottomActionMenuDarkTheme: StoryFn = createFixedThemeStory(viewportExample, backgroundStates[2]);
+bottomActionMenuDarkTheme.play = openViewportActionMenu;
+export const bottomConditionLightTheme: StoryFn = createFixedThemeStory(viewportExample, backgroundStates[0]);
+bottomConditionLightTheme.play = openViewportCondition;
+export const bottomConditionColorTheme: StoryFn = createFixedThemeStory(viewportExample, backgroundStates[1]);
+bottomConditionColorTheme.play = openViewportCondition;
+export const bottomConditionDarkTheme: StoryFn = createFixedThemeStory(viewportExample, backgroundStates[2]);
+bottomConditionDarkTheme.play = openViewportCondition;
