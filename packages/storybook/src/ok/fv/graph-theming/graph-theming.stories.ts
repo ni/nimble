@@ -31,7 +31,7 @@ const renderChart = createUserSelectedThemeStory(html`
 
 const roots = new WeakMap<AbortSignal, Element>();
 const metadata: Meta = {
-    title: 'Ok/Patterns/Graph Theming',
+    title: 'Ok/Patterns/Fv Graph Theming',
     excludeStories: ['mountTanStackExample', 'mountPlotlyExample'],
     parameters: {
         chromatic: { disableSnapshot: true }

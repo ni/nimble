@@ -4,7 +4,7 @@ import { createMatrixThemeStory, sharedMatrixParameters } from '../../../utiliti
 import { mountPlotlyExample, mountTanStackExample } from './graph-theming.stories';
 
 const metadata: Meta = {
-    title: 'Tests Ok/Graph Theming',
+    title: 'Tests Ok/Fv Graph Theming',
     parameters: sharedMatrixParameters()
 };
 
