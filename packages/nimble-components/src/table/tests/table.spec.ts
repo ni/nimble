@@ -10,7 +10,10 @@ import {
     controlHeight,
     tableFitRowsHeight
 } from '../../theme-provider/design-tokens';
-import { waitForEvent } from '../../utilities/testing/component';
+import {
+    waitForEvent,
+    waitTimeout
+} from '../../utilities/testing/component';
 import {
     type Fixture,
     fixture,
@@ -2649,6 +2652,26 @@ describe('Table', () => {
             const firstRenderedRowBeforeDisconnect = getFirstRenderedRowDataIndex(largeData200);
 
             await disconnectAndReconnect();
+
+            expect(element.viewport.scrollTop).toBe(scrollTopBeforeDisconnect);
+            const firstRenderedRowAfterReconnect = getFirstRenderedRowDataIndex(largeData200);
+            expect(firstRenderedRowAfterReconnect).toBe(
+                firstRenderedRowBeforeDisconnect
+            );
+        });
+
+        // Firefox skipped, see https://github.com/ni/nimble/issues/2491
+        it('maintains scroll position if detached while scrolling and reattached after scrolling would end #SkipFirefox', async () => {
+            await setDataAndScrollToBottom(largeData200);
+            const scrollTopBeforeDisconnect = element.viewport.scrollTop;
+            const firstRenderedRowBeforeDisconnect = getFirstRenderedRowDataIndex(largeData200);
+
+            await disconnect();
+            // Exceeds the virtualizer's 250ms delay to leave the scrolling state, after which it would
+            // read the scroll position of the detached viewport
+            await waitTimeout(300);
+            await connect();
+            await waitForUpdatesAsync();
 
             expect(element.viewport.scrollTop).toBe(scrollTopBeforeDisconnect);
             const firstRenderedRowAfterReconnect = getFirstRenderedRowDataIndex(largeData200);

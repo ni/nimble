@@ -7,7 +7,10 @@ import {
     type TableRecord,
     TableRowSelectionState
 } from '../types';
-import { waitForUpdatesAsync } from '../../testing/async-helpers';
+import {
+    processUpdates,
+    waitForUpdatesAsync
+} from '../../testing/async-helpers';
 import {
     abortableRace,
     waitAbortTimer,
@@ -334,10 +337,14 @@ export class TablePageObject<T extends TableRecord> {
     /**
      * Dispatches a scroll event on the viewport without changing the scroll position,
      * which puts the table in its scrolling state.
+     * The table leaves its scrolling state 250ms after the last scroll event, which can elapse before
+     * the next animation frame on a busy machine, so the resulting updates are processed synchronously
+     * and the scrolling state can be observed as soon as this resolves.
      */
     public async dispatchViewportScrollEventAsync(): Promise<void> {
         this.tableElement.viewport.dispatchEvent(new Event('scroll'));
-        await waitForUpdatesAsync();
+        processUpdates();
+        await Promise.resolve();
     }
 
     /**
