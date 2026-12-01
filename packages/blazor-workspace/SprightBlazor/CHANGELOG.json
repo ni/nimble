@@ -2,6 +2,27 @@
   "name": "@ni/spright-blazor",
   "entries": [
     {
+      "date": "Tue, 01 Dec 2026 22:33:59 GMT",
+      "version": "5.0.5",
+      "tag": "@ni/spright-blazor_v5.0.5",
+      "comments": {
+        "patch": [
+          {
+            "author": "1588923+rajsite@users.noreply.github.com",
+            "package": "@ni/spright-blazor",
+            "commit": "cc20884f539deac7048183f2c9f974caaaf5f3d8",
+            "comment": "Update nuget dependencies"
+          },
+          {
+            "author": "beachball",
+            "package": "@ni/spright-blazor",
+            "comment": "Bump @ni/spright-components to v7.1.5",
+            "commit": "not available"
+          }
+        ]
+      }
+    },
+    {
       "date": "Thu, 19 Nov 2026 19:40:28 GMT",
       "version": "5.0.4",
       "tag": "@ni/spright-blazor_v5.0.4",

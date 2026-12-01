@@ -2,6 +2,21 @@
   "name": "@ni/nimble-components",
   "entries": [
     {
+      "date": "Tue, 01 Dec 2026 22:33:59 GMT",
+      "version": "35.17.5",
+      "tag": "@ni/nimble-components_v35.17.5",
+      "comments": {
+        "patch": [
+          {
+            "author": "1588923+rajsite@users.noreply.github.com",
+            "package": "@ni/nimble-components",
+            "commit": "cc20884f539deac7048183f2c9f974caaaf5f3d8",
+            "comment": "update npm deps"
+          }
+        ]
+      }
+    },
+    {
       "date": "Thu, 19 Nov 2026 19:40:28 GMT",
       "version": "35.17.4",
       "tag": "@ni/nimble-components_v35.17.4",

@@ -1,8 +1,17 @@
 # Change Log - @ni/ok-components
 
-<!-- This log was last generated on Tue, 01 Dec 2026 17:30:23 GMT and should not be manually modified. -->
+<!-- This log was last generated on Tue, 01 Dec 2026 22:33:59 GMT and should not be manually modified. -->
 
 <!-- Start content -->
+
+## 1.19.1
+
+Tue, 01 Dec 2026 22:33:59 GMT
+
+### Patches
+
+- Bump @ni/nimble-components to v35.17.5
+- Bump @ni/spright-components to v7.1.5
 
 ## 1.19.0
 

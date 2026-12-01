@@ -1,8 +1,17 @@
 # Change Log - @ni/ok-blazor
 
-<!-- This log was last generated on Tue, 01 Dec 2026 17:30:23 GMT and should not be manually modified. -->
+<!-- This log was last generated on Tue, 01 Dec 2026 22:33:59 GMT and should not be manually modified. -->
 
 <!-- Start content -->
+
+## 1.8.16
+
+Tue, 01 Dec 2026 22:33:59 GMT
+
+### Patches
+
+- Update nuget dependencies ([ni/nimble@cc20884](https://github.com/ni/nimble/commit/cc20884f539deac7048183f2c9f974caaaf5f3d8))
+- Bump @ni/ok-components to v1.19.1
 
 ## 1.8.15
 

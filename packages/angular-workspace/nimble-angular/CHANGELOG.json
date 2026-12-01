@@ -2,6 +2,21 @@
   "name": "@ni/nimble-angular",
   "entries": [
     {
+      "date": "Tue, 01 Dec 2026 22:33:59 GMT",
+      "version": "34.3.5",
+      "tag": "@ni/nimble-angular_v34.3.5",
+      "comments": {
+        "patch": [
+          {
+            "author": "beachball",
+            "package": "@ni/nimble-angular",
+            "comment": "Bump @ni/nimble-components to v35.17.5",
+            "commit": "not available"
+          }
+        ]
+      }
+    },
+    {
       "date": "Thu, 19 Nov 2026 19:40:28 GMT",
       "version": "34.3.4",
       "tag": "@ni/nimble-angular_v34.3.4",

@@ -1,8 +1,16 @@
 # Change Log - @ni/spright-angular
 
-<!-- This log was last generated on Thu, 19 Nov 2026 19:40:28 GMT and should not be manually modified. -->
+<!-- This log was last generated on Tue, 01 Dec 2026 22:33:59 GMT and should not be manually modified. -->
 
 <!-- Start content -->
+
+## 11.0.5
+
+Tue, 01 Dec 2026 22:33:59 GMT
+
+### Patches
+
+- Bump @ni/spright-components to v7.1.5
 
 ## 11.0.4
 

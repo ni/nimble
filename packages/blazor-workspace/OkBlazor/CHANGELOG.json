@@ -2,6 +2,27 @@
   "name": "@ni/ok-blazor",
   "entries": [
     {
+      "date": "Tue, 01 Dec 2026 22:33:59 GMT",
+      "version": "1.8.16",
+      "tag": "@ni/ok-blazor_v1.8.16",
+      "comments": {
+        "patch": [
+          {
+            "author": "1588923+rajsite@users.noreply.github.com",
+            "package": "@ni/ok-blazor",
+            "commit": "cc20884f539deac7048183f2c9f974caaaf5f3d8",
+            "comment": "Update nuget dependencies"
+          },
+          {
+            "author": "beachball",
+            "package": "@ni/ok-blazor",
+            "comment": "Bump @ni/ok-components to v1.19.1",
+            "commit": "not available"
+          }
+        ]
+      }
+    },
+    {
       "date": "Tue, 01 Dec 2026 17:30:23 GMT",
       "version": "1.8.15",
       "tag": "@ni/ok-blazor_v1.8.15",

@@ -1,8 +1,16 @@
 # Change Log - @ni/nimble-components
 
-<!-- This log was last generated on Thu, 19 Nov 2026 19:40:28 GMT and should not be manually modified. -->
+<!-- This log was last generated on Tue, 01 Dec 2026 22:33:59 GMT and should not be manually modified. -->
 
 <!-- Start content -->
+
+## 35.17.5
+
+Tue, 01 Dec 2026 22:33:59 GMT
+
+### Patches
+
+- update npm deps ([ni/nimble@cc20884](https://github.com/ni/nimble/commit/cc20884f539deac7048183f2c9f974caaaf5f3d8))
 
 ## 35.17.4
 
