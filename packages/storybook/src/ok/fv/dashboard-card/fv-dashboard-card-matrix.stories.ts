@@ -62,7 +62,11 @@ const component = (
 `;
 
 export const themeMatrix: StoryFn = createMatrixThemeStory(
-    createMatrix(component, [contentStates, widths, corners, layouts])
+    createMatrix(component, [contentStates.slice(0, 2), widths, corners, layouts])
+);
+
+export const optionalHeaderMatrix: StoryFn = createMatrixThemeStory(
+    createMatrix(component, [contentStates.slice(2), widths, corners, layouts])
 );
 
 if (!customElements.get('dashboard-card-slot-wrapper')) {
