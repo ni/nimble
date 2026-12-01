@@ -2,6 +2,21 @@
   "name": "@ni/ok-components",
   "entries": [
     {
+      "date": "Tue, 01 Dec 2026 17:30:23 GMT",
+      "version": "1.19.0",
+      "tag": "@ni/ok-components_v1.19.0",
+      "comments": {
+        "minor": [
+          {
+            "author": "1458528+fredvisser@users.noreply.github.com",
+            "package": "@ni/ok-components",
+            "commit": "aaec9321b44361e56180fc50ffd3bcd2abe08275",
+            "comment": "Add the Fv dashboard card component."
+          }
+        ]
+      }
+    },
+    {
       "date": "Thu, 19 Nov 2026 19:40:28 GMT",
       "version": "1.18.4",
       "tag": "@ni/ok-components_v1.18.4",
