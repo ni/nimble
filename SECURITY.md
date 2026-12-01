@@ -14,6 +14,6 @@ Instead, please report them by sending an email to [security@ni.com](mailto:secu
 
 ## Learn More
 
-To learn more about NI Security, please see [https://ni.com/security](https://ni.com/security)
+To learn more about NI Security, please see <https://ni.com/security>
 
 <!-- End NI SECURITY.md -->
