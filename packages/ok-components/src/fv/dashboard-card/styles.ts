@@ -168,7 +168,7 @@ export const styles = css`
         border-radius: 0;
     }
 
-    :host([severity='critical']) {
+    :host([severity='error']) {
         --ok-private-dashboard-card-status-color: ${failColor};
     }
 
@@ -184,7 +184,7 @@ export const styles = css`
         --ok-private-dashboard-card-status-color: ${passColor};
     }
 
-    :host([severity='critical']) .card-shell,
+    :host([severity='error']) .card-shell,
     :host([severity='warning']) .card-shell,
     :host([severity='information']) .card-shell,
     :host([severity='success']) .card-shell {

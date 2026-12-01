@@ -12,7 +12,7 @@ export type FvDashboardCardCorners = (typeof FvDashboardCardCorners)[keyof typeo
 
 export const FvDashboardCardSeverity = {
     none: 'none',
-    critical: 'critical',
+    error: 'error',
     warning: 'warning',
     information: 'information',
     success: 'success'

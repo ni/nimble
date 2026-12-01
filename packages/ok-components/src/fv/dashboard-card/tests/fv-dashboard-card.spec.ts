@@ -29,11 +29,11 @@ describe('FvDashboardCard', () => {
         await connect();
         element.layout = FvDashboardCardLayout.hero;
         element.corners = FvDashboardCardCorners.square;
-        element.severity = FvDashboardCardSeverity.warning;
+        element.severity = FvDashboardCardSeverity.error;
         await waitForUpdatesAsync();
         expect(element.getAttribute('layout')).toBe('hero');
         expect(element.getAttribute('corners')).toBe('square');
-        expect(element.getAttribute('severity')).toBe('warning');
+        expect(element.getAttribute('severity')).toBe('error');
     });
 
     it('keeps actions separate from status and updates optional icon and action regions', async () => {
