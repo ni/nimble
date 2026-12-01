@@ -36,8 +36,8 @@
         "@ni/eslint-config-typescript": "^5.0.6",
         "eslint": "^9.36.0",
         "eslint-plugin-jsdoc": "^65.0.2",
-        "eslint-plugin-markdown-links": "^0.9.0",
-        "eslint-plugin-markdown-preferences": "^0.42.0",
+        "eslint-plugin-markdown-links": "^0.11.0",
+        "eslint-plugin-markdown-preferences": "^0.44.0",
         "typescript-eslint": "^8.59.1",
         "globals": "^17.6.0"
     }
