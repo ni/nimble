@@ -244,7 +244,7 @@ const template = html<AssetInventory>`
 const inventories = new WeakMap<Element, AssetInventory>();
 
 const metadata: Meta = {
-    title: 'Ok/Patterns/Split Pane Bulk Edit',
+    title: 'Ok/Fv Patterns/Split Pane Bulk Edit',
     parameters: { layout: 'fullscreen' },
     render: (_args, context) => {
         const inventory = new AssetInventory();
