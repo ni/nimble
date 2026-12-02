@@ -1,8 +1,16 @@
 # Change Log - @ni/ok-react
 
-<!-- This log was last generated on Tue, 01 Dec 2026 22:33:59 GMT and should not be manually modified. -->
+<!-- This log was last generated on Wed, 02 Dec 2026 17:04:33 GMT and should not be manually modified. -->
 
 <!-- Start content -->
+
+## 0.14.17
+
+Wed, 02 Dec 2026 17:04:33 GMT
+
+### Patches
+
+- Bump @ni/ok-components to v1.19.2
 
 ## 0.14.16
 

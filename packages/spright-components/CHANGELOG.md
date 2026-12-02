@@ -1,8 +1,18 @@
 # Change Log - @ni/spright-components
 
-<!-- This log was last generated on Tue, 01 Dec 2026 22:33:59 GMT and should not be manually modified. -->
+<!-- This log was last generated on Wed, 02 Dec 2026 17:04:33 GMT and should not be manually modified. -->
 
 <!-- Start content -->
+
+## 7.1.6
+
+Wed, 02 Dec 2026 17:04:33 GMT
+
+### Patches
+
+- Switch to module resolution bundler ([ni/nimble@1303f65](https://github.com/ni/nimble/commit/1303f65baea10dc77ee0385dfe10bad9dd8bea64))
+- Bump @ni/nimble-components to v35.17.6
+- Bump @ni/nimble-tokens to v8.22.1
 
 ## 7.1.5
 
