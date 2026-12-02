@@ -15,40 +15,80 @@ export type { FvMultiSelectOption };
     standalone: false
 })
 export class OkFvMultiSelectDirective {
+    public get appearance(): DropdownAppearance {
+        return this.elementRef.nativeElement.appearance;
+    }
+
     @Input() public set appearance(value: DropdownAppearance) {
         this.renderer.setProperty(this.elementRef.nativeElement, 'appearance', value);
+    }
+
+    public get label(): string {
+        return this.elementRef.nativeElement.label;
     }
 
     @Input() public set label(value: string) {
         this.renderer.setProperty(this.elementRef.nativeElement, 'label', value);
     }
 
+    public get placeholder(): string {
+        return this.elementRef.nativeElement.placeholder;
+    }
+
     @Input() public set placeholder(value: string) {
         this.renderer.setProperty(this.elementRef.nativeElement, 'placeholder', value);
+    }
+
+    public get filterable(): boolean {
+        return this.elementRef.nativeElement.filterable;
     }
 
     @Input() public set filterable(value: BooleanValueOrAttribute) {
         this.renderer.setProperty(this.elementRef.nativeElement, 'filterable', toBooleanProperty(value));
     }
 
+    public get clearable(): boolean {
+        return this.elementRef.nativeElement.clearable;
+    }
+
     @Input() public set clearable(value: BooleanValueOrAttribute) {
         this.renderer.setProperty(this.elementRef.nativeElement, 'clearable', toBooleanProperty(value));
+    }
+
+    public get open(): boolean {
+        return this.elementRef.nativeElement.open;
     }
 
     @Input() public set open(value: BooleanValueOrAttribute) {
         this.renderer.setProperty(this.elementRef.nativeElement, 'open', toBooleanProperty(value));
     }
 
+    public get options(): FvMultiSelectOption[] {
+        return this.elementRef.nativeElement.options;
+    }
+
     @Input() public set options(value: FvMultiSelectOption[]) {
         this.renderer.setProperty(this.elementRef.nativeElement, 'options', value);
+    }
+
+    public get selectedValues(): string[] {
+        return this.elementRef.nativeElement.selectedValues;
     }
 
     @Input() public set selectedValues(value: string[]) {
         this.renderer.setProperty(this.elementRef.nativeElement, 'selectedValues', value);
     }
 
+    public get value(): string {
+        return this.elementRef.nativeElement.value;
+    }
+
     @Input() public set value(value: string) {
         this.renderer.setProperty(this.elementRef.nativeElement, 'value', value);
+    }
+
+    public get disabled(): boolean {
+        return this.elementRef.nativeElement.disabled;
     }
 
     @Input() public set disabled(value: BooleanValueOrAttribute) {

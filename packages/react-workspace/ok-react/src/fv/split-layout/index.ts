@@ -12,8 +12,8 @@ export const OkFvSplitLayout = wrap(FvSplitLayout, {
     }
 });
 export interface FvSplitLayoutInputEvent extends Event {
-    target: FvSplitLayout;
+    currentTarget: FvSplitLayout;
 }
 export interface FvSplitLayoutChangeEvent extends Event {
-    target: FvSplitLayout;
+    currentTarget: FvSplitLayout;
 }

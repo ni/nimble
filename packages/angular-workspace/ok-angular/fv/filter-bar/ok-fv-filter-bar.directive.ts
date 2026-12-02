@@ -18,20 +18,40 @@ export type { FvFilterBarDefinition, FvFilterBarEventDetail, FvFilterBarQueryDoc
     standalone: false
 })
 export class OkFvFilterBarDirective {
+    public get label(): string {
+        return this.elementRef.nativeElement.label;
+    }
+
     @Input() public set label(value: string) {
         this.renderer.setProperty(this.elementRef.nativeElement, 'label', value);
+    }
+
+    public get disabled(): boolean {
+        return this.elementRef.nativeElement.disabled;
     }
 
     @Input() public set disabled(value: BooleanValueOrAttribute) {
         this.renderer.setProperty(this.elementRef.nativeElement, 'disabled', toBooleanProperty(value));
     }
 
+    public get showClearButton(): boolean {
+        return this.elementRef.nativeElement.showClearButton;
+    }
+
     @Input() public set showClearButton(value: BooleanValueOrAttribute) {
         this.renderer.setProperty(this.elementRef.nativeElement, 'showClearButton', toBooleanProperty(value));
     }
 
+    public get query(): FvFilterBarQueryDocument {
+        return this.elementRef.nativeElement.query;
+    }
+
     @Input() public set query(value: FvFilterBarQueryDocument) {
         this.renderer.setProperty(this.elementRef.nativeElement, 'query', value);
+    }
+
+    public get definition(): FvFilterBarDefinition | undefined {
+        return this.elementRef.nativeElement.definition;
     }
 
     @Input() public set definition(value: FvFilterBarDefinition | undefined) {

@@ -23,10 +23,10 @@ const dateChange: NonNullable<ComponentProps<typeof OkFvDateTimePicker>['onChang
     const value: string = event.target.value; return value;
 };
 const layoutInput: NonNullable<ComponentProps<typeof OkFvSplitLayout>['onInput']> = event => {
-    const value: number = event.target.position; return value;
+    const value: number = event.currentTarget.position; return value;
 };
 const layoutChange: NonNullable<ComponentProps<typeof OkFvSplitLayout>['onChange']> = event => {
-    const value: number = event.target.position; return value;
+    const value: number = event.currentTarget.position; return value;
 };
 
 export { multiInput, multiChange, textInput, textChange, dateInput, dateChange, layoutInput, layoutChange };

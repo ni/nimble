@@ -16,12 +16,24 @@ export { fvDashboardCardTag, FvDashboardCardCorners, FvDashboardCardLayout, FvDa
     standalone: false
 })
 export class OkFvDashboardCardDirective {
+    public get layout(): FvDashboardCardLayout {
+        return this.elementRef.nativeElement.layout;
+    }
+
     @Input() public set layout(value: FvDashboardCardLayout) {
         this.renderer.setProperty(this.elementRef.nativeElement, 'layout', value);
     }
 
+    public get corners(): FvDashboardCardCorners {
+        return this.elementRef.nativeElement.corners;
+    }
+
     @Input() public set corners(value: FvDashboardCardCorners) {
         this.renderer.setProperty(this.elementRef.nativeElement, 'corners', value);
+    }
+
+    public get severity(): FvDashboardCardSeverity {
+        return this.elementRef.nativeElement.severity;
     }
 
     @Input() public set severity(value: FvDashboardCardSeverity) {

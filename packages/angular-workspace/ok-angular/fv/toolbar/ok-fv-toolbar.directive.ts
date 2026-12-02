@@ -11,6 +11,10 @@ export { fvToolbarTag };
     standalone: false
 })
 export class OkFvToolbarDirective {
+    public get overflowLabel(): string {
+        return this.elementRef.nativeElement.overflowLabel;
+    }
+
     @Input() public set overflowLabel(value: string) {
         this.renderer.setProperty(this.elementRef.nativeElement, 'overflowLabel', value);
     }
