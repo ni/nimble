@@ -22,7 +22,7 @@ ChipOptions
             <${toggleButtonTag}
                 class="toggle-button"
                 appearance="${ButtonAppearance.ghost}"
-                ?checked="${x => x.selected}"
+                :checked="${x => x.selected}"
                 ?disabled="${x => x.disabled}"
                 tabindex="${x => x.tabIndex ?? 0}"
                 @click="${(x, c) => x.toggleButtonClickHandler(c.event as MouseEvent)}"

@@ -90,6 +90,36 @@ describe('Chip', () => {
         ).toEqual({ selected: false });
     });
 
+    it('updates the toggle button when selection is reset programmatically', async () => {
+        element.selectable = true;
+        await waitForUpdatesAsync();
+        const pageObject = new ChipPageObject(element);
+        const toggleButton = element.shadowRoot!.querySelector<ToggleButton>(
+            '.toggle-button'
+        )!;
+
+        pageObject.clickToggleButton();
+        await waitForUpdatesAsync();
+        element.selected = false;
+        await waitForUpdatesAsync();
+
+        expect(toggleButton.checked).toBeFalse();
+        expect(toggleButton.control.getAttribute('aria-pressed')).toBe('false');
+    });
+
+    it('does not emit selected-change for programmatic selection updates', async () => {
+        element.selectable = true;
+        await waitForUpdatesAsync();
+        const changeEvent = jasmine.createSpy();
+        element.addEventListener('selected-change', changeEvent);
+
+        element.selected = true;
+        await waitForUpdatesAsync();
+
+        expect(element.selected).toBeTrue();
+        expect(changeEvent).not.toHaveBeenCalled();
+    });
+
     it('clicking chip does not toggle selected state when not selectable', async () => {
         const changeEvent = jasmine.createSpy<EventListener>();
         element.addEventListener('selected-change', changeEvent);
@@ -198,6 +228,27 @@ describe('Chip', () => {
         await waitForUpdatesAsync();
 
         expect(new ChipPageObject(element).getToggleButtonTabIndex()).toBeNull();
+    });
+
+    it('does not cancel Tab navigation when disabled while focused', async () => {
+        element.selectable = true;
+        await waitForUpdatesAsync();
+        element.disabled = true;
+        await waitForUpdatesAsync();
+        const toggleButton = element.shadowRoot!.querySelector<ToggleButton>(
+            '.toggle-button'
+        )!;
+
+        for (const shiftKey of [false, true]) {
+            const event = new KeyboardEvent('keydown', {
+                key: 'Tab',
+                shiftKey,
+                bubbles: true,
+                cancelable: true
+            });
+            toggleButton.control.dispatchEvent(event);
+            expect(event.defaultPrevented).toBeFalse();
+        }
     });
 
     it('restores default focusability when host tabindex is removed', async () => {
@@ -464,6 +515,24 @@ describe('Chip', () => {
 
             expect(removeEvent).not.toHaveBeenCalled();
         });
+    });
+
+    it('does not cancel Space keyup on the remove button', async () => {
+        element.removable = true;
+        await waitForUpdatesAsync();
+        const removeButton = element.shadowRoot!.querySelector('.remove-button')!;
+        const control = removeButton.shadowRoot!.querySelector<HTMLButtonElement>(
+            '.control'
+        )!;
+        const event = new KeyboardEvent('keyup', {
+            key: ' ',
+            bubbles: true,
+            cancelable: true
+        });
+
+        control.dispatchEvent(event);
+
+        expect(event.defaultPrevented).toBeFalse();
     });
 
     describe('title overflow', () => {

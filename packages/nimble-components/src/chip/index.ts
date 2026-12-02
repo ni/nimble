@@ -93,7 +93,7 @@ export class Chip extends FoundationElement {
     /** @internal */
     public keydownHandler(e: KeyboardEvent): boolean {
         if (this.disabled) {
-            return false;
+            return true;
         }
         switch (e.key) {
             case keyEscape:
@@ -116,7 +116,11 @@ export class Chip extends FoundationElement {
     /** @internal */
     public toggleButtonChangeHandler(event: Event): void {
         event.stopPropagation();
-        this.selected = (event.currentTarget as ToggleButton).checked;
+        const selected = (event.currentTarget as ToggleButton).checked;
+        if (this.selected === selected) {
+            return;
+        }
+        this.selected = selected;
         this.$emit('selected-change', { selected: this.selected });
     }
 
@@ -158,8 +162,9 @@ export class Chip extends FoundationElement {
     }
 
     /** @internal */
-    public handleRemoveKeyup(event: KeyboardEvent): void {
+    public handleRemoveKeyup(event: KeyboardEvent): boolean {
         event.stopPropagation();
+        return true;
     }
 }
 applyMixins(Chip, StartEnd);
