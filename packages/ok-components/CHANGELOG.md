@@ -1,8 +1,43 @@
 # Change Log - @ni/ok-components
 
-<!-- This log was last generated on Tue, 17 Nov 2026 00:03:35 GMT and should not be manually modified. -->
+<!-- This log was last generated on Tue, 01 Dec 2026 22:33:59 GMT and should not be manually modified. -->
 
 <!-- Start content -->
+
+## 1.19.1
+
+Tue, 01 Dec 2026 22:33:59 GMT
+
+### Patches
+
+- Bump @ni/nimble-components to v35.17.5
+- Bump @ni/spright-components to v7.1.5
+
+## 1.19.0
+
+Tue, 01 Dec 2026 17:30:23 GMT
+
+### Minor changes
+
+- Add the Fv dashboard card component. ([ni/nimble@aaec932](https://github.com/ni/nimble/commit/aaec9321b44361e56180fc50ffd3bcd2abe08275))
+
+## 1.18.4
+
+Thu, 19 Nov 2026 19:40:28 GMT
+
+### Patches
+
+- Fix split buttons not removing capture-phase anchored region change listener ([ni/nimble@13a3b5d](https://github.com/ni/nimble/commit/13a3b5d975f5d2dc1c4b0244b7b91f540f6de632))
+- Bump @ni/nimble-components to v35.17.4
+- Bump @ni/spright-components to v7.1.4
+
+## 1.18.3
+
+Tue, 17 Nov 2026 15:49:59 GMT
+
+### Patches
+
+- Date time picker adopts Nimble patterns for page objects, docs, popups ([ni/nimble@8787452](https://github.com/ni/nimble/commit/8787452796e537e05ce581d51864d404850f854f))
 
 ## 1.18.2
 

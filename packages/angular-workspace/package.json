@@ -55,7 +55,7 @@
     "@angular/build": "^21.2.21",
     "@angular/cli": "^21.2.21",
     "@angular/compiler-cli": "^21.2.21",
-    "@lhci/cli": "^0.15.0",
+    "@lhci/cli": "^0.16.1",
     "@ni-private/eslint-config-nimble": "*",
     "@ni-private/jasmine-extensions": "*",
     "@ni/fast-web-utilities": "^10.1.0",

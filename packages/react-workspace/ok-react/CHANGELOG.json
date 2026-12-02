@@ -2,6 +2,66 @@
   "name": "@ni/ok-react",
   "entries": [
     {
+      "date": "Tue, 01 Dec 2026 22:33:59 GMT",
+      "version": "0.14.16",
+      "tag": "@ni/ok-react_v0.14.16",
+      "comments": {
+        "patch": [
+          {
+            "author": "beachball",
+            "package": "@ni/ok-react",
+            "comment": "Bump @ni/ok-components to v1.19.1",
+            "commit": "not available"
+          }
+        ]
+      }
+    },
+    {
+      "date": "Tue, 01 Dec 2026 17:30:23 GMT",
+      "version": "0.14.15",
+      "tag": "@ni/ok-react_v0.14.15",
+      "comments": {
+        "patch": [
+          {
+            "author": "beachball",
+            "package": "@ni/ok-react",
+            "comment": "Bump @ni/ok-components to v1.19.0",
+            "commit": "not available"
+          }
+        ]
+      }
+    },
+    {
+      "date": "Thu, 19 Nov 2026 19:40:28 GMT",
+      "version": "0.14.14",
+      "tag": "@ni/ok-react_v0.14.14",
+      "comments": {
+        "patch": [
+          {
+            "author": "beachball",
+            "package": "@ni/ok-react",
+            "comment": "Bump @ni/ok-components to v1.18.4",
+            "commit": "not available"
+          }
+        ]
+      }
+    },
+    {
+      "date": "Tue, 17 Nov 2026 15:49:59 GMT",
+      "version": "0.14.13",
+      "tag": "@ni/ok-react_v0.14.13",
+      "comments": {
+        "patch": [
+          {
+            "author": "beachball",
+            "package": "@ni/ok-react",
+            "comment": "Bump @ni/ok-components to v1.18.3",
+            "commit": "not available"
+          }
+        ]
+      }
+    },
+    {
       "date": "Tue, 17 Nov 2026 00:03:35 GMT",
       "version": "0.14.12",
       "tag": "@ni/ok-react_v0.14.12",
