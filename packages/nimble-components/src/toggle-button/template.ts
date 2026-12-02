@@ -15,7 +15,7 @@ ButtonOptions
         role="button"
         part="control"
         tabindex="${x => x.resolvedTabindex}"
-        @keypress="${(x, c) => x.keypressHandler(c.event as KeyboardEvent)}"
+        @keypress="${(x, c) => (x.disabled ? true : x.keypressHandler(c.event as KeyboardEvent))}"
         @click="${(x, c) => x.clickHandler(c.event as MouseEvent)}"
         class="control ${x => (x.checked ? 'checked' : '')}"
         ${''

@@ -142,7 +142,7 @@ export class Chip extends FoundationElement {
      * outside the chip before being released. The listener is cleaned up in disconnectedCallback
      * to prevent memory leaks.
      */
-    public handleRemoveMousedown(event: MouseEvent): void {
+    public handleRemoveMousedown(event: MouseEvent): boolean {
         event.stopPropagation();
         this.removeButtonActive = true;
 
@@ -159,6 +159,7 @@ export class Chip extends FoundationElement {
             }
         };
         document.addEventListener('mouseup', this.mouseUpHandler);
+        return true;
     }
 
     /** @internal */

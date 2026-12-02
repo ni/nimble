@@ -48,12 +48,10 @@ export class ChipPageObject {
         }
     }
 
-    public getRemoveButtonTabIndex(): number | null {
+    public getRemoveButtonTabIndex(): string | null {
         const removeButton = this.getRemoveButton();
         if (removeButton) {
-            return removeButton.shadowRoot?.querySelector<HTMLButtonElement>(
-                '.control'
-            )?.tabIndex ?? null;
+            return removeButton.getAttribute('tabindex');
         }
         throw new Error('Remove button not found');
     }

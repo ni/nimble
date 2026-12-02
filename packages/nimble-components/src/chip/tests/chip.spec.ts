@@ -171,7 +171,7 @@ describe('Chip', () => {
         expect(toggleButton.control.getAttribute('role')).toBe('button');
         expect(toggleButton.control.getAttribute('aria-pressed')).toBe('false');
         expect(removeButton.parentElement).toBe(toggleButton.parentElement);
-        expect(pageObject.getRemoveButtonTabIndex()).toBe(0);
+        expect(pageObject.getRemoveButtonTabIndex()).toBeNull();
 
         element.selected = true;
         await waitForUpdatesAsync();
@@ -198,6 +198,29 @@ describe('Chip', () => {
         await waitForUpdatesAsync();
 
         expect(element.selected).toBeFalse();
+        expect(changeEvent).not.toHaveBeenCalled();
+    });
+
+    it('does not toggle with Space or Enter when disabled while focused', async () => {
+        element.selectable = true;
+        await waitForUpdatesAsync();
+        const toggleButton = element.shadowRoot!.querySelector<ToggleButton>(
+            '.toggle-button'
+        )!;
+        toggleButton.control.focus();
+        expect(toggleButton.shadowRoot!.activeElement).toBe(toggleButton.control);
+        element.disabled = true;
+        await waitForUpdatesAsync();
+        const changeEvent = jasmine.createSpy();
+        element.addEventListener('selected-change', changeEvent);
+
+        const pageObject = new ChipPageObject(element);
+        pageObject.pressToggleButtonKey(' ');
+        pageObject.pressToggleButtonKey('Enter');
+        await waitForUpdatesAsync();
+
+        expect(element.selected).toBeFalse();
+        expect(toggleButton.checked).toBeFalse();
         expect(changeEvent).not.toHaveBeenCalled();
     });
 
@@ -302,7 +325,7 @@ describe('Chip', () => {
 
                 expect(element.getAttribute('tabindex')).toBe(`${tabIndex}`);
                 expect(pageObject.getToggleButtonTabIndex()).toBe(`${tabIndex}`);
-                expect(pageObject.getRemoveButtonTabIndex()).toBe(tabIndex);
+                expect(pageObject.getRemoveButtonTabIndex()).toBe(`${tabIndex}`);
             }
 
             await setAndAssertTabIndex(0);
@@ -352,7 +375,9 @@ describe('Chip', () => {
         element.selectable = true;
         await waitForUpdatesAsync();
         const pageObject = new ChipPageObject(element);
-        expect(pageObject.getRemoveButtonTabIndex()).toBe(0);
+        expect(pageObject.getRemoveButtonTabIndex()).toBeNull();
+        const removeButton = element.shadowRoot!.querySelector('.remove-button')!;
+        expect(removeButton.shadowRoot!.querySelector<HTMLButtonElement>('.control')!.tabIndex).toBe(0);
     });
 
     it('keeps the remove button keyboard focusable by default when chip is not selectable', async () => {
@@ -360,7 +385,9 @@ describe('Chip', () => {
         await waitForUpdatesAsync();
         const pageObject = new ChipPageObject(element);
 
-        expect(pageObject.getRemoveButtonTabIndex()).toBe(0);
+        expect(pageObject.getRemoveButtonTabIndex()).toBeNull();
+        const removeButton = element.shadowRoot!.querySelector('.remove-button')!;
+        expect(removeButton.shadowRoot!.querySelector<HTMLButtonElement>('.control')!.tabIndex).toBe(0);
     });
 
     it('should reflect `tabindex` value to the internal button when chip is not selectable', async () => {
@@ -371,7 +398,7 @@ describe('Chip', () => {
         element.setAttribute('tabindex', '-1');
         await waitForUpdatesAsync();
 
-        expect(pageObject.getRemoveButtonTabIndex()).toBe(-1);
+        expect(pageObject.getRemoveButtonTabIndex()).toBe('-1');
     });
 
     it('should clear `tabindex` attribute from the internal button when removed from host and chip is not selectable', async () => {
@@ -382,7 +409,7 @@ describe('Chip', () => {
         element.removeAttribute('tabindex');
         await waitForUpdatesAsync();
 
-        expect(pageObject.getRemoveButtonTabIndex()).toBe(0);
+        expect(pageObject.getRemoveButtonTabIndex()).toBeNull();
     });
 
     describe('remove button mousedown state', () => {
@@ -399,6 +426,20 @@ describe('Chip', () => {
             await waitForUpdatesAsync();
 
             expect(element.hasAttribute('remove-button-active')).toBeTrue();
+        });
+
+        it('preserves the default mousedown behavior on the remove button', () => {
+            const removeButton = element.shadowRoot!.querySelector('.remove-button')!;
+            const control = removeButton.shadowRoot!.querySelector<HTMLButtonElement>('.control')!;
+            const event = new MouseEvent('mousedown', {
+                bubbles: true,
+                cancelable: true,
+                composed: true
+            });
+
+            control.dispatchEvent(event);
+
+            expect(event.defaultPrevented).toBeFalse();
         });
 
         it('clears remove-button-active attribute on mouseup', async () => {

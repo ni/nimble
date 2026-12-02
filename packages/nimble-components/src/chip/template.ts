@@ -65,7 +65,7 @@ ChipOptions
                 class="remove-button"
                 content-hidden
                 appearance="${ButtonAppearance.ghost}"
-                tabindex="${x => x.tabIndex ?? 0}"
+                tabindex="${x => x.tabIndex}"
                 @mousedown="${(x, c) => x.handleRemoveMousedown(c.event as MouseEvent)}"
                 @click="${(x, c) => x.handleRemoveClick(c.event as MouseEvent)}"
                 @keyup="${(x, c) => x.handleRemoveKeyup(c.event as KeyboardEvent)}"
