@@ -6,7 +6,9 @@ import {
     bodyFontColor,
     borderHoverColor,
     borderWidth,
+    controlHeight,
     fillSelectedColor,
+    menuMinWidth,
     smallPadding,
     tooltipCaptionFont
 } from '@ni/nimble-components/dist/esm/theme-provider/design-tokens';
@@ -30,22 +32,23 @@ export const styles = css`
         ${display('inline-block')}
 
         :host {
-            width: 100%;
+            width: ${menuMinWidth};
             /* Three thumb widths allow three non-overlapping slider positions. */
             min-width: 42px;
-            height: 32px;
+            height: ${controlHeight};
             outline: none;
             color: ${bodyFontColor};
             font: ${bodyFont};
             cursor: pointer;
-            touch-action: none;
+            touch-action: pan-y pinch-zoom;
         }
 
         :host([orientation='vertical']) {
-            width: 32px;
-            min-width: 32px;
-            height: 100%;
+            width: ${controlHeight};
+            min-width: ${controlHeight};
+            height: ${menuMinWidth};
             min-height: 42px;
+            touch-action: pan-x pinch-zoom;
         }
 
         :host([readonly]) {
@@ -144,8 +147,10 @@ export const styles = css`
 
         :host(:not([show-min-max]):hover) .range-label,
         :host(:not([show-min-max]):active) .range-label,
+        :host(:not([show-min-max])${focusVisible}) .range-label,
         :host([show-min-max='hover']:hover) .range-label,
-        :host([show-min-max='hover']:active) .range-label {
+        :host([show-min-max='hover']:active) .range-label,
+        :host([show-min-max='hover']${focusVisible}) .range-label {
             display: block;
         }
 
