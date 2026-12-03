@@ -2,6 +2,21 @@
   "name": "@ni/ok-blazor",
   "entries": [
     {
+      "date": "Thu, 03 Dec 2026 01:52:12 GMT",
+      "version": "1.8.18",
+      "tag": "@ni/ok-blazor_v1.8.18",
+      "comments": {
+        "patch": [
+          {
+            "author": "beachball",
+            "package": "@ni/ok-blazor",
+            "comment": "Bump @ni/ok-components to v1.19.3",
+            "commit": "not available"
+          }
+        ]
+      }
+    },
+    {
       "date": "Wed, 02 Dec 2026 17:04:33 GMT",
       "version": "1.8.17",
       "tag": "@ni/ok-blazor_v1.8.17",

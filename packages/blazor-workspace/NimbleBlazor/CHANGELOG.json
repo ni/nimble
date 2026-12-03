@@ -2,6 +2,21 @@
   "name": "@ni/nimble-blazor",
   "entries": [
     {
+      "date": "Thu, 03 Dec 2026 01:52:12 GMT",
+      "version": "22.2.6",
+      "tag": "@ni/nimble-blazor_v22.2.6",
+      "comments": {
+        "patch": [
+          {
+            "author": "beachball",
+            "package": "@ni/nimble-blazor",
+            "comment": "Bump @ni/nimble-components to v35.17.7",
+            "commit": "not available"
+          }
+        ]
+      }
+    },
+    {
       "date": "Wed, 02 Dec 2026 17:04:33 GMT",
       "version": "22.2.5",
       "tag": "@ni/nimble-blazor_v22.2.5",

@@ -1,7 +1,0 @@
-{
-  "type": "patch",
-  "comment": "Fix table scroll position lost on detach and hover-while-scrolling test intermittency",
-  "packageName": "@ni/nimble-components",
-  "email": "1588923+rajsite@users.noreply.github.com",
-  "dependentChangeType": "patch"
-}

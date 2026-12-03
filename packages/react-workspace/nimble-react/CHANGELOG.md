@@ -1,8 +1,16 @@
 # Change Log - @ni/nimble-react
 
-<!-- This log was last generated on Wed, 02 Dec 2026 17:04:33 GMT and should not be manually modified. -->
+<!-- This log was last generated on Thu, 03 Dec 2026 01:52:12 GMT and should not be manually modified. -->
 
 <!-- Start content -->
+
+## 0.18.7
+
+Thu, 03 Dec 2026 01:52:12 GMT
+
+### Patches
+
+- Bump @ni/nimble-components to v35.17.7
 
 ## 0.18.6
 
