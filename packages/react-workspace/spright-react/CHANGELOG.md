@@ -1,8 +1,24 @@
 # Change Log - @ni/spright-react
 
-<!-- This log was last generated on Tue, 01 Dec 2026 22:33:59 GMT and should not be manually modified. -->
+<!-- This log was last generated on Thu, 03 Dec 2026 01:52:12 GMT and should not be manually modified. -->
 
 <!-- Start content -->
+
+## 1.0.7
+
+Thu, 03 Dec 2026 01:52:12 GMT
+
+### Patches
+
+- Bump @ni/spright-components to v7.1.7
+
+## 1.0.6
+
+Wed, 02 Dec 2026 17:04:33 GMT
+
+### Patches
+
+- Bump @ni/spright-components to v7.1.6
 
 ## 1.0.5
 

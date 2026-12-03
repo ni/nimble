@@ -1,8 +1,25 @@
 # Change Log - @ni/nimble-components
 
-<!-- This log was last generated on Tue, 01 Dec 2026 22:33:59 GMT and should not be manually modified. -->
+<!-- This log was last generated on Thu, 03 Dec 2026 01:52:12 GMT and should not be manually modified. -->
 
 <!-- Start content -->
+
+## 35.17.7
+
+Thu, 03 Dec 2026 01:52:12 GMT
+
+### Patches
+
+- Fix table scroll position lost on detach and hover-while-scrolling test intermittency ([ni/nimble@c9fcf2c](https://github.com/ni/nimble/commit/c9fcf2c0dea1b30708b484999599e9b320060380))
+
+## 35.17.6
+
+Wed, 02 Dec 2026 17:04:33 GMT
+
+### Patches
+
+- Switch to module resolution bundler ([ni/nimble@1303f65](https://github.com/ni/nimble/commit/1303f65baea10dc77ee0385dfe10bad9dd8bea64))
+- Bump @ni/nimble-tokens to v8.22.1
 
 ## 35.17.5
 

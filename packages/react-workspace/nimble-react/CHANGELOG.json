@@ -2,6 +2,42 @@
   "name": "@ni/nimble-react",
   "entries": [
     {
+      "date": "Thu, 03 Dec 2026 01:52:12 GMT",
+      "version": "0.18.7",
+      "tag": "@ni/nimble-react_v0.18.7",
+      "comments": {
+        "patch": [
+          {
+            "author": "beachball",
+            "package": "@ni/nimble-react",
+            "comment": "Bump @ni/nimble-components to v35.17.7",
+            "commit": "not available"
+          }
+        ]
+      }
+    },
+    {
+      "date": "Wed, 02 Dec 2026 17:04:33 GMT",
+      "version": "0.18.6",
+      "tag": "@ni/nimble-react_v0.18.6",
+      "comments": {
+        "patch": [
+          {
+            "author": "beachball",
+            "package": "@ni/nimble-react",
+            "comment": "Bump @ni/nimble-components to v35.17.6",
+            "commit": "not available"
+          },
+          {
+            "author": "beachball",
+            "package": "@ni/nimble-react",
+            "comment": "Bump @ni/nimble-tokens to v8.22.1",
+            "commit": "not available"
+          }
+        ]
+      }
+    },
+    {
       "date": "Tue, 01 Dec 2026 22:33:59 GMT",
       "version": "0.18.5",
       "tag": "@ni/nimble-react_v0.18.5",

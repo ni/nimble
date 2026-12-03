@@ -2,6 +2,42 @@
   "name": "@ni/nimble-components",
   "entries": [
     {
+      "date": "Thu, 03 Dec 2026 01:52:12 GMT",
+      "version": "35.17.7",
+      "tag": "@ni/nimble-components_v35.17.7",
+      "comments": {
+        "patch": [
+          {
+            "author": "1588923+rajsite@users.noreply.github.com",
+            "package": "@ni/nimble-components",
+            "commit": "c9fcf2c0dea1b30708b484999599e9b320060380",
+            "comment": "Fix table scroll position lost on detach and hover-while-scrolling test intermittency"
+          }
+        ]
+      }
+    },
+    {
+      "date": "Wed, 02 Dec 2026 17:04:33 GMT",
+      "version": "35.17.6",
+      "tag": "@ni/nimble-components_v35.17.6",
+      "comments": {
+        "patch": [
+          {
+            "author": "1588923+rajsite@users.noreply.github.com",
+            "package": "@ni/nimble-components",
+            "commit": "1303f65baea10dc77ee0385dfe10bad9dd8bea64",
+            "comment": "Switch to module resolution bundler"
+          },
+          {
+            "author": "beachball",
+            "package": "@ni/nimble-components",
+            "comment": "Bump @ni/nimble-tokens to v8.22.1",
+            "commit": "not available"
+          }
+        ]
+      }
+    },
+    {
       "date": "Tue, 01 Dec 2026 22:33:59 GMT",
       "version": "35.17.5",
       "tag": "@ni/nimble-components_v35.17.5",

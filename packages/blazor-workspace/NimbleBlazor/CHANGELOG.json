@@ -2,6 +2,42 @@
   "name": "@ni/nimble-blazor",
   "entries": [
     {
+      "date": "Thu, 03 Dec 2026 01:52:12 GMT",
+      "version": "22.2.6",
+      "tag": "@ni/nimble-blazor_v22.2.6",
+      "comments": {
+        "patch": [
+          {
+            "author": "beachball",
+            "package": "@ni/nimble-blazor",
+            "comment": "Bump @ni/nimble-components to v35.17.7",
+            "commit": "not available"
+          }
+        ]
+      }
+    },
+    {
+      "date": "Wed, 02 Dec 2026 17:04:33 GMT",
+      "version": "22.2.5",
+      "tag": "@ni/nimble-blazor_v22.2.5",
+      "comments": {
+        "patch": [
+          {
+            "author": "beachball",
+            "package": "@ni/nimble-blazor",
+            "comment": "Bump @ni/nimble-components to v35.17.6",
+            "commit": "not available"
+          },
+          {
+            "author": "beachball",
+            "package": "@ni/nimble-blazor",
+            "comment": "Bump @ni/nimble-tokens to v8.22.1",
+            "commit": "not available"
+          }
+        ]
+      }
+    },
+    {
       "date": "Tue, 01 Dec 2026 22:33:59 GMT",
       "version": "22.2.4",
       "tag": "@ni/nimble-blazor_v22.2.4",

@@ -18,7 +18,7 @@ try {
     const row = id => page.locator(`nimble-table-row[record-id="asset-${id}"]`);
     const location = () => page.getByRole('textbox', { name: /^Location/ });
 
-    await openStory('ok-patterns-split-pane-bulk-edit--split-pane-bulk-edit');
+    await openStory('ok-fv-patterns-split-pane-bulk-edit--split-pane-bulk-edit');
     await row(1).waitFor();
     await page.getByRole('heading', { name: 'Edit', exact: true }).waitFor();
     assert.equal(await page.locator('.view-fields').count(), 0);
