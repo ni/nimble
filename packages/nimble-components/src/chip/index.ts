@@ -114,14 +114,19 @@ export class Chip extends FoundationElement {
     }
 
     /** @internal */
+    public handleBackgroundClick(event: MouseEvent): boolean {
+        if (this.disabled || !this.selectable || event.composedPath()[0] !== this) {
+            return true;
+        }
+        event.stopPropagation();
+        this.setSelectedAndEmitChange(!this.selected);
+        return true;
+    }
+
+    /** @internal */
     public toggleButtonChangeHandler(event: Event): void {
         event.stopPropagation();
-        const selected = (event.currentTarget as ToggleButton).checked;
-        if (this.selected === selected) {
-            return;
-        }
-        this.selected = selected;
-        this.$emit('selected-change', { selected: this.selected });
+        this.setSelectedAndEmitChange((event.currentTarget as ToggleButton).checked);
     }
 
     /** @internal */
@@ -169,6 +174,14 @@ export class Chip extends FoundationElement {
             event.stopPropagation();
         }
         return true;
+    }
+
+    private setSelectedAndEmitChange(selected: boolean): void {
+        if (this.selected === selected) {
+            return;
+        }
+        this.selected = selected;
+        this.$emit('selected-change', { selected: this.selected });
     }
 }
 applyMixins(Chip, StartEnd);

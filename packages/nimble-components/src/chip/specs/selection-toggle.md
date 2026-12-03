@@ -87,6 +87,8 @@ Visual states follow the [Figma design specification](https://www.figma.com/desi
 - **Custom Widths:**
     - The toggle button grows to fill the available width.
     - The remove button stays at the right edge and does not shrink when the label is truncated, for both selectable and non-selectable chips.
+- **Pointer Interaction:**
+    - Clicking the background of an enabled selectable chip, including gaps and padding around Remove, toggles selection once. Only activating the remove button emits `remove`.
 - **CSS Cascade Layers:** Styles are organized using `@layer base, hover, focusVisible, active, disabled, top` to ensure proper precedence of interactive states.
 - **Tabindex Management:**
     - The chip delegates focus to its internal controls and forwards user-supplied tabindex to both buttons without rewriting the host attribute.
@@ -96,7 +98,7 @@ Visual states follow the [Figma design specification](https://www.figma.com/desi
     - A document-level mouseup listener clears this state, ensuring it works even if the mouse moves outside the chip.
     - The listener is cleaned up in `disconnectedCallback()` to prevent memory leaks.
 - **Event Propagation:**
-    - Toggle and remove clicks stop propagation. Enabled interactive chips also stop Enter and Space propagation on `keydown`, `keypress`, and `keyup`, without canceling the controls' default activation behavior. This prevents bubbling ancestor handlers from triggering actions or suppressing chip activation.
+    - Toggle, selectable-background, and remove clicks stop propagation. Enabled interactive chips also stop Enter and Space propagation on `keydown`, `keypress`, and `keyup`, without canceling the controls' default activation behavior. This prevents bubbling ancestor handlers from triggering actions or suppressing chip activation.
     - Escape keydown stops propagation and prevents the default action when it removes a chip.
     - Other keys, including Tab and modifier-key releases, propagate normally so navigation and ancestor key-state tracking continue to work. Ancestor capture-phase listeners still receive events before the chip.
 

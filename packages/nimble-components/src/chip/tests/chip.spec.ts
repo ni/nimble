@@ -90,6 +90,60 @@ describe('Chip', () => {
         ).toEqual({ selected: false });
     });
 
+    it('clicking the chip background toggles once without triggering ancestor actions or removal', async () => {
+        element.selectable = true;
+        element.removable = true;
+        await waitForUpdatesAsync();
+        const changeEvent = jasmine.createSpy<EventListener>();
+        const removeEvent = jasmine.createSpy<EventListener>();
+        const ancestorClick = jasmine.createSpy<EventListener>();
+        element.addEventListener('selected-change', changeEvent);
+        element.addEventListener('remove', removeEvent);
+        element.parentElement!.addEventListener('click', ancestorClick);
+        const toggleButton = element.shadowRoot!.querySelector<ToggleButton>('.toggle-button')!;
+
+        const event = new MouseEvent('click', {
+            bubbles: true,
+            composed: true,
+            cancelable: true
+        });
+        element.dispatchEvent(event);
+        await waitForUpdatesAsync();
+
+        expect(element.selected).toBeTrue();
+        expect(toggleButton.checked).toBeTrue();
+        expect(event.defaultPrevented).toBeFalse();
+
+        element.click();
+        await waitForUpdatesAsync();
+
+        expect(element.selected).toBeFalse();
+        expect(toggleButton.checked).toBeFalse();
+        expect(changeEvent).toHaveBeenCalledTimes(2);
+        expect(changeEvent.calls.allArgs().map(
+            args => (args[0] as CustomEvent<ChipSelectedChangeEventDetail>).detail
+        )).toEqual([{ selected: true }, { selected: false }]);
+        expect(removeEvent).not.toHaveBeenCalled();
+        expect(ancestorClick).not.toHaveBeenCalled();
+    });
+
+    it('clicking Remove does not toggle selection on a selectable chip', async () => {
+        element.selectable = true;
+        element.removable = true;
+        await waitForUpdatesAsync();
+        const changeEvent = jasmine.createSpy<EventListener>();
+        const removeEvent = jasmine.createSpy<EventListener>();
+        element.addEventListener('selected-change', changeEvent);
+        element.addEventListener('remove', removeEvent);
+
+        new ChipPageObject(element).clickRemoveButton();
+        await waitForUpdatesAsync();
+
+        expect(element.selected).toBeFalse();
+        expect(changeEvent).not.toHaveBeenCalled();
+        expect(removeEvent).toHaveBeenCalledTimes(1);
+    });
+
     it('updates the toggle button when selection is reset programmatically', async () => {
         element.selectable = true;
         await waitForUpdatesAsync();
@@ -195,6 +249,7 @@ describe('Chip', () => {
         element.addEventListener('selected-change', changeEvent);
 
         new ChipPageObject(element).clickToggleButton();
+        element.click();
         await waitForUpdatesAsync();
 
         expect(element.selected).toBeFalse();

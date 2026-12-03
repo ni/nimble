@@ -84,6 +84,38 @@ export const manualValidation: StoryObj = {
                         Reload to reset these cases.</p>
                 </section>
 
+                <section>
+                    <h2>4. Gap and padding hit areas</h2>
+                    <p>Move slowly from the label toward Remove and then past its right edge.
+                        The pointer readout identifies the toggle, gap, Remove, and surrounding padding.
+                        Also try just above and below Remove. Press and hold to inspect the pressed styling,
+                        then release and compare the click, selection-change, and removal counters.</p>
+                    <p>A click that increments only the click counter triggers neither action, even if the
+                        chip shows hover or pressed feedback. Expected: gap and padding clicks toggle selection
+                        once; only Remove increments the removal counter. The enlarged case uses only a CSS transform:
+                        its actual gap and padding are unchanged, but three times easier to target.
+                        No overlays or click forwarding are added. Reload to reset the counters.</p>
+                    <article class="width-case">
+                        <h3>Natural width, normal scale</h3>
+                        <${chipTag} selectable removable>Gap test chip</${chipTag}>
+                        <p class="hit-status">Move the pointer over the chip to identify its hit areas.</p>
+                        <p class="width-status" aria-live="polite"></p>
+                    </article>
+                    <article class="width-case">
+                        <h3>Custom width, 3x scale</h3>
+                        <div style="overflow-x: auto; padding: 8px;">
+                            <div style="width: 750px; height: 110px;">
+                                <${chipTag} selectable removable
+                                    style="width: 250px; box-sizing: border-box; transform: scale(3); transform-origin: top left;">
+                                    Gap test chip
+                                </${chipTag}>
+                            </div>
+                        </div>
+                        <p class="hit-status">Move the pointer over the chip to identify its hit areas.</p>
+                        <p class="width-status" aria-live="polite"></p>
+                    </article>
+                </section>
+
                 <h2>Event log</h2>
                 <p>Capture entries are recorded before ancestor handling; bubble entries mean the event escaped the chip.
                     The final defaultPrevented value is sampled after dispatch. Only the latest 40 entries are kept.</p>
@@ -119,6 +151,7 @@ export const manualValidation: StoryObj = {
         for (const widthCase of page.querySelectorAll('.width-case')) {
             const wideChip = widthCase.querySelector(chipTag)!;
             const widthStatus = widthCase.querySelector<HTMLElement>('.width-status')!;
+            const hitStatus = widthCase.querySelector<HTMLElement>('.hit-status');
             let clicks = 0;
             let selectionChanges = 0;
             let removeEvents = 0;
@@ -126,12 +159,38 @@ export const manualValidation: StoryObj = {
             const updateWidthStatus = (): void => {
                 widthStatus.textContent = `Selected: ${wideChip.selected}; clicks: ${clicks}; selected-change: ${selectionChanges}; remove: ${removeEvents}; last click: ${lastClick}`;
             };
-            wideChip.addEventListener('click', event => {
-                clicks += 1;
+            const describeHit = (event: MouseEvent): string => {
                 const bounds = wideChip.getBoundingClientRect();
+                const toggle = wideChip.shadowRoot!.querySelector('.toggle-button')!.getBoundingClientRect();
+                const remove = wideChip.shadowRoot!.querySelector('.remove-button')?.getBoundingClientRect();
+                const containsPointer = (rect: DOMRect): boolean => event.clientX >= rect.left
+                    && event.clientX < rect.right && event.clientY >= rect.top && event.clientY < rect.bottom;
+                let area = 'chip padding/border';
+                if (containsPointer(toggle)) {
+                    area = 'toggle';
+                } else if (remove) {
+                    if (containsPointer(remove)) {
+                        area = 'Remove';
+                    } else if (event.clientX >= toggle.right && event.clientX < remove.left) {
+                        area = 'gap';
+                    } else if (event.clientX >= remove.right) {
+                        area = 'right padding/border';
+                    } else if (event.clientX >= remove.left) {
+                        area = 'above/below Remove padding';
+                    }
+                }
                 const target = event.composedPath()[0];
                 const name = target instanceof Element ? `${target.localName}.${target.getAttribute('class') ?? ''}` : '';
-                lastClick = `x=${Math.round(event.clientX - bounds.left)} of ${Math.round(bounds.width)}px; target=${name}`;
+                return `area=${area}; x=${Math.round(event.clientX - bounds.left)}, y=${Math.round(event.clientY - bounds.top)} of ${Math.round(bounds.width)} x ${Math.round(bounds.height)} rendered px; target=${name}`;
+            };
+            if (hitStatus) {
+                wideChip.addEventListener('pointermove', event => {
+                    hitStatus.textContent = describeHit(event);
+                });
+            }
+            wideChip.addEventListener('click', event => {
+                clicks += 1;
+                lastClick = describeHit(event);
                 updateWidthStatus();
             }, true);
             wideChip.addEventListener('selected-change', () => {

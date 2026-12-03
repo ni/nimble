@@ -16,6 +16,7 @@ ViewTemplate<Chip>,
 ChipOptions
 > = (context, definition) => html<Chip>`
     <template
+        @click="${(x, c) => x.handleBackgroundClick(c.event as MouseEvent)}"
         @keydown="${(x, c) => x.keydownHandler(c.event as KeyboardEvent)}"
         @keypress="${(x, c) => x.handleActivationKey(c.event as KeyboardEvent)}"
         @keyup="${(x, c) => x.handleActivationKey(c.event as KeyboardEvent)}"
