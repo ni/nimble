@@ -66,6 +66,10 @@ export class OkFvDateTimePickerDirective {
         this.renderer.setProperty(this.elementRef.nativeElement, 'readOnly', toBooleanProperty(value));
     }
 
+    @Input('readonly') public set readonlyAlias(value: BooleanValueOrAttribute) {
+        this.readOnly = value;
+    }
+
     public get autofocus(): boolean {
         return this.elementRef.nativeElement.autofocus;
     }
@@ -98,12 +102,20 @@ export class OkFvDateTimePickerDirective {
         this.renderer.setProperty(this.elementRef.nativeElement, 'fullBleed', toBooleanProperty(value));
     }
 
+    @Input('full-bleed') public set fullBleedAlias(value: BooleanValueOrAttribute) {
+        this.fullBleed = value;
+    }
+
     public get appearanceReadOnly(): boolean {
         return this.elementRef.nativeElement.appearanceReadOnly;
     }
 
     @Input() public set appearanceReadOnly(value: BooleanValueOrAttribute) {
         this.renderer.setProperty(this.elementRef.nativeElement, 'appearanceReadOnly', toBooleanProperty(value));
+    }
+
+    @Input('appearance-readonly') public set appearanceReadOnlyAlias(value: BooleanValueOrAttribute) {
+        this.appearanceReadOnly = value;
     }
 
     public get open(): boolean {

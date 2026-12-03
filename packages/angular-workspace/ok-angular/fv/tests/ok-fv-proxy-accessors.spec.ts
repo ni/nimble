@@ -23,6 +23,11 @@ import { OkFvToolbarModule } from '../toolbar/ok-fv-toolbar.module';
         <ok-fv-text-field appearance="underline" maxlength="24" error-text="Invalid" error-visible required-visible
             placeholder="Search" value="value"></ok-fv-text-field>
         <ok-fv-toolbar overflow-label="More"></ok-fv-toolbar>
+        <ok-fv-date-time-picker id="aliases" [readonly]="enabled" [full-bleed]="enabled"
+            [appearance-readonly]="enabled"></ok-fv-date-time-picker>
+        <ok-fv-filter-bar id="alias-filter" [show-clear-button]="enabled"></ok-fv-filter-bar>
+        <ok-fv-multi-select id="alias-multi" [selected-values]="selectedValues"></ok-fv-multi-select>
+        <ok-fv-toolbar id="alias-toolbar" [overflow-label]="label"></ok-fv-toolbar>
     `,
     imports: [
         OkFvDashboardCardModule,
@@ -36,6 +41,8 @@ import { OkFvToolbarModule } from '../toolbar/ok-fv-toolbar.module';
 class TestHostComponent {
     public query = { version: 1 as const, root: null };
     public selectedValues = ['active'];
+    public enabled = true;
+    public label = 'More actions';
 }
 
 describe('FV Angular proxy accessors', () => {
@@ -76,5 +83,37 @@ describe('FV Angular proxy accessors', () => {
         expect(textField.errorVisible).toBeTrue();
 
         expect(getDirective(OkFvToolbarDirective).overflowLabel).toBe('More');
+    });
+
+    it('forwards kebab-case property bindings and updates them', () => {
+        TestBed.configureTestingModule({
+            imports: [TestHostComponent],
+            providers: [provideZoneChangeDetection()]
+        });
+        const fixture = TestBed.createComponent(TestHostComponent);
+        fixture.detectChanges();
+        const root = fixture.nativeElement as HTMLElement;
+        const date = root.querySelector<HTMLElementTagNameMap['ok-fv-date-time-picker']>('#aliases')!;
+        const filter = root.querySelector<HTMLElementTagNameMap['ok-fv-filter-bar']>('#alias-filter')!;
+        const multi = root.querySelector<HTMLElementTagNameMap['ok-fv-multi-select']>('#alias-multi')!;
+        const toolbar = root.querySelector<HTMLElementTagNameMap['ok-fv-toolbar']>('#alias-toolbar')!;
+
+        expect(date.readOnly).toBeTrue();
+        expect(date.fullBleed).toBeTrue();
+        expect(date.appearanceReadOnly).toBeTrue();
+        expect(filter.showClearButton).toBeTrue();
+        expect(multi.selectedValues).toBe(fixture.componentInstance.selectedValues);
+        expect(toolbar.overflowLabel).toBe('More actions');
+
+        fixture.componentInstance.enabled = false;
+        fixture.componentInstance.selectedValues = ['other'];
+        fixture.componentInstance.label = 'Other actions';
+        fixture.detectChanges();
+        expect(date.readOnly).toBeFalse();
+        expect(date.fullBleed).toBeFalse();
+        expect(date.appearanceReadOnly).toBeFalse();
+        expect(filter.showClearButton).toBeFalse();
+        expect(multi.selectedValues).toBe(fixture.componentInstance.selectedValues);
+        expect(toolbar.overflowLabel).toBe('Other actions');
     });
 });

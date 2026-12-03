@@ -1,3 +1,4 @@
+import { FvDateTimePickerPageObject } from '@ni/ok-components/dist/esm/fv/date-time-picker/testing/fv-date-time-picker.pageobject';
 import { Component, provideZoneChangeDetection } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { FormControl, ReactiveFormsModule } from '@angular/forms';
@@ -21,6 +22,51 @@ class TestHostComponent {
 }
 
 describe('FV Angular form controls', () => {
+    it('clears an invalid date draft when resetting an empty Angular control', async () => {
+        TestBed.configureTestingModule({
+            declarations: [TestHostComponent],
+            imports: [ReactiveFormsModule, OkFvFormsModule, OkFvTextFieldModule, OkFvDateTimePickerModule, OkFvMultiSelectModule],
+            providers: [provideZoneChangeDetection()]
+        });
+        const fixture = TestBed.createComponent(TestHostComponent);
+        fixture.componentInstance.date.reset('');
+        fixture.detectChanges();
+        await fixture.whenStable();
+
+        const date = (fixture.nativeElement as HTMLElement).querySelector('ok-fv-date-time-picker')!;
+        const pageObject = new FvDateTimePickerPageObject(date);
+        await pageObject.typeInputText('11/');
+        expect(date.value).toBe('');
+        expect(date.checkValidity()).toBeFalse();
+
+        fixture.componentInstance.date.reset('');
+        fixture.detectChanges();
+        await fixture.whenStable();
+        expect(fixture.componentInstance.date.value).toBe('');
+        expect(pageObject.getInputText()).toBe('');
+        expect(date.checkValidity()).toBeTrue();
+
+        await pageObject.typeInputText('11/');
+        const input = jasmine.createSpy('input');
+        const change = jasmine.createSpy('change');
+        date.addEventListener('input', input);
+        date.addEventListener('change', change);
+        fixture.componentInstance.date.reset('2025-01-02');
+        fixture.detectChanges();
+        await fixture.whenStable();
+        expect(date.value).toBe('2025-01-02');
+        expect(pageObject.getInputText()).toBe('01/02/2025');
+        expect(date.checkValidity()).toBeTrue();
+        expect(input).not.toHaveBeenCalled();
+        expect(change).not.toHaveBeenCalled();
+
+        fixture.componentInstance.date.reset();
+        expect(date.value).toBe('');
+        expect(pageObject.getInputText()).toBe('');
+        expect(input).not.toHaveBeenCalled();
+        expect(change).not.toHaveBeenCalled();
+    });
+
     it('synchronizes values, touched state and disabled state', async () => {
         TestBed.configureTestingModule({
             declarations: [TestHostComponent],

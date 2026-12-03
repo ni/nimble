@@ -42,6 +42,10 @@ export class OkFvFilterBarDirective {
         this.renderer.setProperty(this.elementRef.nativeElement, 'showClearButton', toBooleanProperty(value));
     }
 
+    @Input('show-clear-button') public set showClearButtonAlias(value: BooleanValueOrAttribute) {
+        this.showClearButton = value;
+    }
+
     public get query(): FvFilterBarQueryDocument {
         return this.elementRef.nativeElement.query;
     }

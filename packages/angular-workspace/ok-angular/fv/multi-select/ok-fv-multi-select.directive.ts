@@ -75,8 +75,12 @@ export class OkFvMultiSelectDirective {
         return this.elementRef.nativeElement.selectedValues;
     }
 
-    @Input() public set selectedValues(value: string[]) {
+    @Input('selected-values') public set selectedValues(value: string[]) {
         this.renderer.setProperty(this.elementRef.nativeElement, 'selectedValues', value);
+    }
+
+    @Input('selectedValues') public set selectedValuesAlias(value: string[]) {
+        this.selectedValues = value;
     }
 
     public get value(): string {

@@ -19,6 +19,10 @@ export class OkFvToolbarDirective {
         this.renderer.setProperty(this.elementRef.nativeElement, 'overflowLabel', value);
     }
 
+    @Input('overflow-label') public set overflowLabelAlias(value: string) {
+        this.overflowLabel = value;
+    }
+
     public constructor(
         private readonly elementRef: ElementRef<FvToolbar>,
         private readonly renderer: Renderer2
