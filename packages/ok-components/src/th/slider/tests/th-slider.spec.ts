@@ -97,7 +97,7 @@ describe('ThSlider', () => {
         await connect();
         pageObject = new ThSliderPageObject(element);
 
-        pageObject.setTrackBounds(new DOMRect(0, 100, 4, 200));
+        spyOn(element.track, 'getBoundingClientRect').and.returnValue(new DOMRect(0, 100, 4, 200));
         await pageObject.mouseDown(0, 300);
         await pageObject.mouseMove(0, 100);
 

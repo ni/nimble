@@ -30,10 +30,6 @@ export class ThSliderPageObject {
         await waitForUpdatesAsync();
     }
 
-    public setTrackBounds(bounds: DOMRect): void {
-        spyOn(this.sliderElement.track, 'getBoundingClientRect').and.returnValue(bounds);
-    }
-
     public getTrackStartPosition(): string {
         return this.getElement('[part="track-start"]').style.cssText;
     }
