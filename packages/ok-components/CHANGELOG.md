@@ -1,8 +1,16 @@
 # Change Log - @ni/ok-components
 
-<!-- This log was last generated on Thu, 03 Dec 2026 01:52:12 GMT and should not be manually modified. -->
+<!-- This log was last generated on Thu, 03 Dec 2026 19:18:30 GMT and should not be manually modified. -->
 
 <!-- Start content -->
+
+## 1.20.0
+
+Thu, 03 Dec 2026 19:18:30 GMT
+
+### Minor changes
+
+- Add an OK FV helper that maps Nimble design tokens to a Plotly layout template, and document graph theming for Plotly and TanStack Charts ([ni/nimble@56f6a56](https://github.com/ni/nimble/commit/56f6a562123163b9c3fc09e058ffd5ded30197cd))
 
 ## 1.19.3
 

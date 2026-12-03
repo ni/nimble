@@ -2,6 +2,21 @@
   "name": "@ni/ok-angular",
   "entries": [
     {
+      "date": "Thu, 03 Dec 2026 19:18:30 GMT",
+      "version": "3.3.19",
+      "tag": "@ni/ok-angular_v3.3.19",
+      "comments": {
+        "patch": [
+          {
+            "author": "beachball",
+            "package": "@ni/ok-angular",
+            "comment": "Bump @ni/ok-components to v1.20.0",
+            "commit": "not available"
+          }
+        ]
+      }
+    },
+    {
       "date": "Thu, 03 Dec 2026 01:52:12 GMT",
       "version": "3.3.18",
       "tag": "@ni/ok-angular_v3.3.18",

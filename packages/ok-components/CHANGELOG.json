@@ -2,6 +2,21 @@
   "name": "@ni/ok-components",
   "entries": [
     {
+      "date": "Thu, 03 Dec 2026 19:18:30 GMT",
+      "version": "1.20.0",
+      "tag": "@ni/ok-components_v1.20.0",
+      "comments": {
+        "minor": [
+          {
+            "author": "1458528+fredvisser@users.noreply.github.com",
+            "package": "@ni/ok-components",
+            "commit": "56f6a562123163b9c3fc09e058ffd5ded30197cd",
+            "comment": "Add an OK FV helper that maps Nimble design tokens to a Plotly layout template, and document graph theming for Plotly and TanStack Charts"
+          }
+        ]
+      }
+    },
+    {
       "date": "Thu, 03 Dec 2026 01:52:12 GMT",
       "version": "1.19.3",
       "tag": "@ni/ok-components_v1.19.3",

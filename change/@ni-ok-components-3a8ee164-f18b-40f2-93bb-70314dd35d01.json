@@ -1,7 +1,0 @@
-{
-  "type": "minor",
-  "comment": "Add an OK FV helper that maps Nimble design tokens to a Plotly layout template, and document graph theming for Plotly and TanStack Charts",
-  "packageName": "@ni/ok-components",
-  "email": "1458528+fredvisser@users.noreply.github.com",
-  "dependentChangeType": "patch"
-}
