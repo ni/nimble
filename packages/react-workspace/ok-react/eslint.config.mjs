@@ -9,7 +9,7 @@ export default defineConfig([
         extends: typescriptNimbleConfig,
         languageOptions: {
             parserOptions: {
-                project: ['./tsconfig.json', './tests/tsconfig.json'],
+                project: './tsconfig.json',
                 tsconfigRootDir: import.meta.dirname
             }
         },
