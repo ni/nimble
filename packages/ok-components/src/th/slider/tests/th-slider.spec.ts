@@ -24,7 +24,7 @@ describe('ThSlider', () => {
         expect(document.createElement(thSliderTag)).toBeInstanceOf(ThSlider);
     });
 
-    it('provides the FAST Foundation slider template', async () => {
+    it('provides the expected slider template contents', async () => {
         const fixtureResult = await setup();
         const { element, connect } = fixtureResult;
         disconnect = fixtureResult.disconnect;
@@ -45,6 +45,7 @@ describe('ThSlider', () => {
                 max="12"
                 value="6"
                 orientation="vertical"
+                aria-label="Gain"
             ></${thSliderTag}>`
         );
         const { element, connect } = fixtureResult;
@@ -59,6 +60,7 @@ describe('ThSlider', () => {
         expect(element.getAttribute('aria-valuenow')).toBe('6');
         expect(element.getAttribute('aria-valuetext')).toBe('6 units');
         expect(element.getAttribute('aria-orientation')).toBe('vertical');
+        expect(element.getAttribute('aria-label')).toBe('Gain');
     });
 
     it('positions a vertical slider from minimum at the bottom to maximum at the top', async () => {
@@ -95,9 +97,7 @@ describe('ThSlider', () => {
         await connect();
         pageObject = new ThSliderPageObject(element);
 
-        spyOn(element.track, 'getBoundingClientRect').and.returnValue(
-            new DOMRect(0, 100, 4, 200)
-        );
+        pageObject.setTrackBounds(new DOMRect(0, 100, 4, 200));
         await pageObject.mouseDown(0, 300);
         await pageObject.mouseMove(0, 100);
 
@@ -121,6 +121,22 @@ describe('ThSlider', () => {
 
         await pageObject.pressKey('ArrowDown');
         expect(element.value).toBe('5');
+    });
+
+    it('supports Home and End keys for the minimum and maximum values', async () => {
+        const fixtureResult = await setup(
+            html`<${thSliderTag} min="2" max="12" value="6"></${thSliderTag}>`
+        );
+        const { element, connect } = fixtureResult;
+        disconnect = fixtureResult.disconnect;
+        await connect();
+        pageObject = new ThSliderPageObject(element);
+
+        await pageObject.pressKey('Home');
+        expect(element.value).toBe('2');
+
+        await pageObject.pressKey('End');
+        expect(element.value).toBe('12');
     });
 
     it('sets disabled accessibility attributes and removes tabindex', async () => {

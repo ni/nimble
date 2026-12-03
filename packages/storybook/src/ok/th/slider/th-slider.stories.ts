@@ -23,6 +23,7 @@ interface SliderArgs {
     readOnly: boolean;
     valueVisible: boolean;
     showMinMax: ThSliderShowMinMaxType;
+    ariaLabel: string;
     change?: (event: Event) => void;
 }
 
@@ -54,26 +55,32 @@ const metadata: Meta<SliderArgs> = {
             ?readonly="${x => x.readOnly}"
             ?value-visible="${x => x.valueVisible}"
             show-min-max="${x => x.showMinMax}"
+            aria-label="${x => x.ariaLabel}"
         ></${thSliderTag}>
     `),
     argTypes: {
         value: {
             control: { type: 'number' },
+            description: 'Initial slider value. The component updates its value as the slider is operated.',
             table: { category: apiCategory.attributes }
         },
         min: {
             control: { type: 'number' },
+            description: 'Minimum allowed slider value.',
             table: { category: apiCategory.attributes }
         },
         max: {
             control: { type: 'number' },
+            description: 'Maximum allowed slider value.',
             table: { category: apiCategory.attributes }
         },
         step: {
             control: { type: 'number' },
+            description: 'Amount by which the slider value changes for each step.',
             table: { category: apiCategory.attributes }
         },
         orientation: {
+            description: 'Whether the slider track is horizontal or vertical.',
             options: ['horizontal', 'vertical'],
             control: { type: 'radio' },
             table: { category: apiCategory.attributes }
@@ -84,11 +91,17 @@ const metadata: Meta<SliderArgs> = {
         },
         readOnly: {
             name: 'readonly',
+            description: 'Prevents user interaction while keeping the slider focusable.',
             table: { category: apiCategory.attributes }
         },
         valueVisible: {
             name: 'value-visible',
             description: 'Displays the current value next to the slider thumb.',
+            table: { category: apiCategory.attributes }
+        },
+        ariaLabel: {
+            name: 'aria-label',
+            description: 'Accessible name for the slider. Use aria-labelledby instead when a visible label is available.',
             table: { category: apiCategory.attributes }
         },
         showMinMax: {
@@ -99,6 +112,7 @@ const metadata: Meta<SliderArgs> = {
             table: { category: apiCategory.attributes }
         },
         change: {
+            description: 'Fires when the slider value changes.',
             table: { category: apiCategory.events },
             control: false
         }
@@ -112,7 +126,8 @@ const metadata: Meta<SliderArgs> = {
         disabled: false,
         readOnly: false,
         valueVisible: true,
-        showMinMax: ThSliderShowMinMax.hover
+        showMinMax: ThSliderShowMinMax.hover,
+        ariaLabel: 'Slider value'
     }
 };
 
