@@ -1,6 +1,6 @@
 {
   "type": "minor",
-  "comment": "Add React wrapper for the TestHub slider",
+  "comment": "Add React wrapper for the Th slider",
   "packageName": "@ni/ok-react",
   "email": "198982749+Copilot@users.noreply.github.com",
   "dependentChangeType": "patch"
