@@ -15,7 +15,7 @@ import {
     cartesianProduct,
     createMatrixInteractionsFromStates
 } from '../../utilities/matrix';
-import { disabledStates, type DisabledState } from '../../utilities/states';
+import { disabledStates, disabledStateIsEnabled, type DisabledState } from '../../utilities/states';
 import { textCustomizationWrapper } from '../../utilities/text-customization';
 import { backgroundStates } from '../../utilities/states';
 import { createFixedThemeStory } from '../../utilities/storybook';
@@ -190,12 +190,60 @@ const interactionStatesHover = cartesianProduct([
     selectedStates
 ] as const);
 
+const interactionStatesActive = cartesianProduct([
+    [disabledStateIsEnabled],
+    appearanceStates,
+    sizeStates,
+    removableStates,
+    [showStartSlotIconStatesOnlyIcon],
+    [labelStatesOnlyShort],
+    [widthStatesOnlyDefault],
+    [selectableStatesOnlySelectable],
+    selectedStates
+] as const);
+
 export const interactionsThemeMatrix: StoryFn = createMatrixThemeStory(
     createMatrixInteractionsFromStates(component, {
         hover: interactionStatesHover,
-        hoverActive: [],
+        hoverActive: interactionStatesActive,
         focus: interactionStates,
-        active: []
+        active: interactionStatesActive
+    })
+);
+
+const removeButtonActiveComponent = (
+    [appearanceName, appearance]: AppearanceState,
+    [sizeName, size]: SizeState,
+    [selectedName, selected]: SelectedState
+): ViewTemplate => html`
+    <div style="display: flex; flex-direction: column;">
+        <label style="color: var(${controlLabelFontColor.cssCustomProperty}); font: var(${controlLabelFont.cssCustomProperty})">
+            ${appearanceName}, ${sizeName}, ${selectedName}, Remove button active
+        </label>
+        <${chipTag}
+            appearance="${() => appearance}"
+            selectable
+            removable
+            remove-button-active
+            ?selected="${() => selected}"
+            style="margin-right: 8px; margin-bottom: 8px; ${() => size};">
+                Option Label
+        </${chipTag}>
+    </div>
+`;
+
+const removeButtonActiveStates = cartesianProduct([
+    appearanceStates,
+    sizeStates,
+    selectedStates
+] as const);
+
+export const removeButtonActiveThemeMatrix: StoryFn = createMatrixThemeStory(
+    createMatrixInteractionsFromStates(removeButtonActiveComponent, {
+        hover: [],
+        hoverActive: removeButtonActiveStates,
+        focus: [],
+        active: removeButtonActiveStates
     })
 );
 export const textCustomized: StoryFn = createMatrixThemeStory(
