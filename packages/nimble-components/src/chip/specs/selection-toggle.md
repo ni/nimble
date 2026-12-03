@@ -93,7 +93,9 @@ Visual states follow the [Figma design specification](https://www.figma.com/desi
     - A document-level mouseup listener clears this state, ensuring it works even if the mouse moves outside the chip.
     - The listener is cleaned up in `disconnectedCallback()` to prevent memory leaks.
 - **Event Propagation:**
-    - `click`, `keydown` (Enter/Escape), and `keyup` (Space) handlers call `stopPropagation()` when they successfully handle an event. This prevents unintended side effects in parent containers (e.g., closing a dialog when removing a chip, or triggering a parent click handler when toggling selection).
+    - Toggle and remove clicks stop propagation. Enabled interactive chips also stop Enter and Space propagation on `keydown`, `keypress`, and `keyup`, without canceling the controls' default activation behavior. This prevents bubbling ancestor handlers from triggering actions or suppressing chip activation.
+    - Escape keydown stops propagation and prevents the default action when it removes a chip.
+    - Other keys, including Tab and modifier-key releases, propagate normally so navigation and ancestor key-state tracking continue to work. Ancestor capture-phase listeners still receive events before the chip.
 
 ## Alternative Implementations / Designs
 

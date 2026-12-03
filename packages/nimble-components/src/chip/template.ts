@@ -17,6 +17,8 @@ ChipOptions
 > = (context, definition) => html<Chip>`
     <template
         @keydown="${(x, c) => x.keydownHandler(c.event as KeyboardEvent)}"
+        @keypress="${(x, c) => x.handleActivationKey(c.event as KeyboardEvent)}"
+        @keyup="${(x, c) => x.handleActivationKey(c.event as KeyboardEvent)}"
     >
         ${when(x => x.selectable, html<Chip>`
             <${toggleButtonTag}
@@ -68,7 +70,6 @@ ChipOptions
                 tabindex="${x => x.tabIndex}"
                 @mousedown="${(x, c) => x.handleRemoveMousedown(c.event as MouseEvent)}"
                 @click="${(x, c) => x.handleRemoveClick(c.event as MouseEvent)}"
-                @keyup="${(x, c) => x.handleRemoveKeyup(c.event as KeyboardEvent)}"
             >
                 <${iconTimesTag} slot="start"></${iconTimesTag}>
                 ${x => x.removeButtonContent}

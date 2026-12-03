@@ -558,22 +558,64 @@ describe('Chip', () => {
         });
     });
 
-    it('does not cancel Space keyup on the remove button', async () => {
+    it('isolates activation keys from ancestor handlers without canceling control defaults', async () => {
+        element.selectable = true;
         element.removable = true;
         await waitForUpdatesAsync();
-        const removeButton = element.shadowRoot!.querySelector('.remove-button')!;
-        const control = removeButton.shadowRoot!.querySelector<HTMLButtonElement>(
-            '.control'
-        )!;
-        const event = new KeyboardEvent('keyup', {
-            key: ' ',
-            bubbles: true,
-            cancelable: true
-        });
+        const ancestorHandler = jasmine.createSpy<EventListener>().and.callFake(event => event.preventDefault());
+        for (const type of ['keydown', 'keypress', 'keyup']) {
+            element.parentElement!.addEventListener(type, ancestorHandler);
+        }
 
-        control.dispatchEvent(event);
+        for (const selector of ['.toggle-button', '.remove-button']) {
+            const button = element.shadowRoot!.querySelector(selector)!;
+            const control = button.shadowRoot!.querySelector<HTMLElement>('.control')!;
+            for (const key of ['Enter', ' ']) {
+                for (const type of ['keydown', 'keypress', 'keyup']) {
+                    const event = new KeyboardEvent(type, {
+                        key,
+                        bubbles: true,
+                        composed: true,
+                        cancelable: true
+                    });
+                    control.dispatchEvent(event);
 
-        expect(event.defaultPrevented).toBeFalse();
+                    expect(ancestorHandler).not.toHaveBeenCalled();
+                    if (type !== 'keypress' || selector === '.remove-button') {
+                        expect(event.defaultPrevented).toBeFalse();
+                    }
+                }
+            }
+        }
+    });
+
+    it('lets modifier releases and navigation keys reach ancestor handlers', async () => {
+        element.selectable = true;
+        element.removable = true;
+        await waitForUpdatesAsync();
+        const ancestorHandler = jasmine.createSpy<EventListener>();
+        element.parentElement!.addEventListener('keydown', ancestorHandler);
+        element.parentElement!.addEventListener('keyup', ancestorHandler);
+
+        for (const selector of ['.toggle-button', '.remove-button']) {
+            const button = element.shadowRoot!.querySelector(selector)!;
+            const control = button.shadowRoot!.querySelector<HTMLElement>('.control')!;
+            for (const key of ['Shift', 'Control', 'Alt', 'Meta', 'Tab', 'ArrowDown']) {
+                for (const type of ['keydown', 'keyup']) {
+                    ancestorHandler.calls.reset();
+                    const event = new KeyboardEvent(type, {
+                        key,
+                        bubbles: true,
+                        composed: true,
+                        cancelable: true
+                    });
+                    control.dispatchEvent(event);
+
+                    expect(ancestorHandler).toHaveBeenCalledOnceWith(event);
+                    expect(event.defaultPrevented).toBeFalse();
+                }
+            }
+        }
     });
 
     describe('title overflow', () => {

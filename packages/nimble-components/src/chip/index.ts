@@ -1,5 +1,5 @@
 import { attr, nullableNumberConverter, observable } from '@ni/fast-element';
-import { keyEscape } from '@ni/fast-web-utilities';
+import { keyEnter, keyEscape, keySpace } from '@ni/fast-web-utilities';
 import {
     applyMixins,
     DesignSystem,
@@ -104,7 +104,7 @@ export class Chip extends FoundationElement {
                 }
                 return true;
             default:
-                return true;
+                return this.handleActivationKey(e);
         }
     }
 
@@ -163,8 +163,11 @@ export class Chip extends FoundationElement {
     }
 
     /** @internal */
-    public handleRemoveKeyup(event: KeyboardEvent): boolean {
-        event.stopPropagation();
+    public handleActivationKey(event: KeyboardEvent): boolean {
+        if (!this.disabled && (this.selectable || this.removable)
+            && (event.key === keyEnter || event.key === keySpace)) {
+            event.stopPropagation();
+        }
         return true;
     }
 }
