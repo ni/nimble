@@ -84,6 +84,9 @@ Visual states follow the [Figma design specification](https://www.figma.com/desi
 
 ### Implementation Details
 
+- **Custom Widths:**
+    - The toggle button grows to fill the available width.
+    - The remove button stays at the right edge and does not shrink when the label is truncated, for both selectable and non-selectable chips.
 - **CSS Cascade Layers:** Styles are organized using `@layer base, hover, focusVisible, active, disabled, top` to ensure proper precedence of interactive states.
 - **Tabindex Management:**
     - The chip delegates focus to its internal controls and forwards user-supplied tabindex to both buttons without rewriting the host attribute.

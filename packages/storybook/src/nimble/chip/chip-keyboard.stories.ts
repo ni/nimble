@@ -56,6 +56,34 @@ export const manualValidation: StoryObj = {
                     <p class="table-status" aria-live="polite">Loading table...</p>
                 </section>
 
+                <section>
+                    <h2>3. Custom-width click coverage</h2>
+                    <p>These chips have a client-supplied width of 400px and short labels.
+                        Click the label, then the empty space near each end and between the label and Remove.
+                        Watch the hover/pressed styling as you test. Remove should stay at the right edge,
+                        with the same inset as on a naturally sized chip.</p>
+                    <p>Expected: every click inside the chip except on Remove toggles selection exactly once.
+                        Remove should only increment the removal counter. A click count increase without
+                        a selection change or removal exposes an inactive area. Removal is deferred here too.</p>
+                    <article class="width-case">
+                        <h3>Selectable only</h3>
+                        <${chipTag} selectable style="width: 400px; max-width: 100%; box-sizing: border-box;">
+                            Wide selectable chip
+                        </${chipTag}>
+                        <p class="width-status" aria-live="polite"></p>
+                    </article>
+                    <article class="width-case">
+                        <h3>Selectable and removable</h3>
+                        <${chipTag} selectable removable style="width: 400px; max-width: 100%; box-sizing: border-box;">
+                            Wide removable chip
+                        </${chipTag}>
+                        <p class="width-status" aria-live="polite"></p>
+                    </article>
+                    <p>Each case reports its own counters and the last click's horizontal position and
+                        original event target. No listeners forward clicks or change selection.
+                        Reload to reset these cases.</p>
+                </section>
+
                 <h2>Event log</h2>
                 <p>Capture entries are recorded before ancestor handling; bubble entries mean the event escaped the chip.
                     The final defaultPrevented value is sampled after dispatch. Only the latest 40 entries are kept.</p>
@@ -87,6 +115,35 @@ export const manualValidation: StoryObj = {
         const reportError = (error: unknown): void => {
             status.textContent = `Table error: ${String(error)}`;
         };
+
+        for (const widthCase of page.querySelectorAll('.width-case')) {
+            const wideChip = widthCase.querySelector(chipTag)!;
+            const widthStatus = widthCase.querySelector<HTMLElement>('.width-status')!;
+            let clicks = 0;
+            let selectionChanges = 0;
+            let removeEvents = 0;
+            let lastClick = '(none)';
+            const updateWidthStatus = (): void => {
+                widthStatus.textContent = `Selected: ${wideChip.selected}; clicks: ${clicks}; selected-change: ${selectionChanges}; remove: ${removeEvents}; last click: ${lastClick}`;
+            };
+            wideChip.addEventListener('click', event => {
+                clicks += 1;
+                const bounds = wideChip.getBoundingClientRect();
+                const target = event.composedPath()[0];
+                const name = target instanceof Element ? `${target.localName}.${target.getAttribute('class') ?? ''}` : '';
+                lastClick = `x=${Math.round(event.clientX - bounds.left)} of ${Math.round(bounds.width)}px; target=${name}`;
+                updateWidthStatus();
+            }, true);
+            wideChip.addEventListener('selected-change', () => {
+                selectionChanges += 1;
+                updateWidthStatus();
+            });
+            wideChip.addEventListener('remove', () => {
+                removeEvents += 1;
+                updateWidthStatus();
+            });
+            updateWidthStatus();
+        }
 
         ancestor.addEventListener('keydown', event => {
             if (event.key === 'Enter' || event.key === ' ') {

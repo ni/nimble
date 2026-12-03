@@ -64,6 +64,7 @@ export const styles = css`
         }
 
         .toggle-button {
+            flex-grow: 1;
             height: 100%;
             min-width: 0;
             max-width: 100%;
@@ -103,8 +104,10 @@ export const styles = css`
         }
 
         .remove-button {
+            flex-shrink: 0;
             height: ${iconSize};
             width: ${iconSize};
+            margin-left: auto;
             margin-right: calc(-1 * ${smallPadding});
         }
 
