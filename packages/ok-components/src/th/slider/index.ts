@@ -4,7 +4,7 @@ import {
     Slider as FoundationSlider,
     type SliderOptions
 } from '@ni/fast-foundation';
-import { Orientation } from '@ni/fast-web-utilities';
+import { Direction, Orientation } from '@ni/fast-web-utilities';
 import { styles } from './styles';
 import { template } from './template';
 import { ThSliderShowMinMax } from './types';
@@ -61,7 +61,7 @@ export class ThSlider extends FoundationSlider {
             const internals = this as unknown as FoundationSliderInternals;
             const calculateFoundationValue = internals.calculateNewValue;
             internals.calculateNewValue = rawValue => calculateFoundationValue(
-                this.orientation === Orientation.vertical
+                this.orientation === Orientation.vertical && this.direction !== Direction.rtl
                     ? this.trackMinHeight + this.trackHeight - rawValue
                     : rawValue
             );
