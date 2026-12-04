@@ -1,6 +1,6 @@
 import { html } from '@ni/fast-element';
 import type { Meta, StoryObj } from '@storybook/html-vite';
-import { createMatrixThemeStory, sharedMatrixParameters } from '../../../utilities/matrix';
+import { createMatrixThemeStory, sharedMatrixParameters } from '../../../../utilities/matrix';
 import { mountPlotlyExample, mountTanStackExample } from './graph-theming.stories';
 
 const metadata: Meta = {

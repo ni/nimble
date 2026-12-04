@@ -13,6 +13,7 @@ export const styles = css`
     .positioning-region {
         position: relative;
         overflow-x: auto;
+        padding-inline: 8px;
     }
 
     .unreserved {
