@@ -131,7 +131,7 @@ describe('ThSlider', () => {
 
     it('fills a horizontal RTL slider from right to left', async () => {
         const fixtureResult = await setup(
-            html`<${thSliderTag} dir="rtl" min="0" max="10" value="0"></${thSliderTag}>`
+            html`<${thSliderTag} dir="rtl" min="0" max="10" value="0" value-visible></${thSliderTag}>`
         );
         const { element, connect } = fixtureResult;
         disconnect = fixtureResult.disconnect;
@@ -140,9 +140,17 @@ describe('ThSlider', () => {
         pageObject = new ThSliderPageObject(element);
 
         expect(pageObject.getTrackStartPosition()).toContain('left: 100%');
+        expect(pageObject.getThumbPosition()).toContain('right: 0%');
+        expect(pageObject.getThumbPosition()).not.toContain('left:');
+        expect(pageObject.getValueLabelPosition()).toContain('right: 0%');
+        expect(pageObject.getValueLabelPosition()).not.toContain('left:');
+
         element.value = '10';
         await waitForUpdatesAsync();
+
         expect(pageObject.getTrackStartPosition()).toContain('left: 0%');
+        expect(pageObject.getThumbPosition()).toContain('right: 100%');
+        expect(pageObject.getValueLabelPosition()).toContain('right: 100%');
     });
 
     it('uses up and down arrow keys to increase and decrease a vertical slider', async () => {

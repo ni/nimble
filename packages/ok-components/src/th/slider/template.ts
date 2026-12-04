@@ -11,7 +11,13 @@ const getPosition = (slider: ThSlider): string => {
             : position;
     }
 
+    return position;
+};
+
+const getTrackStartPosition = (slider: ThSlider): string => {
+    const position = getPosition(slider);
     return slider.direction === Direction.rtl
+        && slider.orientation !== Orientation.vertical
         ? position.replace(/right: ([\d.]+)%/, (_match, value: string) => `left: ${100 - Number(value)}%; right: 0`)
         : position;
 };
@@ -32,7 +38,7 @@ export const template = html<ThSlider>`
         <div part="positioning-region" class="positioning-region">
             <div ${ref('track')} part="track-container" class="track">
                 <slot name="track"></slot>
-                <div part="track-start" class="track-start" style="${getPosition}">
+                <div part="track-start" class="track-start" style="${getTrackStartPosition}">
                     <slot name="track-start"></slot>
                 </div>
             </div>
