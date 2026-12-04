@@ -42,6 +42,10 @@ export class ThSliderPageObject {
         return this.getElement('[part="thumb-container"]').style.cssText;
     }
 
+    public getValueLabelPosition(): string {
+        return this.getElement('.value-label').style.cssText;
+    }
+
     public getValueLabelText(): string {
         return this.getElement('.value-label').textContent?.trim() ?? '';
     }
