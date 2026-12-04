@@ -2,6 +2,21 @@
   "name": "@ni/ok-react",
   "entries": [
     {
+      "date": "Fri, 04 Dec 2026 20:05:56 GMT",
+      "version": "0.14.20",
+      "tag": "@ni/ok-react_v0.14.20",
+      "comments": {
+        "patch": [
+          {
+            "author": "beachball",
+            "package": "@ni/ok-react",
+            "comment": "Bump @ni/ok-components to v1.20.1",
+            "commit": "not available"
+          }
+        ]
+      }
+    },
+    {
       "date": "Thu, 03 Dec 2026 19:18:30 GMT",
       "version": "0.14.19",
       "tag": "@ni/ok-react_v0.14.19",

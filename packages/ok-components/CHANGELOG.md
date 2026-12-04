@@ -1,8 +1,16 @@
 # Change Log - @ni/ok-components
 
-<!-- This log was last generated on Thu, 03 Dec 2026 19:18:30 GMT and should not be manually modified. -->
+<!-- This log was last generated on Fri, 04 Dec 2026 20:05:56 GMT and should not be manually modified. -->
 
 <!-- Start content -->
+
+## 1.20.1
+
+Fri, 04 Dec 2026 20:05:56 GMT
+
+### Patches
+
+- Reduce the FV toolbar's horizontal padding to 8px. ([ni/nimble@80033c6](https://github.com/ni/nimble/commit/80033c6d9a90e3996ebf4d953dabaea02106b693))
 
 ## 1.20.0
 

@@ -1,8 +1,16 @@
 # Change Log - @ni/ok-angular
 
-<!-- This log was last generated on Thu, 03 Dec 2026 19:18:30 GMT and should not be manually modified. -->
+<!-- This log was last generated on Fri, 04 Dec 2026 20:05:56 GMT and should not be manually modified. -->
 
 <!-- Start content -->
+
+## 3.3.20
+
+Fri, 04 Dec 2026 20:05:56 GMT
+
+### Patches
+
+- Bump @ni/ok-components to v1.20.1
 
 ## 3.3.19
 

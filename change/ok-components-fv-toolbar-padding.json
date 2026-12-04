@@ -1,6 +1,0 @@
-{
-  "type": "patch",
-  "dependentChangeType": "patch",
-  "comment": "Reduce the FV toolbar's horizontal padding to 8px.",
-  "packageName": "@ni/ok-components"
-}
