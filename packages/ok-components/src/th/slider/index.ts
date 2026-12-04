@@ -43,6 +43,16 @@ export class ThSlider extends FoundationSlider {
 
     private verticalMappingInitialized = false;
 
+    public constructor() {
+        super();
+        const foundationKeypressHandler = this.keypressHandler;
+        this.keypressHandler = event => {
+            if (!this.disabled) {
+                foundationKeypressHandler(event);
+            }
+        };
+    }
+
     /** @internal */
     public override connectedCallback(): void {
         super.connectedCallback();

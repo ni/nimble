@@ -151,6 +151,41 @@ describe('ThSlider', () => {
         expect(element.hasAttribute('tabindex')).toBeFalse();
     });
 
+    it('ignores keyboard changes when disabled while focused, including after reconnecting', async () => {
+        const fixtureResult = await setup(
+            html`<${thSliderTag} min="0" max="10" value="5"></${thSliderTag}>`
+        );
+        const { element, connect } = fixtureResult;
+        disconnect = fixtureResult.disconnect;
+        await connect();
+        pageObject = new ThSliderPageObject(element);
+        element.focus();
+        expect(document.activeElement).toBe(element);
+        element.disabled = true;
+        await waitForUpdatesAsync();
+        const change = jasmine.createSpy('change');
+        element.addEventListener('change', change);
+
+        for (const key of ['ArrowUp', 'ArrowDown', 'Home', 'End']) {
+            // eslint-disable-next-line no-await-in-loop
+            await pageObject.pressKey(key);
+        }
+        expect(element.value).toBe('5');
+        expect(change).not.toHaveBeenCalled();
+
+        await disconnect();
+        await connect();
+        await pageObject.pressKey('End');
+        expect(element.value).toBe('5');
+        expect(change).not.toHaveBeenCalled();
+
+        element.disabled = false;
+        await waitForUpdatesAsync();
+        await pageObject.pressKey('End');
+        expect(element.value).toBe('10');
+        expect(change).toHaveBeenCalled();
+    });
+
     it('sets readonly accessibility attributes', async () => {
         const fixtureResult = await setup(
             html`<${thSliderTag} readonly></${thSliderTag}>`
