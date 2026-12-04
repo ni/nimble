@@ -141,6 +141,14 @@ export const styles = css`
             transform: translateX(50%);
         }
 
+        :host(:dir(rtl)) .minimum-label {
+            transform: translateX(50%);
+        }
+
+        :host(:dir(rtl)) .maximum-label {
+            transform: translateX(-50%);
+        }
+
         :host([show-min-max='always']) .range-label {
             display: block;
         }
