@@ -2,6 +2,20 @@
   "name": "@ni/ok-components",
   "entries": [
     {
+      "date": "Fri, 04 Dec 2026 20:05:56 GMT",
+      "version": "1.20.1",
+      "tag": "@ni/ok-components_v1.20.1",
+      "comments": {
+        "patch": [
+          {
+            "package": "@ni/ok-components",
+            "commit": "80033c6d9a90e3996ebf4d953dabaea02106b693",
+            "comment": "Reduce the FV toolbar's horizontal padding to 8px."
+          }
+        ]
+      }
+    },
+    {
       "date": "Thu, 03 Dec 2026 19:18:30 GMT",
       "version": "1.20.0",
       "tag": "@ni/ok-components_v1.20.0",
