@@ -1,12 +1,20 @@
 import { html, ref } from '@ni/fast-element';
-import { Orientation } from '@ni/fast-web-utilities';
+import { Direction, Orientation } from '@ni/fast-web-utilities';
 import type { ThSlider } from '.';
 
-const getPosition = (slider: ThSlider): string => (
-    slider.orientation === Orientation.vertical
-        ? (slider.position?.replace('bottom:', 'top:') ?? '')
-        : slider.position
-);
+const getPosition = (slider: ThSlider): string => {
+    let position = slider.position ?? '';
+    if (slider.orientation === Orientation.vertical) {
+        position = position.replace('bottom:', 'top:');
+        return slider.direction === Direction.rtl
+            ? position.replace(/top: ([\d.]+)%/, (_match, value: string) => `top: ${100 - Number(value)}%`)
+            : position;
+    }
+
+    return slider.direction === Direction.rtl
+        ? position.replace(/right: ([\d.]+)%/, (_match, value: string) => `left: ${100 - Number(value)}%; right: 0`)
+        : position;
+};
 
 export const template = html<ThSlider>`
     <template

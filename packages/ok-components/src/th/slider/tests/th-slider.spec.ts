@@ -104,6 +104,47 @@ describe('ThSlider', () => {
         expect(element.value).toBe('10');
     });
 
+    it('keeps vertical RTL pointer and keyboard movement aligned', async () => {
+        const fixtureResult = await setup(
+            html`<${thSliderTag}
+                dir="rtl"
+                min="0"
+                max="10"
+                value="5"
+                orientation="vertical"
+            ></${thSliderTag}>`
+        );
+        const { element, connect } = fixtureResult;
+        disconnect = fixtureResult.disconnect;
+        await connect();
+        pageObject = new ThSliderPageObject(element);
+        spyOn(element.track, 'getBoundingClientRect').and.returnValue(new DOMRect(0, 100, 4, 200));
+
+        await pageObject.mouseDown(0, 100);
+        expect(element.value).toBe('10');
+
+        element.value = '5';
+        await pageObject.pressKey('ArrowUp');
+        expect(element.value).toBe('6');
+        expect(pageObject.getThumbPosition()).toContain('top: 40%');
+    });
+
+    it('fills a horizontal RTL slider from right to left', async () => {
+        const fixtureResult = await setup(
+            html`<${thSliderTag} dir="rtl" min="0" max="10" value="0"></${thSliderTag}>`
+        );
+        const { element, connect } = fixtureResult;
+        disconnect = fixtureResult.disconnect;
+        await connect();
+        await waitForUpdatesAsync();
+        pageObject = new ThSliderPageObject(element);
+
+        expect(pageObject.getTrackStartPosition()).toContain('left: 100%');
+        element.value = '10';
+        await waitForUpdatesAsync();
+        expect(pageObject.getTrackStartPosition()).toContain('left: 0%');
+    });
+
     it('uses up and down arrow keys to increase and decrease a vertical slider', async () => {
         const fixtureResult = await setup(
             html`<${thSliderTag}
