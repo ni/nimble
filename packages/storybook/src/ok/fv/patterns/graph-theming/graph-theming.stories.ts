@@ -6,7 +6,7 @@ import { scaleBand } from '@tanstack/charts/scales/band';
 import { scaleLinear } from '@tanstack/charts/scales/linear';
 import { tooltip } from '@tanstack/charts/tooltip';
 import { createNimblePlotlyTemplate } from '@ni/ok-components/dist/esm/fv/plotly-template';
-import { createUserSelectedThemeStory } from '../../../utilities/storybook';
+import { createUserSelectedThemeStory } from '../../../../utilities/storybook';
 import './tanstack-graph.css';
 
 const captionToPlotGap = 16;
@@ -31,7 +31,7 @@ const renderChart = createUserSelectedThemeStory(html`
 
 const roots = new WeakMap<AbortSignal, Element>();
 const metadata: Meta = {
-    title: 'Ok/Patterns/Fv Graph Theming',
+    title: 'Ok/Fv Patterns/Graph Theming',
     excludeStories: ['mountTanStackExample', 'mountPlotlyExample'],
     parameters: {
         chromatic: { disableSnapshot: true }
