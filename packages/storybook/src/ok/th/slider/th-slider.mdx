@@ -12,6 +12,9 @@ moves.
 Provide an accessible name with `aria-label`, or reference a visible label with
 `aria-labelledby`. The `value` attribute sets the initial value; read the
 component's `value` property for the current value.
+Values outside the configured `min` and `max` are clamped to the range,
+including when the range changes. Invalid values use the native range input's
+default value.
 
 <Canvas of={sliderStories.slider} />
 

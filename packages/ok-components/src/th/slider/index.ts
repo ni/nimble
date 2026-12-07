@@ -14,6 +14,9 @@ export { ThSliderShowMinMax };
 interface FoundationSliderInternals {
     calculateNewValue: (rawValue: number) => number;
     convertToConstrainedValue: (value: number) => number;
+    minChanged: () => void;
+    maxChanged: () => void;
+    setThumbPositionForOrientation: (direction: Direction) => void;
 }
 
 declare global {
@@ -43,8 +46,34 @@ export class ThSlider extends FoundationSlider {
 
     private verticalMappingInitialized = false;
 
+    private suppressNormalizedChange = false;
+
     public constructor() {
         super();
+        const internals = this as unknown as FoundationSliderInternals;
+        const setThumbPosition = internals.setThumbPositionForOrientation.bind(this);
+        internals.setThumbPositionForOrientation = direction => {
+            if (this.min === this.max) {
+                const offset = direction === Direction.rtl ? 0 : 100;
+                const property = this.orientation === Orientation.vertical ? 'bottom' : 'right';
+                const transition = this.isDragging ? 'none' : 'all 0.2s ease';
+                this.position = `${property}: ${offset}%; transition: ${transition};`;
+            } else {
+                setThumbPosition(direction);
+            }
+        };
+        // FAST keeps these callbacks private and does not refresh the position on range changes.
+        for (const callback of ['minChanged', 'maxChanged'] as const) {
+            const foundationCallback = internals[callback].bind(this);
+            internals[callback] = () => {
+                foundationCallback();
+                if (this.$fastController.isConnected) {
+                    if (!this.clampValue()) {
+                        internals.setThumbPositionForOrientation(this.direction);
+                    }
+                }
+            };
+        }
         const foundationKeypressHandler = this.keypressHandler;
         this.keypressHandler = event => {
             if (!this.disabled) {
@@ -55,6 +84,7 @@ export class ThSlider extends FoundationSlider {
 
     /** @internal */
     public override connectedCallback(): void {
+        this.clampValue();
         super.connectedCallback();
 
         if (!this.verticalMappingInitialized) {
@@ -73,6 +103,10 @@ export class ThSlider extends FoundationSlider {
 
     /** @internal */
     public override valueChanged(previous: string, next: string): void {
+        if (this.suppressNormalizedChange
+            || (this.$fastController.isConnected && this.clampValue(previous))) {
+            return;
+        }
         super.valueChanged(previous, next);
         this.updateValueLabel();
     }
@@ -101,6 +135,39 @@ export class ThSlider extends FoundationSlider {
         const internals = this as unknown as FoundationSliderInternals;
         const constrainedValue = internals.convertToConstrainedValue(value);
         this.value = `${Math.min(this.max, Math.max(this.min, constrainedValue))}`;
+    }
+
+    private clampValue(previous?: string): boolean {
+        if (this.value === '' && !this.$fastController.isConnected) {
+            return false;
+        }
+        const value = Number(this.value);
+        let normalized = this.value;
+        if (!/^-?(?:\d+(?:\.\d+)?|\.\d+)(?:[eE][+-]?\d+)?$/.test(this.value)
+            || !Number.isFinite(value)) {
+            const input = this.ownerDocument.createElement('input');
+            input.type = 'range';
+            input.min = `${this.min}`;
+            input.max = `${this.max}`;
+            input.step = `${this.step}`;
+            input.value = this.value;
+            normalized = input.value;
+        } else if (this.min <= this.max) {
+            const clamped = Math.min(this.max, Math.max(this.min, value));
+            if (clamped !== value) {
+                normalized = `${clamped}`;
+            }
+        }
+        if (normalized !== this.value) {
+            this.suppressNormalizedChange = normalized === previous;
+            try {
+                this.value = normalized;
+            } finally {
+                this.suppressNormalizedChange = false;
+            }
+            return true;
+        }
+        return false;
     }
 
     private updateValueLabel(): void {
