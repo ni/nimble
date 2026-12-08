@@ -1,8 +1,17 @@
 # Change Log - @ni/ok-react
 
-<!-- This log was last generated on Fri, 04 Dec 2026 20:05:56 GMT and should not be manually modified. -->
+<!-- This log was last generated on Tue, 08 Dec 2026 14:39:09 GMT and should not be manually modified. -->
 
 <!-- Start content -->
+
+## 0.15.0
+
+Tue, 08 Dec 2026 14:39:09 GMT
+
+### Minor changes
+
+- Add wrappers for FV components. ([ni/nimble@69984e4](https://github.com/ni/nimble/commit/69984e494dcc2218211e7967f31970751c925c6d))
+- Bump @ni/ok-components to v1.20.2
 
 ## 0.14.20
 

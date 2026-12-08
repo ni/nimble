@@ -1,8 +1,16 @@
 # Change Log - @ni/ok-components
 
-<!-- This log was last generated on Fri, 04 Dec 2026 20:05:56 GMT and should not be manually modified. -->
+<!-- This log was last generated on Tue, 08 Dec 2026 14:39:09 GMT and should not be manually modified. -->
 
 <!-- Start content -->
+
+## 1.20.2
+
+Tue, 08 Dec 2026 14:39:09 GMT
+
+### Patches
+
+- Fix date-time picker draft reset for Angular forms. ([ni/nimble@69984e4](https://github.com/ni/nimble/commit/69984e494dcc2218211e7967f31970751c925c6d))
 
 ## 1.20.1
 

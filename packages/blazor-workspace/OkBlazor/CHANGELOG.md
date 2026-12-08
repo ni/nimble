@@ -1,8 +1,16 @@
 # Change Log - @ni/ok-blazor
 
-<!-- This log was last generated on Fri, 04 Dec 2026 20:05:56 GMT and should not be manually modified. -->
+<!-- This log was last generated on Tue, 08 Dec 2026 14:39:09 GMT and should not be manually modified. -->
 
 <!-- Start content -->
+
+## 1.8.21
+
+Tue, 08 Dec 2026 14:39:09 GMT
+
+### Patches
+
+- Bump @ni/ok-components to v1.20.2
 
 ## 1.8.20
 

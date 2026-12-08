@@ -1,7 +1,0 @@
-{
-  "type": "patch",
-  "comment": "Fix date-time picker draft reset for Angular forms.",
-  "packageName": "@ni/ok-components",
-  "email": "1458528+fredvisser@users.noreply.github.com",
-  "dependentChangeType": "patch"
-}
