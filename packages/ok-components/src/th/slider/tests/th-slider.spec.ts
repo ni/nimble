@@ -318,6 +318,27 @@ describe('ThSlider', () => {
         expect(pageObject.getValueLabelPosition()).toContain('right: 100%');
     });
 
+    it('updates a horizontal slider when dir changes at runtime', async () => {
+        const fixtureResult = await setup(
+            html`<${thSliderTag} min="0" max="10" value="0"></${thSliderTag}>`
+        );
+        const { element, connect } = fixtureResult;
+        disconnect = fixtureResult.disconnect;
+        await connect();
+        await waitForUpdatesAsync();
+        pageObject = new ThSliderPageObject(element);
+        expect(pageObject.getTrackStartPosition()).toContain('right: 100%');
+
+        element.setAttribute('dir', 'rtl');
+        await new Promise(resolve => {
+            setTimeout(resolve);
+        });
+        await waitForUpdatesAsync();
+
+        expect(pageObject.getTrackStartPosition()).toContain('left: 100%');
+        expect(pageObject.getThumbPosition()).toContain('right: 0%');
+    });
+
     it('uses up and down arrow keys to increase and decrease a vertical slider', async () => {
         const fixtureResult = await setup(
             html`<${thSliderTag}

@@ -48,6 +48,8 @@ export class ThSlider extends FoundationSlider {
 
     private suppressNormalizedChange = false;
 
+    private directionObserver?: MutationObserver;
+
     public constructor() {
         super();
         const internals = this as unknown as FoundationSliderInternals;
@@ -99,6 +101,21 @@ export class ThSlider extends FoundationSlider {
         }
 
         this.updateValueLabel();
+
+        // FAST only reads direction on connect, so track runtime `dir` changes.
+        this.directionObserver = new MutationObserver(() => this.syncDirection());
+        this.directionObserver.observe(this.ownerDocument, {
+            attributes: true,
+            attributeFilter: ['dir'],
+            subtree: true
+        });
+    }
+
+    /** @internal */
+    public override disconnectedCallback(): void {
+        super.disconnectedCallback();
+        this.directionObserver?.disconnect();
+        this.directionObserver = undefined;
     }
 
     /** @internal */
@@ -168,6 +185,15 @@ export class ThSlider extends FoundationSlider {
             return true;
         }
         return false;
+    }
+
+    private syncDirection(): void {
+        const dirNode = this.closest('[dir]');
+        const direction = dirNode?.getAttribute('dir') === 'rtl' ? Direction.rtl : Direction.ltr;
+        if (direction !== this.direction) {
+            this.direction = direction;
+            (this as unknown as FoundationSliderInternals).setThumbPositionForOrientation(direction);
+        }
     }
 
     private updateValueLabel(): void {
