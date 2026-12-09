@@ -44,6 +44,7 @@ export class Virtualizer<TData extends TableRecord = TableRecord> {
     private readonly tanStackTable: TanStackTable<TableNode<TData>>;
     private readonly viewportResizeObserver: ResizeObserver;
     private virtualizer?: TanStackVirtualizer<HTMLElement, HTMLElement>;
+    private unmountVirtualizer?: () => void;
     private _pageSize = 0;
 
     public constructor(
@@ -67,15 +68,18 @@ export class Virtualizer<TData extends TableRecord = TableRecord> {
 
     public connect(): void {
         this.viewportResizeObserver.observe(this.table.viewport);
+        // Updating a virtualizer that was unmounted on disconnect re-registers its viewport
+        // listeners and restores the viewport to the virtualizer's last scroll offset
         this.updateVirtualizer();
-        const scrollOffset = this.virtualizer!.scrollOffset;
-        if (scrollOffset !== null) {
-            this.table.viewport.scrollTo({ top: scrollOffset });
-        }
+        this.unmountVirtualizer = this.virtualizer!._didMount();
     }
 
     public disconnect(): void {
         this.viewportResizeObserver.disconnect();
+        // Stops the virtualizer from handling viewport scroll events and pending scroll timers while
+        // detached, which would otherwise read the detached viewport's reset scroll position of 0
+        this.unmountVirtualizer?.();
+        this.unmountVirtualizer = undefined;
     }
 
     public dataChanged(): void {

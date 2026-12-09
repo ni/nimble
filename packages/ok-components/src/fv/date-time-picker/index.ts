@@ -414,13 +414,7 @@ export class FvDateTimePicker extends mixinErrorPattern(
     /** @internal */
     public override valueChanged(previous: string, next: string): void {
         if (!this.updatingText) {
-            this.resetSegmentStates();
-            this.validationAttempted = false;
-            this.entryError = '';
-            this.editingText = undefined;
-            this.timeText = undefined;
-            this.timeEditDate = undefined;
-            this.editingTimeMode = undefined;
+            this.clearDraftState();
         }
         if (this.proxy !== undefined) {
             this.proxy.type = this.type;
@@ -453,14 +447,22 @@ export class FvDateTimePicker extends mixinErrorPattern(
 
     /** @internal */
     public override formResetCallback(): void {
-        this.resetSegmentStates();
-        this.validationAttempted = false;
-        this.entryError = '';
-        this.editingText = undefined;
-        this.timeText = undefined;
-        this.timeEditDate = undefined;
-        this.editingTimeMode = undefined;
+        this.clearDraftState();
         super.formResetCallback();
+        this.validate();
+    }
+
+    /** @internal */
+    public resetDraft(): void {
+        this.clearDraftState();
+        this.updateMask();
+        if (this.control !== undefined) {
+            this.control.value = this.displayValue;
+        }
+        if (this.timeField) {
+            this.timeField.value = this.timeDisplay;
+            this.timeField.control.value = this.timeDisplay;
+        }
         this.validate();
     }
 
@@ -1029,6 +1031,16 @@ export class FvDateTimePicker extends mixinErrorPattern(
             this.open = false;
         }
     };
+
+    private clearDraftState(): void {
+        this.resetSegmentStates();
+        this.validationAttempted = false;
+        this.entryError = '';
+        this.editingText = undefined;
+        this.timeText = undefined;
+        this.timeEditDate = undefined;
+        this.editingTimeMode = undefined;
+    }
 
     private setMonth(year: number, month: number): void {
         const date = new Date(this.visibleDate);

@@ -1,8 +1,65 @@
 # Change Log - @ni/ok-angular
 
-<!-- This log was last generated on Thu, 19 Nov 2026 19:40:28 GMT and should not be manually modified. -->
+<!-- This log was last generated on Tue, 08 Dec 2026 14:39:09 GMT and should not be manually modified. -->
 
 <!-- Start content -->
+
+## 3.4.0
+
+Tue, 08 Dec 2026 14:39:09 GMT
+
+### Minor changes
+
+- Add wrappers for FV components. ([ni/nimble@69984e4](https://github.com/ni/nimble/commit/69984e494dcc2218211e7967f31970751c925c6d))
+- Bump @ni/ok-components to v1.20.2
+
+## 3.3.20
+
+Fri, 04 Dec 2026 20:05:56 GMT
+
+### Patches
+
+- Bump @ni/ok-components to v1.20.1
+
+## 3.3.19
+
+Thu, 03 Dec 2026 19:18:30 GMT
+
+### Patches
+
+- Bump @ni/ok-components to v1.20.0
+
+## 3.3.18
+
+Thu, 03 Dec 2026 01:52:12 GMT
+
+### Patches
+
+- Bump @ni/ok-components to v1.19.3
+
+## 3.3.17
+
+Wed, 02 Dec 2026 17:04:33 GMT
+
+### Patches
+
+- Bump @ni/ok-components to v1.19.2
+
+## 3.3.16
+
+Tue, 01 Dec 2026 22:33:59 GMT
+
+### Patches
+
+- Bump @ni/ok-components to v1.19.1
+
+## 3.3.15
+
+Tue, 01 Dec 2026 17:30:23 GMT
+
+### Patches
+
+- Bump @ni/ok-components to v1.19.0
 
 ## 3.3.14
 
