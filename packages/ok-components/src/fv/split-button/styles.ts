@@ -197,9 +197,6 @@ export const styles = css`
 
         slot[name='menu']::slotted(*) {
             min-width: 100%;
-            max-height: max(0px, calc(var(--split-button-menu-available-height, 100vh) - ${smallPadding}));
-            overflow-y: auto;
-            box-sizing: border-box;
             margin: ${smallPadding} 0 0;
         }
 

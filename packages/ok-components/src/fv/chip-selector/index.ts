@@ -4,6 +4,7 @@ import { uniqueId } from '@ni/fast-web-utilities';
 import type { AnchoredRegion } from '@ni/nimble-components/dist/esm/anchored-region';
 import { chipTag } from '@ni/nimble-components/dist/esm/chip';
 import { diacriticInsensitiveStringNormalizer } from '@ni/nimble-components/dist/esm/utilities/models/string-normalizers';
+import { onViewportChange } from '../utilities/viewport-change';
 import { styles } from './styles';
 import { template } from './template';
 
@@ -108,6 +109,8 @@ export class FvChipSelector extends FoundationElement {
 
     private readonly optionsByKey = new Map<string, FvChipSelectorOption>();
 
+    private removeViewportListeners?: () => void;
+
     /** @internal */
     public disabledChanged(): void {
         if (this.disabled) {
@@ -119,7 +122,11 @@ export class FvChipSelector extends FoundationElement {
     /** @internal */
     public openChanged(): void {
         this.syncMenuButtonState();
-        if (!this.open) {
+        this.removeViewportListeners?.();
+        this.removeViewportListeners = undefined;
+        if (this.open && this.isConnected) {
+            this.removeViewportListeners = onViewportChange(this, this.updatePopupPosition);
+        } else {
             this.activeOptionIndex = -1;
         }
         DOM.queueUpdate(() => this.syncInputAriaReferences());
@@ -167,12 +174,20 @@ export class FvChipSelector extends FoundationElement {
 
     /** @internal */
     public optionItemsChanged(): void {
-        this.optionsByKey.clear();
+        // Keep labels for selected values that are missing from server-filtered results.
+        const selected = new Set(this.selectedValueList);
+        for (const key of Array.from(this.optionsByKey.keys())) {
+            if (!selected.has(key)) {
+                this.optionsByKey.delete(key);
+            }
+        }
         if (Array.isArray(this.optionItems)) {
+            const seen = new Set<string>();
             for (const option of this.optionItems as readonly unknown[]) {
                 if (this.isOption(option)) {
                     const key = this.typedOptionKey(option.value);
-                    if (!this.optionsByKey.has(key)) {
+                    if (!seen.has(key)) {
+                        seen.add(key);
                         this.optionsByKey.set(key, option);
                     }
                 }
@@ -190,12 +205,17 @@ export class FvChipSelector extends FoundationElement {
     public override connectedCallback(): void {
         super.connectedCallback();
         document.addEventListener('click', this.documentClickHandler);
+        if (this.open) {
+            this.openChanged();
+        }
         DOM.queueUpdate(() => this.syncInputAriaReferences());
     }
 
     /** @internal */
     public override disconnectedCallback(): void {
         document.removeEventListener('click', this.documentClickHandler);
+        this.removeViewportListeners?.();
+        this.removeViewportListeners = undefined;
         super.disconnectedCallback();
     }
 
@@ -467,6 +487,10 @@ export class FvChipSelector extends FoundationElement {
             this.addValue(value);
         }
     }
+
+    private readonly updatePopupPosition = (): void => {
+        this.region?.update();
+    };
 
     private readonly documentClickHandler = (event: Event): void => {
         if (this.open && !event.composedPath().includes(this)) {

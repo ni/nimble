@@ -784,4 +784,39 @@ describe('FvChipSelector', () => {
         expect(() => element.selectedValueList).not.toThrow();
         expect(() => element.visibleOptionList).not.toThrow();
     });
+
+    it('keeps selected labels when server-filtered options replace them', async () => {
+        ({ element, connect, disconnect } = await setup());
+        element.optionItems = [{ value: 'r', label: 'Ready' }];
+        element.selectedOptionValues = ['r'];
+        await connect();
+
+        element.optionItems = [{ value: 'b', label: 'Blocked' }];
+        await waitForUpdatesAsync();
+        expect(getRequiredElement<HTMLElement>('.chip-selector-field').textContent).toContain('Ready');
+
+        element.optionItems = [{ value: 'r', label: 'Ready now' }];
+        expect(element.formatValue(element.typedOptionKey('r'))).toBe('Ready now');
+    });
+
+    it('repositions the popup when a scroller inside an ancestor shadow root scrolls', async () => {
+        ({ element, connect, disconnect } = await setup());
+        await connect();
+        const host = document.createElement('div');
+        element.parentElement!.append(host);
+        const scroller = document.createElement('div');
+        host.attachShadow({ mode: 'open' }).append(scroller);
+        scroller.append(element);
+        element.open = true;
+        await waitForUpdatesAsync();
+        const updateSpy = spyOn(element.region!, 'update');
+
+        scroller.dispatchEvent(new Event('scroll'));
+        expect(updateSpy).toHaveBeenCalled();
+
+        element.open = false;
+        updateSpy.calls.reset();
+        scroller.dispatchEvent(new Event('scroll'));
+        expect(updateSpy).not.toHaveBeenCalled();
+    });
 });

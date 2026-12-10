@@ -1,6 +1,7 @@
 import { attr, DOM, observable } from '@ni/fast-element';
 import { DesignSystem, FoundationElement } from '@ni/fast-foundation';
 import type { AnchoredRegion } from '@ni/nimble-components/dist/esm/anchored-region';
+import { onViewportChange } from '../utilities/viewport-change';
 import { styles } from './styles';
 import { template } from './template';
 import {
@@ -50,6 +51,8 @@ export class FvSplitButton extends FoundationElement {
     @observable
     public menuViewport?: HTMLElement;
 
+    private removeViewportListeners?: () => void;
+
     /** @internal */
     public disabledChanged(): void {
         if (this.disabled) {
@@ -59,12 +62,12 @@ export class FvSplitButton extends FoundationElement {
 
     /** @internal */
     public openChanged(): void {
+        this.removeViewportListeners?.();
+        this.removeViewportListeners = undefined;
         if (this.open && this.isConnected) {
-            document.addEventListener('scroll', this.viewportChangeHandler, true);
-            window.addEventListener('resize', this.viewportChangeHandler);
+            this.removeViewportListeners = onViewportChange(this, this.viewportChangeHandler);
+            this.focusMenu();
         } else {
-            document.removeEventListener('scroll', this.viewportChangeHandler, true);
-            window.removeEventListener('resize', this.viewportChangeHandler);
             this.region?.removeEventListener('loaded', this.focusMenuWhenReady);
         }
         // FAST reinserts the cached conditional view after the open-state observers run.
@@ -78,7 +81,6 @@ export class FvSplitButton extends FoundationElement {
                     // The top layer keeps the viewport independent of transformed ancestors.
                     this.menuViewport.showPopover();
                 }
-                this.updateMenuAvailableHeight();
                 region.showPopover();
             } else if (!this.open && region.matches(':popover-open')) {
                 region.hidePopover();
@@ -106,8 +108,8 @@ export class FvSplitButton extends FoundationElement {
         this.removeEventListener('keydown', this.menuKeydownHandler);
         document.removeEventListener('click', this.documentClickHandler);
         document.removeEventListener('keydown', this.keydownHandler);
-        document.removeEventListener('scroll', this.viewportChangeHandler, true);
-        window.removeEventListener('resize', this.viewportChangeHandler);
+        this.removeViewportListeners?.();
+        this.removeViewportListeners = undefined;
         super.disconnectedCallback();
     }
 
@@ -130,18 +132,16 @@ export class FvSplitButton extends FoundationElement {
         }
 
         this.setOpen(!this.open);
-        if (this.open) {
-            this.focusMenu();
-        }
     }
 
     /** @internal */
     public handleToggleKeydown(event: KeyboardEvent): boolean {
         if (event.key === 'ArrowDown' && !this.disabled) {
-            if (!this.open) {
+            if (this.open) {
+                this.focusMenu();
+            } else {
                 this.setOpen(true);
             }
-            this.focusMenu();
             event.preventDefault();
             event.stopPropagation();
         }
@@ -216,22 +216,8 @@ export class FvSplitButton extends FoundationElement {
     };
 
     private readonly viewportChangeHandler = (): void => {
-        this.updateMenuAvailableHeight();
         this.region?.update();
     };
-
-    private updateMenuAvailableHeight(): void {
-        const region = this.region;
-        const toggle = this.toggleButton;
-        if (!region?.isConnected || !toggle?.isConnected) {
-            return;
-        }
-        const documentHeight = document.documentElement.clientHeight;
-        const viewportHeight = documentHeight > 0 ? documentHeight : window.innerHeight;
-        const rect = toggle.getBoundingClientRect();
-        const height = `${Math.max(0, Math.min(viewportHeight, Math.max(rect.top, viewportHeight - rect.bottom)))}px`;
-        region.style.setProperty('--split-button-menu-available-height', height);
-    }
 
     private focusMenu(): void {
         DOM.queueUpdate(() => {
