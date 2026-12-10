@@ -158,5 +158,19 @@ describe('ToggleButton', () => {
 
             expect(element.checked).toBe(true);
         });
+
+        it('does not toggle with Space or Enter while disabled', async () => {
+            await connect();
+            element.disabled = true;
+
+            for (const key of [keySpace, keyEnter]) {
+                element.control.dispatchEvent(new KeyboardEvent('keypress', { key }));
+                expect(element.checked).toBeFalse();
+            }
+
+            element.disabled = false;
+            element.control.dispatchEvent(new KeyboardEvent('keypress', { key: keySpace }));
+            expect(element.checked).toBeTrue();
+        });
     });
 });
