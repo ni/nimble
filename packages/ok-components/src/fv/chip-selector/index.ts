@@ -36,13 +36,13 @@ export class FvChipSelector extends FoundationElement {
     public label = '';
 
     @attr({ attribute: 'aria-describedby' })
-    public ariaDescribedby = '';
+    public ariaDescribedby: string | null = '';
 
     @observable
     public ariaDescribedbyElements?: readonly Element[];
 
     @attr({ attribute: 'aria-errormessage' })
-    public ariaErrormessage = '';
+    public ariaErrormessage: string | null = '';
 
     @observable
     public ariaErrormessageElements?: readonly Element[];
@@ -648,9 +648,9 @@ export class FvChipSelector extends FoundationElement {
         return [...new Set(values?.filter(value => roots.has(value.getRootNode())) ?? [])];
     }
 
-    private resolveAriaIds(ids: string): Element[] {
+    private resolveAriaIds(ids: string | null): Element[] {
         const root = this.getRootNode();
-        if (!(root instanceof Document || root instanceof ShadowRoot)) {
+        if (!ids || !(root instanceof Document || root instanceof ShadowRoot)) {
             return [];
         }
         return ids.trim().split(/\s+/)

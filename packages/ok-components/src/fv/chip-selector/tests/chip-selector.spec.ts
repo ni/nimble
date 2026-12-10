@@ -308,6 +308,34 @@ describe('FvChipSelector', () => {
         expect(input.ariaErrorMessageElements).toEqual([error]);
     });
 
+    it('clears input ARIA relationships when their host attributes are removed', async () => {
+        ({ element, connect, disconnect } = await setup());
+        await connect();
+        const description = document.createElement('span');
+        const error = document.createElement('span');
+        description.id = 'selector-description';
+        error.id = 'selector-error';
+        element.parentElement!.append(description, error);
+        element.setAttribute('aria-describedby', description.id);
+        element.setAttribute('aria-errormessage', error.id);
+        await waitForUpdatesAsync();
+
+        const input = getRequiredElement<HTMLInputElement>('.chip-selector-input');
+        expect(input.ariaDescribedByElements).toEqual([description]);
+        expect(input.ariaErrorMessageElements).toEqual([error]);
+
+        element.removeAttribute('aria-describedby');
+        await waitForUpdatesAsync();
+        expect(input.ariaDescribedByElements ?? []).toEqual([]);
+        expect(input.ariaErrorMessageElements).toEqual([error]);
+
+        element.removeAttribute('aria-errormessage');
+        await waitForUpdatesAsync();
+        expect(input.ariaErrorMessageElements ?? []).toEqual([]);
+        description.remove();
+        error.remove();
+    });
+
     it('adds a value by clicking an option in the menu', async () => {
         ({ element, connect, disconnect } = await setup());
         await connect();
