@@ -5,6 +5,7 @@ import type { AnchoredRegion } from '@ni/nimble-components/dist/esm/anchored-reg
 import type { TextField } from '@ni/nimble-components/dist/esm/text-field';
 import type { ChatInputSendEventDetail } from '@ni/spright-components/dist/esm/chat/input/types';
 import type { FvQueryEditor, QueryEditorEventDetail } from '../query-editor';
+import { onViewportChange } from '../utilities/viewport-change';
 import { validateQueryDocumentShape } from './portable-interface';
 import type {
     QueryBuilderDefinition,
@@ -121,24 +122,31 @@ export class FvQueryBuilder extends FoundationElement {
     @observable
     public aiQueryPreview: QueryDocument | null = null;
 
+    /** @internal */
     @observable
     public isAiPromptOpen = false;
 
+    /** @internal */
     @observable
     public isPopoverOpen = false;
 
+    /** @internal */
     @observable
     public activeDraft: QueryEditorDraft = cloneDraft(emptyDraft);
 
+    /** @internal */
     @observable
     public editorQuery: QueryDocument = cloneDocument(emptyDocument);
 
+    /** @internal */
     @observable
     public operationError = '';
 
+    /** @internal */
     @observable
     public actionStatus = '';
 
+    /** @internal */
     @observable
     public queryPopoverRegion?: AnchoredRegion;
 
@@ -146,16 +154,21 @@ export class FvQueryBuilder extends FoundationElement {
     @observable
     public queryViewport?: HTMLElement;
 
+    /** @internal */
     @observable
     public queryEditor?: FvQueryEditor;
 
+    /** @internal */
     @observable
     public queryButton?: HTMLElement;
 
+    /** @internal */
     @observable
     public aiPromptTrigger?: HTMLElement;
 
+    /** @internal */
     public readonly aiDialogId = uniqueId('ok-fv-query-builder-ai-dialog');
+    /** @internal */
     public readonly queryDialogId = uniqueId('ok-fv-query-builder-dialog');
 
     private popoverDragOffset = { x: 0, y: 0 };
@@ -163,6 +176,9 @@ export class FvQueryBuilder extends FoundationElement {
     private popoverResizeObserver?: ResizeObserver;
     private appliedDocument: QueryDocument = cloneDocument(emptyDocument);
     private internallyAssignedQuery?: QueryDocument;
+    private initialized = false;
+    private queryChangedWhileDisconnected = false;
+    private removeViewportListeners?: () => void;
     private readonly popoverMoveStep = 12;
 
     @observable
@@ -192,19 +208,22 @@ export class FvQueryBuilder extends FoundationElement {
             this.assignCurrentQuery(emptyDocument);
             this.setInputIssues(validation.issues);
         }
-        this.appliedDocument = cloneDocument(this.query);
-        this.setEditorState(this.query, draftForDocument(this.query));
+        if (!this.initialized || this.queryChangedWhileDisconnected) {
+            this.appliedDocument = cloneDocument(this.query);
+            this.setEditorState(this.query, draftForDocument(this.query));
+        }
+        this.initialized = true;
+        this.queryChangedWhileDisconnected = false;
         document.addEventListener('pointerdown', this.documentPointerDownHandler, true);
         document.addEventListener('focusin', this.documentPointerDownHandler, true);
-        document.addEventListener('scroll', this.queryViewportChangeHandler, true);
-        window.addEventListener('resize', this.queryViewportChangeHandler);
+        this.removeViewportListeners = onViewportChange(this, this.queryViewportChangeHandler);
     }
 
     public override disconnectedCallback(): void {
         document.removeEventListener('pointerdown', this.documentPointerDownHandler, true);
         document.removeEventListener('focusin', this.documentPointerDownHandler, true);
-        document.removeEventListener('scroll', this.queryViewportChangeHandler, true);
-        window.removeEventListener('resize', this.queryViewportChangeHandler);
+        this.removeViewportListeners?.();
+        this.removeViewportListeners = undefined;
         this.popoverResizeObserver?.disconnect();
         super.disconnectedCallback();
     }
@@ -216,6 +235,7 @@ export class FvQueryBuilder extends FoundationElement {
             return;
         }
         if (!this.isConnected) {
+            this.queryChangedWhileDisconnected = true;
             return;
         }
         const validation = validateQueryDocumentShape(next);
@@ -658,7 +678,13 @@ export class FvQueryBuilder extends FoundationElement {
         if (!this.isNigelPromptEnabled || !this.aiQueryPreview || this.disabled) {
             return;
         }
-        const document = cloneDocument(this.aiQueryPreview);
+        const validation = validateQueryDocumentShape(this.aiQueryPreview);
+        if (!validation.valid) {
+            this.operationError = validation.issues[0]?.message ?? this.labels.errors.invalidValue;
+            return;
+        }
+        const document = cloneDocument(validation.value);
+        this.operationError = '';
         this.aiQueryPreview = null;
         const draft = draftForDocument(document);
         this.setActiveDocument(document, draft);

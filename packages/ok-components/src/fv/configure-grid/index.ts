@@ -3,6 +3,7 @@ import { DesignSystem, FoundationElement } from '@ni/fast-foundation';
 import type { AnchoredRegion } from '@ni/nimble-components/dist/esm/anchored-region';
 import type { Tabs } from '@ni/nimble-components/dist/esm/tabs';
 import type { Button } from '@ni/nimble-components/dist/esm/button';
+import { onViewportChange } from '../utilities/viewport-change';
 import { styles } from './styles';
 import { template } from './template';
 import {
@@ -130,6 +131,7 @@ export class FvConfigureGrid extends FoundationElement {
     public dragImage?: HTMLImageElement;
 
     private draggedKey: number | null = null;
+    private removeViewportChangeListener?: () => void;
 
     /** @internal */
     @volatile
@@ -183,6 +185,22 @@ export class FvConfigureGrid extends FoundationElement {
             this.showConfigurePopover();
         } else {
             this.removeViewportListeners();
+        }
+    }
+
+    /** @internal */
+    public columnsChanged(previous: readonly string[] | undefined): void {
+        if (this.open && (previous?.length !== this.columns.length
+            || previous.some((id, index) => id !== this.columns[index]))) {
+            this.draftColumns = this.columns.map(id => ({ key: createKey(), id }));
+        }
+    }
+
+    /** @internal */
+    public groupingChanged(previous: readonly string[] | undefined): void {
+        if (this.open && (previous?.length !== this.grouping.length
+            || previous.some((id, index) => id !== this.grouping[index]))) {
+            this.draftGrouping = this.grouping.map(id => ({ key: createKey(), id }));
         }
     }
 
@@ -383,13 +401,13 @@ export class FvConfigureGrid extends FoundationElement {
     }
 
     private addViewportListeners(): void {
-        document.addEventListener('scroll', this.updatePopoverPlacement, true);
-        window.addEventListener('resize', this.updatePopoverPlacement);
+        this.removeViewportListeners();
+        this.removeViewportChangeListener = onViewportChange(this, this.updatePopoverPlacement);
     }
 
     private removeViewportListeners(): void {
-        document.removeEventListener('scroll', this.updatePopoverPlacement, true);
-        window.removeEventListener('resize', this.updatePopoverPlacement);
+        this.removeViewportChangeListener?.();
+        this.removeViewportChangeListener = undefined;
     }
 
     private readonly updatePopoverPlacement = (): void => {

@@ -169,7 +169,8 @@ if (!maximumKeyword?.validate) {
     throw new Error('The JSON Schema maximum validator is not available.');
 }
 const validateMaximum = maximumKeyword.validate;
-// json-schema-library 11.6.16 ignores a maximum of zero.
+// json-schema-library 11.6.16 ignores a maximum of zero. Remove this override
+// after upgrading to a release that fixes it and the maximum-zero regression tests pass.
 const querySchemaDraft = extendDraft(draft2020, {
     keywords: [{
         ...maximumKeyword,

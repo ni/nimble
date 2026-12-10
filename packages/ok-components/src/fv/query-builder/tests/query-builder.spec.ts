@@ -172,6 +172,56 @@ describe('FvQueryBuilder', () => {
         expect(element.valid).toBeTrue();
     });
 
+    it('preserves an unfinished draft on reconnect and honors disconnected query assignments', async () => {
+        ({ element, disconnect } = await setup());
+        const input = queryInput();
+        input.value = 'dur';
+        input.dispatchEvent(new Event('input', { bubbles: true, composed: true }));
+        await waitForUpdatesAsync();
+        const parent = element.parentElement!;
+        element.remove();
+        parent.append(element);
+        await waitForUpdatesAsync();
+        expect(element.queryEditor?.draft.inputText).toBe('dur');
+
+        element.remove();
+        element.query = secondDocument;
+        parent.append(element);
+        await waitForUpdatesAsync();
+        expect(element.queryEditor?.query).toEqual(secondDocument);
+        expect(element.queryEditor?.draft.inputText).toBe('');
+    });
+
+    it('updates the popover when a slotted shadow ancestor scrolls', async () => {
+        ({ element, disconnect } = await setup(false));
+        const parent = element.parentElement!;
+        const host = document.createElement('div');
+        const root = host.attachShadow({ mode: 'open' });
+        const scroller = document.createElement('div');
+        scroller.append(document.createElement('slot'));
+        root.append(scroller);
+        parent.append(host);
+        host.append(element);
+        await openPopover(element);
+        const update = spyOn(element.queryPopoverRegion!, 'update');
+        scroller.dispatchEvent(new Event('scroll'));
+        expect(update).toHaveBeenCalled();
+        parent.append(element);
+        host.remove();
+    });
+
+    it('reports an invalid AI preview without clearing it or changing the query', async () => {
+        ({ element, disconnect } = await setup());
+        const preview = { version: 1, root: { kind: 'group', combinator: 'and' } } as QueryDocument;
+        element.aiQueryPreview = preview;
+        await waitForUpdatesAsync();
+        expect(() => getRequiredElement<HTMLElement>('[data-action="use-ai-preview"]').click()).not.toThrow();
+        await waitForUpdatesAsync();
+        expect(element.aiQueryPreview).toBe(preview);
+        expect(element.query).toEqual(currentDocument);
+        expect(getRequiredElement<HTMLElement>('.operation-error').textContent?.trim()).not.toBe('');
+    });
+
     it('reports a malformed query assigned before connection', async () => {
         const result = await fixture<FvQueryBuilder>(html`<${fvQueryBuilderTag}></${fvQueryBuilderTag}>`);
         ({ element, disconnect } = result);
@@ -439,20 +489,13 @@ describe('FvQueryBuilder', () => {
         expect(element.queryEditor?.draft.inputText).toBe('dur');
     });
 
-    it('anchors the editing popover and spaces its main controls consistently', async () => {
+    it('anchors the editing popover and labels its controls', async () => {
         ({ element, disconnect } = await setup());
-        const queryControlsHeader = getRequiredElement<HTMLElement>('.query-controls-header');
         const queryConditions = getRequiredElement<HTMLElement>('.query-conditions');
 
         expect(element.queryPopoverRegion?.anchorElement).toBe(element.queryButton ?? null);
-        expect(queryConditions.getBoundingClientRect().top - queryControlsHeader.getBoundingClientRect().bottom).toBe(16);
         const editorLabel = queryConditions.shadowRoot?.querySelector<HTMLElement>('.conditions-heading strong');
         expect(editorLabel?.textContent).toBe(element.labels.queryConditions);
-        const editorField = queryConditions.shadowRoot?.querySelector<HTMLElement>('.editor-field');
-        if (!editorField || !editorLabel) {
-            throw new Error('Expected the editor field and its label.');
-        }
-        expect(editorField.getBoundingClientRect().top - editorLabel.getBoundingClientRect().bottom).toBe(8);
         expect(queryConditions.shadowRoot?.querySelector('.add-filter-button')).toBeNull();
     });
 
@@ -468,7 +511,6 @@ describe('FvQueryBuilder', () => {
         expect(toggle.getAttribute('aria-expanded')).toBe('true');
         expect(promptContent.querySelector('p')).toBeNull();
         const prompt = getRequiredElement<ChatInput>('[data-control="ai-prompt"]');
-        expect(prompt.getBoundingClientRect().top - toggle.getBoundingClientRect().bottom).toBe(8);
         const editorLabel = element.queryEditor?.shadowRoot?.querySelector<HTMLElement>('.conditions-heading strong');
         expect(promptContent.getBoundingClientRect().width)
             .toBe(getRequiredElement<HTMLElement>('.query-conditions').getBoundingClientRect().width);

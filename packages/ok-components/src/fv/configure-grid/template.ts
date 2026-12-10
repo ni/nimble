@@ -68,6 +68,7 @@ const listTemplate = (list: ConfigureGridList): ReturnType<typeof html<FvConfigu
                             appearance="ghost"
                             content-hidden
                             data-part="remove"
+                            aria-label="${(x, c) => `${isColumns ? c.parent.labels.removeColumn : c.parent.labels.removeGroup}: ${x.label}`}"
                             @click="${(x, c) => c.parent.removeItem(list, x.key)}"
                         >
                             <${iconXmarkTag} slot="start"></${iconXmarkTag}>

@@ -94,6 +94,47 @@ describe('FvConfigureGrid', () => {
         expect(element.open).toBeFalse();
     });
 
+    it('uses columns and grouping assigned after opening', async () => {
+        element.open = true;
+        element.columns = ['b', 'c'];
+        element.grouping = ['c'];
+        await waitForUpdatesAsync();
+        element.apply();
+        expect(element.columns).toEqual(['b', 'c']);
+        expect(element.grouping).toEqual(['c']);
+    });
+
+    it('retains draft edits when the host reassigns the same columns', async () => {
+        await open();
+        await click('[data-part="remove"]');
+        element.columns = ['a', 'b'];
+        element.apply();
+        expect(element.columns).toEqual(['b']);
+    });
+
+    it('names remove buttons for their rows', async () => {
+        await open();
+        const buttons = Array.from(element.shadowRoot!.querySelectorAll<HTMLElement>('[data-part="remove"]'));
+        expect(buttons.map(button => button.getAttribute('aria-label'))).toEqual(['Remove column: A', 'Remove column: B']);
+    });
+
+    it('updates its placement when a slotted shadow ancestor scrolls', async () => {
+        const parent = element.parentElement!;
+        const host = document.createElement('div');
+        const root = host.attachShadow({ mode: 'open' });
+        const scroller = document.createElement('div');
+        scroller.append(document.createElement('slot'));
+        root.append(scroller);
+        parent.append(host);
+        host.append(element);
+        await open();
+        const update = spyOn(element.region!, 'update');
+        scroller.dispatchEvent(new Event('scroll'));
+        expect(update).toHaveBeenCalled();
+        parent.append(element);
+        host.remove();
+    });
+
     it('cancel and Escape discard draft changes', async () => {
         const cancel = jasmine.createSpy('cancel');
         element.addEventListener('cancel', cancel);

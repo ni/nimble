@@ -7,6 +7,7 @@ import type { Select } from '@ni/nimble-components/dist/esm/select';
 import type { TextField } from '@ni/nimble-components/dist/esm/text-field';
 import type { FvMultiSelect } from '../multi-select';
 import type { FvDateTimePicker } from '../date-time-picker';
+import { onViewportChange } from '../utilities/viewport-change';
 import { parseValue as parseDatePickerValue } from '../date-time-picker/models/date-time';
 import {
     cloneOperand,
@@ -462,6 +463,8 @@ export class FvQueryEditor extends FoundationElement {
     private optionFailedCursor?: string;
     private optionContextKey = '';
     private dynamicOptionsDismissed = false;
+    private removeViewportListeners?: () => void;
+    private readonly displayOptionLabels = new Map<string, Map<string, string>>();
 
     /** Number of conditions, including incomplete ones. */
     public get ruleCount(): number {
@@ -1031,6 +1034,7 @@ export class FvQueryEditor extends FoundationElement {
     /** @internal */
     /** @internal */
     public definitionChanged(): void {
+        this.displayOptionLabels?.clear();
         this.cancelOptionRequest();
         const validation = this.definition ? validateDefinition(this.definition) : undefined;
         this.definitionIssues = validation && !validation.valid ? validation.issues : [];
@@ -1286,11 +1290,13 @@ export class FvQueryEditor extends FoundationElement {
 
     /** @internal */
     public optionResolverChanged(): void {
+        this.displayOptionLabels?.clear();
         this.refreshOptions();
     }
 
     /** @internal */
     public optionContextChanged(): void {
+        this.displayOptionLabels?.clear();
         this.cancelOptionRequest(true);
         this.refreshOptions();
     }
@@ -1319,8 +1325,7 @@ export class FvQueryEditor extends FoundationElement {
         this.syncQueryInputAccessibilityAfterRender();
         document.addEventListener('pointerdown', this.documentPointerDownHandler, true);
         document.addEventListener('focusin', this.documentFocusInHandler, true);
-        document.addEventListener('scroll', this.editorViewportChangeHandler, true);
-        window.addEventListener('resize', this.editorViewportChangeHandler);
+        this.removeViewportListeners = onViewportChange(this, this.editorViewportChangeHandler);
         this.pendingInitialQuery = undefined;
     }
 
@@ -1329,8 +1334,8 @@ export class FvQueryEditor extends FoundationElement {
         this.cancelOptionRequest();
         document.removeEventListener('pointerdown', this.documentPointerDownHandler, true);
         document.removeEventListener('focusin', this.documentFocusInHandler, true);
-        document.removeEventListener('scroll', this.editorViewportChangeHandler, true);
-        window.removeEventListener('resize', this.editorViewportChangeHandler);
+        this.removeViewportListeners?.();
+        this.removeViewportListeners = undefined;
         this.activeRuleId = null;
         this.activeEditorTrigger = null;
         super.disconnectedCallback();
@@ -3125,13 +3130,8 @@ export class FvQueryEditor extends FoundationElement {
                 ? this.decodeDynamicOption(value)
                 : undefined;
             if (dynamicValue !== undefined) {
-                const options = 'options' in this.optionState ? this.optionState.options : [];
-                const active = this.activeRule?.fieldId === rule.fieldId
-                    && this.activeRule.operatorId === rule.operatorId;
-                const label = active
-                    ? options.find(option => Object.is(option.value, dynamicValue))?.label
-                        ?? this.optionLabelCache.get(JSON.stringify(dynamicValue))?.label
-                    : undefined;
+                const key = this.getOptionContextKey(rule.fieldId, rule.operatorId);
+                const label = key ? this.displayOptionLabels.get(key)?.get(JSON.stringify(dynamicValue)) : undefined;
                 return label ?? JSON.stringify(dynamicValue);
             }
             const schema = this.getEffectiveSchema(rule.fieldId, rule.operatorId);
@@ -3845,12 +3845,7 @@ export class FvQueryEditor extends FoundationElement {
             });
             return;
         }
-        const contextKey = JSON.stringify([
-            rule.fieldId,
-            rule.operatorId,
-            source.sourceId,
-            (source.dependsOn ?? []).map(key => [key, this.optionContext[key]])
-        ]);
+        const contextKey = this.getOptionContextKey(rule.fieldId, rule.operatorId)!;
         if (contextKey !== this.optionContextKey) {
             this.cancelOptionRequest();
             this.optionContextKey = contextKey;
@@ -3946,6 +3941,12 @@ export class FvQueryEditor extends FoundationElement {
             }
             for (const option of page.options) {
                 this.optionLabelCache.set(JSON.stringify(option.value), { ...option });
+                let labels = this.displayOptionLabels.get(this.optionContextKey);
+                if (!labels) {
+                    labels = new Map();
+                    this.displayOptionLabels.set(this.optionContextKey, labels);
+                }
+                labels.set(JSON.stringify(option.value), option.label);
             }
             const merged = append ? [...this.optionPages, ...page.options] : [...page.options];
             const unique = new Map<string, QueryOption>();
@@ -4021,6 +4022,19 @@ export class FvQueryEditor extends FoundationElement {
                 }
             }, this.definition).valid;
         });
+    }
+
+    private getOptionContextKey(fieldId: string, operatorId: string): string | undefined {
+        const source = this.getOptionSource(fieldId, operatorId);
+        if (!source || !isRecord(this.optionContext) || !this.isJsonValue(this.optionContext)) {
+            return undefined;
+        }
+        return JSON.stringify([
+            fieldId,
+            operatorId,
+            source.sourceId,
+            (source.dependsOn ?? []).map(key => [key, this.optionContext[key]])
+        ]);
     }
 
     private setOptionState(state: QueryOptionState): void {

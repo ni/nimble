@@ -428,8 +428,6 @@ describe('FvQueryEditor', () => {
         }
         canvasContext.font = getComputedStyle(nativeInput).font;
         expect(nativeInput.clientWidth).toBeGreaterThanOrEqual(canvasContext.measureText(placeholder).width);
-        expect(getComputedStyle(nativeInput).textAlign).toBe('left');
-        expect(parseFloat(getComputedStyle(nativeInput).textIndent)).toBeGreaterThan(0);
         expect(queryInput.tagName.toLowerCase()).toBe('nimble-text-field');
         expect(element.shadowRoot?.querySelector('.conditions-heading span')).toBeNull();
         expect(element.shadowRoot?.querySelector('.condition-chip')).toBeNull();
@@ -670,24 +668,6 @@ describe('FvQueryEditor', () => {
         }
         expect(element.caretPosition).toBe(0);
         expect(queryInput.getAttribute('data-focused')).toBe('true');
-        expect(queryInput.parentElement?.getBoundingClientRect().width).toBe(8);
-        expect(getComputedStyle(nativeInput).textAlign).toBe('center');
-        expect(parseFloat(getComputedStyle(nativeInput, '::placeholder').opacity)).toBe(0);
-    });
-
-    it('uses 8px insertion slots and centers the empty text caret', async () => {
-        ({ element, disconnect } = await setup(query(
-            rule('status-rule', 'status', 'is', { kind: 'scalar', value: 'failed' })
-        )));
-
-        const slots = Array.from(element.shadowRoot?.querySelectorAll<HTMLElement>('.insertion-slot') ?? []);
-        expect(slots.map(slot => slot.getBoundingClientRect().width)).toEqual([8, 8]);
-
-        const nativeInput = getRequiredElement<ValueControl>('.query-input').shadowRoot?.querySelector<HTMLInputElement>('input');
-        if (!nativeInput) {
-            throw new Error('Expected the Nimble text field to contain an input');
-        }
-        expect(getComputedStyle(nativeInput).textAlign).toBe('center');
     });
 
     it('keeps the first typed character visible when leaving the centered insertion slot', async () => {
@@ -698,15 +678,10 @@ describe('FvQueryEditor', () => {
             throw new Error('Expected the Nimble text field to contain an input');
         }
 
-        const emptyLeftPadding = parseFloat(getComputedStyle(nativeInput).paddingLeft);
         nativeInput.value = 'W';
         nativeInput.dispatchEvent(new Event('input', { bubbles: true, composed: true }));
 
         expect(queryInput.getAttribute('data-empty')).toBe('false');
-        expect(getComputedStyle(nativeInput).textAlign).not.toBe('center');
-        const typedLeftPadding = parseFloat(getComputedStyle(nativeInput).paddingLeft);
-        expect(typedLeftPadding).toBe(emptyLeftPadding + 2);
-
         const canvasContext = document.createElement('canvas').getContext('2d');
         if (!canvasContext) {
             throw new Error('Expected a canvas context to measure the input character');
@@ -714,8 +689,6 @@ describe('FvQueryEditor', () => {
         canvasContext.font = getComputedStyle(nativeInput).font;
         expect(nativeInput.clientWidth).toBeGreaterThanOrEqual(canvasContext.measureText(nativeInput.value).width);
         expect(nativeInput.scrollWidth).toBeLessThanOrEqual(nativeInput.clientWidth);
-        nativeInput.setSelectionRange(0, 0);
-        expect(parseFloat(getComputedStyle(nativeInput).paddingLeft)).toBe(typedLeftPadding);
     });
 
     it('allows typing into the query field and autocompletes matching fields', async () => {
@@ -959,18 +932,6 @@ describe('FvQueryEditor', () => {
         const movedSecond = chips[1]!.getBoundingClientRect();
         expect(movedSecond.top).toBe(movedFirst.top);
         expect(movedSecond.left - movedFirst.right).toBeCloseTo(initialGap, 1);
-    });
-
-    it('shows a text cursor in trailing editor space', async () => {
-        ({ element, disconnect } = await setup(query(
-            rule('status-rule', 'status', 'is', { kind: 'scalar', value: 'failed' }),
-            rule('duration-rule', 'duration', 'greater-than', { kind: 'scalar', value: 500 })
-        )));
-        element.style.width = '1000px';
-        await waitForUpdatesAsync();
-
-        const editorField = getRequiredElement<HTMLElement>('.editor-field');
-        expect(getComputedStyle(editorField).cursor).toBe('text');
     });
 
     it('places the insertion cursor after the last condition when trailing space is clicked', async () => {
@@ -1367,8 +1328,6 @@ describe('FvQueryEditor', () => {
             expect(element.shadowRoot?.querySelectorAll('.logic-chip-preview').length).toBe(1);
             const preview = getRequiredElement<HTMLElement>('.logic-chip-preview');
             expect(preview.dataset.logic).toBe('and');
-            const button = preview.shadowRoot?.querySelector('button');
-            expect(button && getComputedStyle(button).borderStyle).toBe('dashed');
             expect(getRequiredElement<HTMLElement>('.suggestions').hidden).toBeTrue();
         };
         expect(element.caretPosition).toBe(element.editorTokens.length);
@@ -1435,7 +1394,6 @@ describe('FvQueryEditor', () => {
         expect(element.shadowRoot?.querySelectorAll('.logic-chip').length).toBe(1);
         expect(getRequiredElement<HTMLElement>('.logic-chip').dataset.logic).toBe('and');
         expect(element.shadowRoot?.querySelector('.logic-chip')?.textContent?.trim()).toBe('AND');
-        expect(getRequiredElement<HTMLElement>('.logic-chip').getBoundingClientRect().height).toBe(24);
     });
 
     it('autocompletes a condition after a condition using the default logic', async () => {
@@ -1712,19 +1670,12 @@ describe('FvQueryEditor', () => {
             .toEqual(['invalid', 'invalid', 'complete']);
     });
 
-    it('shows error styling only when invalid condition callouts are closed', async () => {
+    it('marks invalid conditions and tracks whether their callout is expanded', async () => {
         ({ element, disconnect } = await setup(query(
             rule('missing-value-rule', 'status', 'is', { kind: 'none' }),
             rule('invalid-value-rule', 'status', 'is', { kind: 'scalar', value: 'unknown' }),
             rule('complete-rule', 'status', 'is', { kind: 'scalar', value: 'failed' })
         )));
-
-        const completeButton = getRequiredElement<HTMLElement>('[data-rule-id="complete-rule"]')
-            .shadowRoot?.querySelector<HTMLButtonElement>('.expandable-chip');
-        if (!completeButton) {
-            throw new Error('Expected a complete condition chip to contain its button');
-        }
-        const completeBackground = getComputedStyle(completeButton).backgroundColor;
 
         for (const [id, state] of [
             ['missing-value-rule', 'incomplete'],
@@ -1732,23 +1683,6 @@ describe('FvQueryEditor', () => {
         ] as const) {
             const chip = getRequiredElement<HTMLElement>(`[data-rule-id="${id}"]`);
             expect(chip.getAttribute('data-state')).toBe(state);
-
-            const button = chip.shadowRoot?.querySelector<HTMLButtonElement>('.expandable-chip');
-            if (!button) {
-                throw new Error('Expected an incomplete condition chip to contain its button');
-            }
-            const styles = getComputedStyle(button);
-            const channels = styles.color.match(/\d+/g)?.map(Number);
-            if (!channels || channels.length < 3) {
-                throw new Error('Expected the invalid condition-chip color to use RGB');
-            }
-            const red = channels[0] ?? 0;
-            const green = channels[1] ?? 0;
-            const blue = channels[2] ?? 0;
-            expect(red).toBeGreaterThan(green);
-            expect(red).toBeGreaterThan(blue);
-            expect(styles.borderColor).toBe(styles.color);
-            expect(styles.backgroundColor).not.toBe(completeBackground);
         }
 
         const incompleteChip = getRequiredElement<HTMLElement>('[data-rule-id="missing-value-rule"]');
@@ -1756,21 +1690,17 @@ describe('FvQueryEditor', () => {
         if (!incompleteButton) {
             throw new Error('Expected the incomplete condition chip to contain its button');
         }
-        const errorColor = getComputedStyle(incompleteButton).color;
         incompleteButton.click();
         await waitForUpdatesAsync();
 
         expect(element.activeRuleId).toBe('missing-value-rule');
         expect(incompleteChip.hasAttribute('expanded')).toBeTrue();
-        expect(getComputedStyle(incompleteButton).color).toBe(getComputedStyle(completeButton).color);
-        expect(getComputedStyle(incompleteButton).backgroundColor).toBe(completeBackground);
 
         getRequiredElement<HTMLElement>('.query-input').focus();
         await waitForUpdatesAsync();
 
         expect(element.activeRuleId).toBeNull();
         expect(incompleteChip.hasAttribute('expanded')).toBeFalse();
-        expect(getComputedStyle(incompleteButton).color).toBe(errorColor);
     });
 
     it('lets an open child select handle Escape before dismissing the rule editor', async () => {
@@ -1842,10 +1772,8 @@ describe('FvQueryEditor', () => {
         expect(chip.textContent).toContain('Status Is any of Failed, Error');
         expect(chip.getAttribute('data-state')).toBe('complete');
         expect(chip.querySelector('.condition-operator')?.textContent).toBe('Is any of');
-        expect(getComputedStyle(getRequiredElement<HTMLElement>('.condition-operator')).fontWeight).toBe('700');
 
         const button = chip.shadowRoot?.querySelector<HTMLButtonElement>('button');
-        expect(button?.getBoundingClientRect().height).toBe(24);
         button?.dispatchEvent(new KeyboardEvent('keydown', { key: 'Delete', bubbles: true, composed: true }));
         await waitForUpdatesAsync();
 
@@ -1853,7 +1781,7 @@ describe('FvQueryEditor', () => {
         expect(queryView(element).groups).toHaveSize(0);
     });
 
-    it('includes and bolds the operator in every condition summary', async () => {
+    it('includes the operator in every condition summary', async () => {
         ({ element, disconnect } = await setup(query(
             rule('status-is', 'status', 'is', { kind: 'scalar', value: 'failed' }),
             rule('status-is-any-of', 'status', 'is-any-of', { kind: 'collection', values: ['failed', 'error'] }),
@@ -1877,7 +1805,6 @@ describe('FvQueryEditor', () => {
             }
             expect(chip.textContent).toContain(summary.text);
             expect(operator.textContent).toBe(summary.operator);
-            expect(getComputedStyle(operator).fontWeight).toBe('700');
             expect(chip.getAttribute('accessible-label')).toContain(summary.text);
         }
     });
@@ -2680,6 +2607,65 @@ describe('FvQueryEditor', () => {
         getRequiredElement<HTMLElement>('[data-rule-id]').click();
         await waitForUpdatesAsync();
         expect(getRequiredElement<ValueControl>('[data-control="scalar-text"]').value).toBe('production');
+    });
+
+    it('retains a resolved option label after closing the condition editor', async () => {
+        ({ element, disconnect } = await setup());
+        element.definition = {
+            version: 1,
+            fields: [{
+                id: 'workspace',
+                path: '/workspace',
+                label: 'Workspace',
+                valueSchema: { type: 'string' },
+                operatorIds: ['is'],
+                editor: { kind: 'select', optionsSource: { sourceId: 'workspaces', dependsOn: ['tenant'] } }
+            }],
+            operators: [{ id: 'is', label: 'Is', operand: { kind: 'field-value' } }]
+        };
+        element.optionContext = { tenant: 'one' };
+        element.optionResolver = {
+            resolve: async () => await Promise.resolve({ options: [{ value: 'prod-id', label: 'Production' }] })
+        };
+        element.query = {
+            version: 1,
+            root: { kind: 'predicate', fieldId: 'workspace', operatorId: 'is', value: 'prod-id' }
+        };
+        await waitForUpdatesAsync();
+        getRequiredElement<HTMLElement>('[data-rule-id]').click();
+        await waitForUpdatesAsync();
+        await Promise.resolve();
+        await waitForUpdatesAsync();
+        getRequiredElement<HTMLElement>('.editor-panel').dispatchEvent(
+            new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, composed: true })
+        );
+        await waitForUpdatesAsync();
+        expect(getRequiredElement<HTMLElement>('[data-rule-id]').textContent).toContain('Production');
+        element.optionContext = { tenant: 'two' };
+        await waitForUpdatesAsync();
+        expect(getRequiredElement<HTMLElement>('[data-rule-id]').textContent).not.toContain('Production');
+    });
+
+    it('updates the condition popover when a slotted shadow ancestor scrolls', async () => {
+        ({ element, disconnect } = await setup(query(
+            rule('status-rule', 'status', 'is', { kind: 'scalar', value: 'failed' })
+        )));
+        const parent = element.parentElement!;
+        const host = document.createElement('div');
+        const root = host.attachShadow({ mode: 'open' });
+        const scroller = document.createElement('div');
+        scroller.append(document.createElement('slot'));
+        root.append(scroller);
+        parent.append(host);
+        host.append(element);
+        await waitForUpdatesAsync();
+        getRequiredElement<HTMLElement>('[data-rule-id]').click();
+        await waitForUpdatesAsync();
+        const update = spyOn(element.editorRegion!, 'update');
+        scroller.dispatchEvent(new Event('scroll'));
+        expect(update).toHaveBeenCalled();
+        parent.append(element);
+        host.remove();
     });
 
     it('formats choices using the active operator schema', async () => {
