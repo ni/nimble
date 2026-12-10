@@ -1,4 +1,6 @@
 import { configureActions } from 'storybook/actions';
+import { SyntaxHighlighter } from 'storybook/internal/components';
+import csharp from 'react-syntax-highlighter/dist/esm/languages/prism/csharp';
 import '@ni/nimble-tokens/dist/fonts/css/fonts.css';
 import './preview.css';
 import {
@@ -6,6 +8,8 @@ import {
     defaultBackgroundState
 } from '../src/utilities/states';
 import { theme } from './theme';
+
+SyntaxHighlighter.registerLanguage('cs', csharp);
 
 document.documentElement.style.setProperty('--docs-controls-font', theme.fontBase);
 document.documentElement.style.setProperty('--docs-controls-color', theme.textColor);
