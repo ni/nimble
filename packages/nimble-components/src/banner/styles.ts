@@ -61,13 +61,14 @@ export const styles = css`
 
     .text {
         display: inline;
-        margin: 7px 0 7px ${standardPadding};
+        padding: 7px 0 7px ${standardPadding};
+        overflow-y: auto;
     }
 
     :host([severity='error']) .text,
     :host([severity='warning']) .text,
     :host([severity='information']) .text {
-        margin-left: 0;
+        padding-left: 0;
     }
 
     slot[name='title'] {

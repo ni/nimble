@@ -119,6 +119,28 @@ export const darkThemeMatrix: StoryFn = createFixedThemeStory(
     darkThemeBlackBackground
 );
 
+export const constrainedHeight: StoryFn = createFixedThemeStory(
+    createMatrix(
+        ([severityLabel, severity]: SeverityState) => html`
+            <${bannerTag}
+                open
+                severity="${() => severity}"
+                style="max-height: 60px;"
+            >
+                <span slot="title">${severityLabel} constrained height</span>
+                ${loremIpsum}
+                <${buttonTag} slot="action" appearance="ghost" appearance-variant="${ButtonAppearanceVariant.primary}" content-hidden>
+                    <${iconKeyTag} slot="start"></${iconKeyTag}>
+                    Nimble Button
+                </${buttonTag}>
+            </${bannerTag}>
+            <div style="height: var(${bannerGapSize.cssCustomProperty})"></div>
+        `,
+        [severityStates]
+    ),
+    lightThemeWhiteBackground
+);
+
 export const hidden: StoryFn = createStory(
     hiddenWrapper(
         html`<${bannerTag} hidden>
