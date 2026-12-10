@@ -6,6 +6,7 @@ import './context-help';
 import './dashboard-card';
 import './date-time-picker';
 import './edit-commit-bar';
+import './expandable-chip';
 import './filter-bar';
 import './master-detail-list-item';
 import './master-detail-list';
