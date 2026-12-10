@@ -2641,6 +2641,21 @@ describe('FvQueryEditor', () => {
         );
         await waitForUpdatesAsync();
         expect(getRequiredElement<HTMLElement>('[data-rule-id]').textContent).toContain('Production');
+        element.optionResolver = undefined;
+        await waitForUpdatesAsync();
+        expect(getRequiredElement<HTMLElement>('[data-rule-id]').textContent).not.toContain('Production');
+        element.optionResolver = {
+            resolve: async () => await Promise.resolve({ options: [{ value: 'prod-id', label: 'Production' }] })
+        };
+        getRequiredElement<HTMLElement>('[data-rule-id]').click();
+        await waitForUpdatesAsync();
+        await Promise.resolve();
+        await waitForUpdatesAsync();
+        getRequiredElement<HTMLElement>('.editor-panel').dispatchEvent(
+            new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, composed: true })
+        );
+        await waitForUpdatesAsync();
+        expect(getRequiredElement<HTMLElement>('[data-rule-id]').textContent).toContain('Production');
         element.optionContext = { tenant: 'two' };
         await waitForUpdatesAsync();
         expect(getRequiredElement<HTMLElement>('[data-rule-id]').textContent).not.toContain('Production');

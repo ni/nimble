@@ -19,7 +19,7 @@ const columns = [
 ];
 const states = ['Closed', 'Columns', 'Grouping', 'Empty'];
 const component = (state: string): ViewTemplate => html`
-    <section inert style="display: inline-block; vertical-align: top; width: 350px; min-height: 520px; padding: 16px;">
+    <section inert style="display: inline-block; vertical-align: top; width: 650px; min-height: 520px; padding: 16px;">
         <h3>${() => state}</h3>
         <${fvConfigureGridTag}
             data-state="${() => state}"
@@ -45,4 +45,18 @@ statesThemeMatrix.play = async ({ canvasElement }) => {
         }
     }
     await waitForUpdatesAsync();
+    for (const grid of canvasElement.querySelectorAll<FvConfigureGrid>(fvConfigureGridTag)) {
+        const region = grid.region;
+        if (grid.open && region) {
+            region.fixedPlacement = false;
+            region.horizontalViewportLock = false;
+            region.verticalViewportLock = false;
+            region.horizontalInset = false;
+            region.horizontalPositioningMode = 'locktodefault';
+            region.horizontalDefaultPosition = 'right';
+            region.verticalPositioningMode = 'locktodefault';
+            region.verticalDefaultPosition = 'bottom';
+            region.update();
+        }
+    }
 };

@@ -464,7 +464,9 @@ export class FvQueryEditor extends FoundationElement {
     private optionContextKey = '';
     private dynamicOptionsDismissed = false;
     private removeViewportListeners?: () => void;
-    private readonly displayOptionLabels = new Map<string, Map<string, string>>();
+
+    @observable
+    private displayOptionLabels = new Map<string, Map<string, string>>();
 
     /** Number of conditions, including incomplete ones. */
     public get ruleCount(): number {
@@ -1034,7 +1036,7 @@ export class FvQueryEditor extends FoundationElement {
     /** @internal */
     /** @internal */
     public definitionChanged(): void {
-        this.displayOptionLabels?.clear();
+        this.displayOptionLabels = new Map();
         this.cancelOptionRequest();
         const validation = this.definition ? validateDefinition(this.definition) : undefined;
         this.definitionIssues = validation && !validation.valid ? validation.issues : [];
@@ -1290,13 +1292,13 @@ export class FvQueryEditor extends FoundationElement {
 
     /** @internal */
     public optionResolverChanged(): void {
-        this.displayOptionLabels?.clear();
+        this.displayOptionLabels = new Map();
         this.refreshOptions();
     }
 
     /** @internal */
     public optionContextChanged(): void {
-        this.displayOptionLabels?.clear();
+        this.displayOptionLabels = new Map();
         this.cancelOptionRequest(true);
         this.refreshOptions();
     }
@@ -3939,15 +3941,12 @@ export class FvQueryEditor extends FoundationElement {
             if (!this.isOptionPage(page, rule.fieldId, rule.operatorId)) {
                 throw new Error('The option resolver returned an invalid option page.');
             }
+            const labels = new Map(this.displayOptionLabels.get(this.optionContextKey));
             for (const option of page.options) {
                 this.optionLabelCache.set(JSON.stringify(option.value), { ...option });
-                let labels = this.displayOptionLabels.get(this.optionContextKey);
-                if (!labels) {
-                    labels = new Map();
-                    this.displayOptionLabels.set(this.optionContextKey, labels);
-                }
                 labels.set(JSON.stringify(option.value), option.label);
             }
+            this.displayOptionLabels = new Map(this.displayOptionLabels).set(this.optionContextKey, labels);
             const merged = append ? [...this.optionPages, ...page.options] : [...page.options];
             const unique = new Map<string, QueryOption>();
             for (const option of merged) {
