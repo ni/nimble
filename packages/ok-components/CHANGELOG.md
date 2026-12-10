@@ -1,8 +1,16 @@
 # Change Log - @ni/ok-components
 
-<!-- This log was last generated on Tue, 08 Dec 2026 14:39:09 GMT and should not be manually modified. -->
+<!-- This log was last generated on Thu, 10 Dec 2026 19:46:30 GMT and should not be manually modified. -->
 
 <!-- Start content -->
+
+## 1.21.0
+
+Thu, 10 Dec 2026 19:46:30 GMT
+
+### Minor changes
+
+- Add the FV expandable chip and improve FV chip selector, split button, date-time picker, multi-select, and filter bar. ([ni/nimble@e9c2463](https://github.com/ni/nimble/commit/e9c2463ee949724816e148fe09c655ca403047e1))
 
 ## 1.20.2
 
