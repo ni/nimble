@@ -227,9 +227,9 @@ describe('ThSlider', () => {
         expect(element.getAttribute('aria-valuenow')).toBe('40');
     });
 
-    it('updates vertical RTL positioning and clamps when maximum decreases', async () => {
+    it('updates vertical positioning and clamps when maximum decreases', async () => {
         const fixtureResult = await setup(
-            html`<${thSliderTag} dir="rtl" orientation="vertical" min="0" max="10" value="8"></${thSliderTag}>`
+            html`<${thSliderTag} orientation="vertical" min="0" max="10" value="8"></${thSliderTag}>`
         );
         const { element, connect } = fixtureResult;
         disconnect = fixtureResult.disconnect;
@@ -288,121 +288,36 @@ describe('ThSlider', () => {
         expect(element.value).toBe('10');
     });
 
-    it('keeps vertical RTL pointer and keyboard movement aligned', async () => {
-        const fixtureResult = await setup(
-            html`<${thSliderTag}
-                dir="rtl"
-                min="0"
-                max="10"
-                value="5"
-                orientation="vertical"
-            ></${thSliderTag}>`
-        );
-        const { element, connect } = fixtureResult;
-        disconnect = fixtureResult.disconnect;
-        await connect();
-        pageObject = new ThSliderPageObject(element);
-        spyOn(element.track, 'getBoundingClientRect').and.returnValue(new DOMRect(0, 100, 4, 200));
-
-        await pageObject.mouseDown(0, 100);
-        expect(element.value).toBe('10');
-
-        element.value = '5';
-        await pageObject.pressKey('ArrowUp');
-        expect(element.value).toBe('6');
-        expect(pageObject.getThumbPosition()).toContain('top: 40%');
-    });
-
-    it('fills a horizontal RTL slider from right to left', async () => {
+    it('keeps LTR interaction in RTL containers, including after reconnecting', async () => {
         const fixtureResult = await setup(
             html`<${thSliderTag} dir="rtl" min="0" max="10" value="0" value-visible></${thSliderTag}>`
         );
-        const { element, connect } = fixtureResult;
+        const { element, parent, connect } = fixtureResult;
         disconnect = fixtureResult.disconnect;
-        await connect();
-        await waitForUpdatesAsync();
-        pageObject = new ThSliderPageObject(element);
-
-        expect(pageObject.getTrackStartPosition()).toContain('left: 100%');
-        expect(pageObject.getThumbPosition()).toContain('right: 0%');
-        expect(pageObject.getThumbPosition()).not.toContain('left:');
-        expect(pageObject.getValueLabelPosition()).toContain('right: 0%');
-        expect(pageObject.getValueLabelPosition()).not.toContain('left:');
-
-        element.value = '10';
-        await waitForUpdatesAsync();
-
-        expect(pageObject.getTrackStartPosition()).toContain('left: 0%');
-        expect(pageObject.getThumbPosition()).toContain('right: 100%');
-        expect(pageObject.getValueLabelPosition()).toContain('right: 100%');
-    });
-
-    it('updates a horizontal slider when dir changes at runtime', async () => {
-        const fixtureResult = await setup(
-            html`<${thSliderTag} min="0" max="10" value="0"></${thSliderTag}>`
-        );
-        const { element, connect } = fixtureResult;
-        disconnect = fixtureResult.disconnect;
+        parent.dir = 'rtl';
         await connect();
         await waitForUpdatesAsync();
         pageObject = new ThSliderPageObject(element);
         expect(pageObject.getTrackStartPosition()).toContain('right: 100%');
+        expect(pageObject.getThumbPosition()).toContain('right: 100%');
 
-        element.setAttribute('dir', 'rtl');
-        await new Promise(resolve => {
-            setTimeout(resolve);
-        });
-        await waitForUpdatesAsync();
-
-        expect(pageObject.getTrackStartPosition()).toContain('left: 100%');
-        expect(pageObject.getThumbPosition()).toContain('right: 0%');
-    });
-
-    it('tracks inherited direction across a shadow root on connect and direction changes', async () => {
-        const fixtureResult = await setup(
-            html`<${thSliderTag} min="0" max="10" value="0"></${thSliderTag}>`
-        );
-        const { element, parent, connect } = fixtureResult;
-        disconnect = fixtureResult.disconnect;
-        const host = document.createElement('div');
-        const shadow = host.attachShadow({ mode: 'open' });
-        const ancestor = document.createElement('div');
-        ancestor.appendChild(element);
-        shadow.appendChild(ancestor);
-        parent.appendChild(host);
-        host.setAttribute('dir', 'RTL');
-        await connect();
-        await waitForUpdatesAsync();
-        pageObject = new ThSliderPageObject(element);
-        expect(element.direction).toBe('rtl');
-        expect(pageObject.getThumbPosition()).toContain('right: 0%');
-
-        ancestor.setAttribute('dir', 'ltr');
-        await Promise.resolve();
-        await waitForUpdatesAsync();
-        expect(element.direction).withContext('inner change').toBe('ltr');
-        expect(pageObject.getThumbPosition()).withContext('inner change').toContain('right: 100%');
-
-        ancestor.setAttribute('dir', 'RTL');
-        await Promise.resolve();
-        await waitForUpdatesAsync();
-        expect(element.matches(':dir(rtl)')).toBeTrue();
-        expect(element.direction).toBe('rtl');
-        expect(pageObject.getTrackStartPosition()).toContain('left: 100%');
-
-        ancestor.removeAttribute('dir');
-        host.setAttribute('dir', 'ltr');
-        await Promise.resolve();
-        await waitForUpdatesAsync();
-        expect(element.direction).withContext('host change').toBe('ltr');
-        expect(pageObject.getThumbPosition()).withContext('host change').toContain('right: 100%');
+        await pageObject.pressKey('ArrowRight');
+        expect(element.value).toBe('1');
+        expect(pageObject.getThumbPosition()).toContain('right: 90%');
+        expect(pageObject.getValueLabelPosition()).toContain('right: 90%');
 
         await disconnect();
-        host.setAttribute('dir', 'RTL');
+        element.removeAttribute('dir');
         await connect();
-        await waitForUpdatesAsync();
-        expect(element.direction).withContext('reconnect').toBe('rtl');
-        expect(pageObject.getThumbPosition()).withContext('reconnect').toContain('right: 0%');
+        await pageObject.pressKey('ArrowRight');
+        expect(element.value).toBe('2');
+        expect(pageObject.getTrackStartPosition()).toContain('right: 80%');
+
+        element.orientation = 'vertical';
+        spyOn(element.track, 'getBoundingClientRect').and.returnValue(new DOMRect(0, 100, 4, 200));
+        await pageObject.mouseDown(0, 100);
+        expect(element.value).toBe('10');
+        expect(pageObject.getThumbPosition()).toContain('top: 0%');
     });
 
     it('uses up and down arrow keys to increase and decrease a vertical slider', async () => {

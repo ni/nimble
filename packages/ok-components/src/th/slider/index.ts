@@ -48,18 +48,15 @@ export class ThSlider extends FoundationSlider {
 
     private suppressNormalizedChange = false;
 
-    private directionObserver?: MutationObserver;
-
     public constructor() {
         super();
         const internals = this as unknown as FoundationSliderInternals;
         const setThumbPosition = internals.setThumbPositionForOrientation.bind(this);
         internals.setThumbPositionForOrientation = direction => {
             if (this.min === this.max) {
-                const offset = direction === Direction.rtl ? 0 : 100;
                 const property = this.orientation === Orientation.vertical ? 'bottom' : 'right';
                 const transition = this.isDragging ? 'none' : 'all 0.2s ease';
-                this.position = `${property}: ${offset}%; transition: ${transition};`;
+                this.position = `${property}: 100%; transition: ${transition};`;
             } else {
                 setThumbPosition(direction);
             }
@@ -88,12 +85,15 @@ export class ThSlider extends FoundationSlider {
     public override connectedCallback(): void {
         this.clampValue();
         super.connectedCallback();
+        // This component uses LTR geometry and interaction regardless of inherited direction.
+        this.direction = Direction.ltr;
+        const internals = this as unknown as FoundationSliderInternals;
+        internals.setThumbPositionForOrientation(this.direction);
 
         if (!this.verticalMappingInitialized) {
-            const internals = this as unknown as FoundationSliderInternals;
             const calculateFoundationValue = internals.calculateNewValue;
             internals.calculateNewValue = rawValue => calculateFoundationValue(
-                this.orientation === Orientation.vertical && this.direction !== Direction.rtl
+                this.orientation === Orientation.vertical
                     ? this.trackMinHeight + this.trackHeight - rawValue
                     : rawValue
             );
@@ -101,21 +101,6 @@ export class ThSlider extends FoundationSlider {
         }
 
         this.updateValueLabel();
-
-        // FAST only reads direction on connect and does not cross shadow roots.
-        this.directionObserver = new MutationObserver(() => this.syncDirection());
-        this.directionObserver.observe(this, { attributes: true, attributeFilter: ['dir'] });
-        let ancestor: Node | null = this.parentNode;
-        while (ancestor) {
-            if (ancestor instanceof Element) {
-                this.directionObserver.observe(ancestor, {
-                    attributes: true,
-                    attributeFilter: ['dir']
-                });
-            }
-            ancestor = ancestor instanceof ShadowRoot ? ancestor.host : ancestor.parentNode;
-        }
-        this.syncDirection();
     }
 
     /** @internal */
@@ -123,8 +108,6 @@ export class ThSlider extends FoundationSlider {
         super.disconnectedCallback();
         // FAST Slider removes its listeners but does not disconnect its controller.
         this.$fastController.onDisconnectedCallback();
-        this.directionObserver?.disconnect();
-        this.directionObserver = undefined;
     }
 
     /** @internal */
@@ -194,14 +177,6 @@ export class ThSlider extends FoundationSlider {
             return true;
         }
         return false;
-    }
-
-    private syncDirection(): void {
-        const direction = this.matches(':dir(rtl)') ? Direction.rtl : Direction.ltr;
-        if (direction !== this.direction) {
-            this.direction = direction;
-            (this as unknown as FoundationSliderInternals).setThumbPositionForOrientation(direction);
-        }
     }
 
     private updateValueLabel(): void {

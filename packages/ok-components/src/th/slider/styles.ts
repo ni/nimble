@@ -132,21 +132,13 @@ export const styles = css`
         }
 
         .minimum-label {
-            inset-inline-start: 0;
+            left: 0;
             transform: translateX(-50%);
         }
 
         .maximum-label {
-            inset-inline-end: 0;
+            right: 0;
             transform: translateX(50%);
-        }
-
-        :host(:dir(rtl)) .minimum-label {
-            transform: translateX(50%);
-        }
-
-        :host(:dir(rtl)) .maximum-label {
-            transform: translateX(-50%);
         }
 
         :host([show-min-max='always']) .range-label {
@@ -185,13 +177,13 @@ export const styles = css`
 
         :host([orientation='vertical']) .value-label {
             inset-block-end: auto;
-            inset-inline-start: calc(50% + 7px + ${smallPadding});
+            left: calc(50% + 7px + ${smallPadding});
             transform: translateY(-50%);
         }
 
         :host([orientation='vertical']) .range-label {
-            inset-inline-start: auto;
-            inset-inline-end: calc(50% + 7px + ${smallPadding});
+            left: auto;
+            right: calc(50% + 7px + ${smallPadding});
         }
 
         :host([orientation='vertical']) .minimum-label {

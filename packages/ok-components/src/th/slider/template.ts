@@ -1,26 +1,7 @@
 import { html, ref } from '@ni/fast-element';
-import { Direction, Orientation } from '@ni/fast-web-utilities';
 import type { ThSlider } from '.';
 
-const getPosition = (slider: ThSlider): string => {
-    let position = slider.position ?? '';
-    if (slider.orientation === Orientation.vertical) {
-        position = position.replace('bottom:', 'top:');
-        return slider.direction === Direction.rtl
-            ? position.replace(/top: ([\d.]+)%/, (_match, value: string) => `top: ${100 - Number(value)}%`)
-            : position;
-    }
-
-    return position;
-};
-
-const getTrackStartPosition = (slider: ThSlider): string => {
-    const position = getPosition(slider);
-    return slider.direction === Direction.rtl
-        && slider.orientation !== Orientation.vertical
-        ? position.replace(/right: ([\d.]+)%/, (_match, value: string) => `left: ${100 - Number(value)}%; right: 0`)
-        : position;
-};
+const getPosition = (slider: ThSlider): string => (slider.position ?? '').replace('bottom:', 'top:');
 
 export const template = html<ThSlider>`
     <template
@@ -38,7 +19,7 @@ export const template = html<ThSlider>`
         <div part="positioning-region" class="positioning-region">
             <div ${ref('track')} part="track-container" class="track">
                 <slot name="track"></slot>
-                <div part="track-start" class="track-start" style="${getTrackStartPosition}">
+                <div part="track-start" class="track-start" style="${getPosition}">
                     <slot name="track-start"></slot>
                 </div>
             </div>

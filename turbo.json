@@ -19,9 +19,6 @@
     "lint": {
       "cache": false
     },
-    "@ni-private/blazor-workspace#lint": {
-      "dependsOn": ["test"]
-    },
     "pack": {
       "cache": false
     },
