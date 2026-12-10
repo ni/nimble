@@ -102,13 +102,20 @@ export class ThSlider extends FoundationSlider {
 
         this.updateValueLabel();
 
-        // FAST only reads direction on connect, so track runtime `dir` changes.
+        // FAST only reads direction on connect and does not cross shadow roots.
         this.directionObserver = new MutationObserver(() => this.syncDirection());
-        this.directionObserver.observe(this.ownerDocument, {
-            attributes: true,
-            attributeFilter: ['dir'],
-            subtree: true
-        });
+        this.directionObserver.observe(this, { attributes: true, attributeFilter: ['dir'] });
+        let ancestor: Node | null = this.parentNode;
+        while (ancestor) {
+            if (ancestor instanceof Element) {
+                this.directionObserver.observe(ancestor, {
+                    attributes: true,
+                    attributeFilter: ['dir']
+                });
+            }
+            ancestor = ancestor instanceof ShadowRoot ? ancestor.host : ancestor.parentNode;
+        }
+        this.syncDirection();
     }
 
     /** @internal */
@@ -188,8 +195,7 @@ export class ThSlider extends FoundationSlider {
     }
 
     private syncDirection(): void {
-        const dirNode = this.closest('[dir]');
-        const direction = dirNode?.getAttribute('dir') === 'rtl' ? Direction.rtl : Direction.ltr;
+        const direction = this.matches(':dir(rtl)') ? Direction.rtl : Direction.ltr;
         if (direction !== this.direction) {
             this.direction = direction;
             (this as unknown as FoundationSliderInternals).setThumbPositionForOrientation(direction);
