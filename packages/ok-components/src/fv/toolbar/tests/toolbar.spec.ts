@@ -199,7 +199,7 @@ describe('FvToolbar', () => {
 
     it('does not expose application-hidden actions in overflow', async () => {
         buttons[1]!.hidden = true;
-        await resize(100);
+        await resize(80);
         expect(element.overflowMenu.children.length).toBe(2);
         await resize(1000);
         expect(buttons[1]!.hidden).toBeTrue();
@@ -245,7 +245,7 @@ describe('FvToolbar', () => {
         buttons[0]!.textContent = 'Pinned';
         buttons[1]!.disabled = true;
         buttons[2]!.disabled = true;
-        await resize(200);
+        await resize(180);
         expect(element.hasOverflow).toBeTrue();
         element.overflowButton.focus();
         expect(element.shadowRoot!.activeElement).toBe(element.overflowButton);
@@ -296,7 +296,7 @@ describe('FvToolbar', () => {
     });
 
     async function expectFocusAfterActionChange(change: 'remove' | 'unmanage'): Promise<void> {
-        await resize(100);
+        await resize(80);
         element.overflowButton.open = true;
         await settle();
         expect(element.shadowRoot!.activeElement).toBe(element.overflowMenu.firstElementChild);
