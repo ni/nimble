@@ -34,35 +34,37 @@ const metadata: Meta<LayoutArgs> = {
         root?.unmount();
         root = createRoot(container);
         root.render(<NimbleThemeProvider theme={theme}>
-            <StoryAnatomy>
-                <ButtonAnatomy theme={theme} alt='Button anatomy showing the Container, Icon, and Label parts of a button.' />
-            </StoryAnatomy>
-            <StoryShowcase example={<NimbleButton appearance='outline'>Example</NimbleButton>}>
-                <p>Example guidance.</p>
-            </StoryShowcase>
-            <StoryGuidanceGrid>
-                <Do title='Use clear labels' example={<NimbleButton>Save</NimbleButton>}>Describe the action.</Do>
-                <Dont title='Avoid vague labels' example={<NimbleButton>Go</NimbleButton>}>Be specific.</Dont>
-            </StoryGuidanceGrid>
             <div>
                 {css`
                     :scope {
                         background: ${tokenValues.applicationBackgroundColor[theme]};
-                        padding: 16px;
+                        color: ${tokenValues.bodyFontColor[theme]};
                     }
                 `}
-                <OkFvAccordionItem className='docs-controls' header='Action button API &amp; controls' />
-                <OkFvAccordionItem className='docs-controls' header='Action button API &amp; controls' expanded>
-                    <p>Control descriptions</p>
-                </OkFvAccordionItem>
-                <div className='pseudo-hover-all'>
-                    <OkFvAccordionItem className='docs-controls' header='Hover' />
-                </div>
-                <div className='pseudo-hover-all pseudo-active-all'>
-                    <OkFvAccordionItem className='docs-controls' header='Pressed' />
-                </div>
-                <div className='pseudo-focus-visible-all'>
-                    <OkFvAccordionItem className='docs-controls' header='Keyboard focus' />
+                <StoryAnatomy>
+                    <ButtonAnatomy theme={theme} alt='Button anatomy showing the Container, Icon, and Label parts of a button.' />
+                </StoryAnatomy>
+                <StoryShowcase example={<NimbleButton appearance='outline'>Example</NimbleButton>}>
+                    <p>Example guidance.</p>
+                </StoryShowcase>
+                <StoryGuidanceGrid>
+                    <Do title='Use clear labels' example={<NimbleButton>Save</NimbleButton>}>Describe the action.</Do>
+                    <Dont title='Avoid vague labels' example={<NimbleButton>Go</NimbleButton>}>Be specific.</Dont>
+                </StoryGuidanceGrid>
+                <div style={{ padding: 16 }}>
+                    <OkFvAccordionItem className='docs-controls' header='Action button API &amp; controls' />
+                    <OkFvAccordionItem className='docs-controls' header='Action button API &amp; controls' expanded>
+                        <p>Control descriptions</p>
+                    </OkFvAccordionItem>
+                    <div className='pseudo-hover-all'>
+                        <OkFvAccordionItem className='docs-controls' header='Hover' />
+                    </div>
+                    <div className='pseudo-hover-all pseudo-active-all'>
+                        <OkFvAccordionItem className='docs-controls' header='Pressed' />
+                    </div>
+                    <div className='pseudo-focus-visible-all'>
+                        <OkFvAccordionItem className='docs-controls' header='Keyboard focus' />
+                    </div>
                 </div>
             </div>
         </NimbleThemeProvider>);
