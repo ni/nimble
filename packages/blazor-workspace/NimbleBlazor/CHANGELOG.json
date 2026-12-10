@@ -2,6 +2,93 @@
   "name": "@ni/nimble-blazor",
   "entries": [
     {
+      "date": "Thu, 10 Dec 2026 16:23:47 GMT",
+      "version": "22.2.7",
+      "tag": "@ni/nimble-blazor_v22.2.7",
+      "comments": {
+        "patch": [
+          {
+            "author": "fredvisser@users.noreply.github.com",
+            "package": "@ni/nimble-blazor",
+            "commit": "6a3f75c4b83953abcfa3158f18db1b0735e6e2ee",
+            "comment": "Update ASP.NET Core packages to 10.0.16 (GHSA-rqwp-67g9-2w53)"
+          }
+        ]
+      }
+    },
+    {
+      "date": "Thu, 03 Dec 2026 01:52:12 GMT",
+      "version": "22.2.6",
+      "tag": "@ni/nimble-blazor_v22.2.6",
+      "comments": {
+        "patch": [
+          {
+            "author": "beachball",
+            "package": "@ni/nimble-blazor",
+            "comment": "Bump @ni/nimble-components to v35.17.7",
+            "commit": "not available"
+          }
+        ]
+      }
+    },
+    {
+      "date": "Wed, 02 Dec 2026 17:04:33 GMT",
+      "version": "22.2.5",
+      "tag": "@ni/nimble-blazor_v22.2.5",
+      "comments": {
+        "patch": [
+          {
+            "author": "beachball",
+            "package": "@ni/nimble-blazor",
+            "comment": "Bump @ni/nimble-components to v35.17.6",
+            "commit": "not available"
+          },
+          {
+            "author": "beachball",
+            "package": "@ni/nimble-blazor",
+            "comment": "Bump @ni/nimble-tokens to v8.22.1",
+            "commit": "not available"
+          }
+        ]
+      }
+    },
+    {
+      "date": "Tue, 01 Dec 2026 22:33:59 GMT",
+      "version": "22.2.4",
+      "tag": "@ni/nimble-blazor_v22.2.4",
+      "comments": {
+        "patch": [
+          {
+            "author": "1588923+rajsite@users.noreply.github.com",
+            "package": "@ni/nimble-blazor",
+            "commit": "cc20884f539deac7048183f2c9f974caaaf5f3d8",
+            "comment": "Update nuget dependencies"
+          },
+          {
+            "author": "beachball",
+            "package": "@ni/nimble-blazor",
+            "comment": "Bump @ni/nimble-components to v35.17.5",
+            "commit": "not available"
+          }
+        ]
+      }
+    },
+    {
+      "date": "Thu, 19 Nov 2026 19:40:28 GMT",
+      "version": "22.2.3",
+      "tag": "@ni/nimble-blazor_v22.2.3",
+      "comments": {
+        "patch": [
+          {
+            "author": "beachball",
+            "package": "@ni/nimble-blazor",
+            "comment": "Bump @ni/nimble-components to v35.17.4",
+            "commit": "not available"
+          }
+        ]
+      }
+    },
+    {
       "date": "Mon, 02 Nov 2026 22:26:58 GMT",
       "version": "22.2.2",
       "tag": "@ni/nimble-blazor_v22.2.2",

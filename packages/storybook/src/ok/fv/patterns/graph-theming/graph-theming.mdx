@@ -1,0 +1,43 @@
+import { Canvas, Meta, Source, Title } from '@storybook/addon-docs/blocks';
+import * as examples from './graph-theming.stories';
+import tanStackCss from './tanstack-graph.css?raw';
+
+<Meta of={examples} name="Guide" />
+<Title of={examples} />
+
+To match your graphs to the surrounding UI, put the graph container inside a `nimble-theme-provider` and use the recipes below with your existing graph setup. Try the Storybook theme picker to see how the examples change.
+
+## TanStack Charts
+
+Copy this CSS into your application and add the `nimble-tanstack-chart` class to the graph container. The CSS maps the palette and tooltip tokens and leaves TanStack's SVG label sizing unchanged. The graph follows Nimble theme changes without a rebuild.
+
+<Canvas of={examples.tanStack} story={{ autoplay: true }} sourceState="none" />
+
+<Canvas of={examples.tanStackBar} story={{ autoplay: true }} sourceState="none" />
+
+<Source code={tanStackCss} language="css" />
+
+Use [TanStack's theme and axis options](https://tanstack.com/charts/latest/docs/guides/themes-and-styling) when you need separate gridline colors or custom axis label spacing.
+
+## Plotly
+
+The OK FV helper reads Nimble tokens from a graph container attached to a browser document and returns a new [Plotly layout template](https://plotly.com/javascript/reference/layout/#layout-template). The template provides defaults for typography, colors, Cartesian axes, and hover labels. Set trace- or subplot-specific styles in your figure, and use the helper with your app's existing Plotly instance.
+
+The examples keep the native toolbar visible and hide the Share button and Plotly logo.
+
+<Canvas of={examples.plotly} story={{ autoplay: true }} sourceState="none" />
+
+<Canvas of={examples.plotlyScatter} story={{ autoplay: true }} sourceState="none" />
+
+```js
+import { createNimblePlotlyTemplate } from '@ni/ok-components/dist/esm/fv/plotly-template';
+
+function renderChart(chart, data, layout = {}, config = {}) {
+    return Plotly.react(chart, data, {
+        ...layout,
+        template: layout.template ?? createNimblePlotlyTemplate(chart)
+    }, config);
+}
+```
+
+Call `renderChart` after mounting the graph container and whenever your app switches themes. The helper doesn't observe theme changes, and Plotly needs a redraw to pick up the new token values. Explicit layout settings override the defaults; passing `layout.template` replaces the Nimble template.

@@ -1,8 +1,49 @@
 # Change Log - @ni/spright-blazor
 
-<!-- This log was last generated on Mon, 02 Nov 2026 22:26:58 GMT and should not be manually modified. -->
+<!-- This log was last generated on Thu, 10 Dec 2026 16:23:47 GMT and should not be manually modified. -->
 
 <!-- Start content -->
+
+## 5.0.8
+
+Thu, 10 Dec 2026 16:23:47 GMT
+
+### Patches
+
+- Update ASP.NET Core packages to 10.0.16 (GHSA-rqwp-67g9-2w53) ([ni/nimble@6a3f75c](https://github.com/ni/nimble/commit/6a3f75c4b83953abcfa3158f18db1b0735e6e2ee))
+
+## 5.0.7
+
+Thu, 03 Dec 2026 01:52:12 GMT
+
+### Patches
+
+- Bump @ni/spright-components to v7.1.7
+
+## 5.0.6
+
+Wed, 02 Dec 2026 17:04:33 GMT
+
+### Patches
+
+- Bump @ni/spright-components to v7.1.6
+
+## 5.0.5
+
+Tue, 01 Dec 2026 22:33:59 GMT
+
+### Patches
+
+- Update nuget dependencies ([ni/nimble@cc20884](https://github.com/ni/nimble/commit/cc20884f539deac7048183f2c9f974caaaf5f3d8))
+- Bump @ni/spright-components to v7.1.5
+
+## 5.0.4
+
+Thu, 19 Nov 2026 19:40:28 GMT
+
+### Patches
+
+- Bump @ni/spright-components to v7.1.4
 
 ## 5.0.3
 
