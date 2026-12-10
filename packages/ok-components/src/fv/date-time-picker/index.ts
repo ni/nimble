@@ -12,6 +12,7 @@ import { direction, lang } from '@ni/nimble-components/dist/esm/theme-provider';
 import { FormAssociatedDateTimePicker } from './models/form-associated';
 import { adjustSegment, calendarDate, dateFormat, dateKey, displaySegments, formatDisplay, formatTime, formatValue, parseDisplay, parseIsoPaste, parseValue, timeFormat, today } from './models/date-time';
 import { labels } from './label-provider';
+import { onViewportChange } from '../utilities/viewport-change';
 import { styles } from './styles';
 import { template } from './template';
 import { FvDateTimePickerAppearance, FvDateTimePickerType, type FvDateTimePickerAppearance as Appearance, type FvDateTimePickerType as PickerType } from './types';
@@ -146,7 +147,7 @@ export class FvDateTimePicker extends mixinErrorPattern(
     private timeSegmentListeners?: AbortController;
     private readonly timeSegmentState: InputEditState = { pending: false };
 
-    private readonly scrollRoots: (Document | ShadowRoot)[] = [];
+    private removeViewportListeners?: () => void;
 
     private readonly localeSubscriber = { handleChange: (): void => this.refreshLocale() };
 
@@ -164,16 +165,7 @@ export class FvDateTimePicker extends mixinErrorPattern(
         this.refreshLocale();
         this.updateConstraints();
         this.ownerDocument.addEventListener('pointerdown', this.outsidePointerHandler);
-        let root = this.getRootNode();
-        while (root instanceof ShadowRoot || root instanceof Document) {
-            root.addEventListener('scroll', this.updatePopupPosition, true);
-            this.scrollRoots.push(root);
-            if (root instanceof Document) {
-                break;
-            }
-            root = root.host.getRootNode();
-        }
-        this.ownerDocument.defaultView?.addEventListener('resize', this.updatePopupPosition);
+        this.removeViewportListeners = onViewportChange(this, this.updatePopupPosition);
         lang.subscribe(this.localeSubscriber, this);
         direction.subscribe(this.localeSubscriber, this);
         Observable.getNotifier(this).subscribe(this.stateSubscriber, 'disabled');
@@ -200,11 +192,8 @@ export class FvDateTimePicker extends mixinErrorPattern(
         lang.unsubscribe(this.localeSubscriber, this);
         direction.unsubscribe(this.localeSubscriber, this);
         this.ownerDocument.removeEventListener('pointerdown', this.outsidePointerHandler);
-        for (const root of this.scrollRoots) {
-            root.removeEventListener('scroll', this.updatePopupPosition, true);
-        }
-        this.scrollRoots.length = 0;
-        this.ownerDocument.defaultView?.removeEventListener('resize', this.updatePopupPosition);
+        this.removeViewportListeners?.();
+        this.removeViewportListeners = undefined;
         Observable.getNotifier(this).unsubscribe(this.stateSubscriber, 'disabled');
         Observable.getNotifier(this).unsubscribe(this.stateSubscriber, 'readOnly');
         super.disconnectedCallback();

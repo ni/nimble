@@ -198,6 +198,45 @@ describe('FvSplitButton', () => {
         expect(element.shadowRoot?.activeElement).toBe(toggle);
     });
 
+    it('moves focus into the menu when opened programmatically', async () => {
+        ({ element, connect, disconnect } = await fixture<FvSplitButton>(html`
+            <${fvSplitButtonTag} label="Apply">
+                <${menuTag} slot="menu">
+                    <${menuItemTag}>First</${menuItemTag}>
+                </${menuTag}>
+            </${fvSplitButtonTag}>
+        `));
+        await connect();
+
+        element.open = true;
+        await waitForUpdatesAsync();
+        if (!element.region!.initialLayoutComplete) {
+            await waitForEvent(element.region!, 'loaded');
+        }
+        expect(document.activeElement).toBe(element.querySelector(menuItemTag));
+    });
+
+    it('repositions the menu when a scroller inside an ancestor shadow root scrolls', async () => {
+        ({ element, connect, disconnect } = await setup());
+        await connect();
+        const host = document.createElement('div');
+        element.parentElement!.append(host);
+        const scroller = document.createElement('div');
+        host.attachShadow({ mode: 'open' }).append(scroller);
+        scroller.append(element);
+        element.open = true;
+        await waitForUpdatesAsync();
+        const updateSpy = spyOn(element.region!, 'update');
+
+        scroller.dispatchEvent(new Event('scroll'));
+        expect(updateSpy).toHaveBeenCalled();
+
+        element.open = false;
+        updateSpy.calls.reset();
+        scroller.dispatchEvent(new Event('scroll'));
+        expect(updateSpy).not.toHaveBeenCalled();
+    });
+
     it('reopens the menu in the top layer without growing it', async () => {
         ({ element, connect, disconnect } = await fixture<FvSplitButton>(html`
             <${fvSplitButtonTag} label="Apply">

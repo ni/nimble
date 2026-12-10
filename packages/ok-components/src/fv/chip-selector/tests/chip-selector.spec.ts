@@ -308,6 +308,34 @@ describe('FvChipSelector', () => {
         expect(input.ariaErrorMessageElements).toEqual([error]);
     });
 
+    it('clears input ARIA relationships when their host attributes are removed', async () => {
+        ({ element, connect, disconnect } = await setup());
+        await connect();
+        const description = document.createElement('span');
+        const error = document.createElement('span');
+        description.id = 'selector-description';
+        error.id = 'selector-error';
+        element.parentElement!.append(description, error);
+        element.setAttribute('aria-describedby', description.id);
+        element.setAttribute('aria-errormessage', error.id);
+        await waitForUpdatesAsync();
+
+        const input = getRequiredElement<HTMLInputElement>('.chip-selector-input');
+        expect(input.ariaDescribedByElements).toEqual([description]);
+        expect(input.ariaErrorMessageElements).toEqual([error]);
+
+        element.removeAttribute('aria-describedby');
+        await waitForUpdatesAsync();
+        expect(input.ariaDescribedByElements ?? []).toEqual([]);
+        expect(input.ariaErrorMessageElements).toEqual([error]);
+
+        element.removeAttribute('aria-errormessage');
+        await waitForUpdatesAsync();
+        expect(input.ariaErrorMessageElements ?? []).toEqual([]);
+        description.remove();
+        error.remove();
+    });
+
     it('adds a value by clicking an option in the menu', async () => {
         ({ element, connect, disconnect } = await setup());
         await connect();
@@ -653,6 +681,27 @@ describe('FvChipSelector', () => {
         expect(element.activeOptionIndex).toBe(-1);
     });
 
+    it('resets the active option when option items are replaced', async () => {
+        ({ element, connect, disconnect } = await setup());
+        element.optionItems = [{ value: 'a', label: 'Active' }, { value: 'p', label: 'Paused' }];
+        await connect();
+
+        const input = getRequiredElement<HTMLInputElement>('.chip-selector-input');
+        input.focus();
+        await waitForUpdatesAsync();
+        input.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowDown', bubbles: true }));
+        await waitForUpdatesAsync();
+        input.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowDown', bubbles: true }));
+        await waitForUpdatesAsync();
+        expect(element.activeOptionIndex).toBe(1);
+
+        element.optionItems = [{ value: 'a', label: 'Active' }];
+        await waitForUpdatesAsync();
+
+        expect(element.activeOptionIndex).toBe(-1);
+        expect(input.getAttribute('aria-activedescendant')).toBeNull();
+    });
+
     it('resets activeOptionIndex when the dropdown closes', async () => {
         ({ element, connect, disconnect } = await setup());
         await connect();
@@ -783,5 +832,57 @@ describe('FvChipSelector', () => {
         expect(() => element.optionList).not.toThrow();
         expect(() => element.selectedValueList).not.toThrow();
         expect(() => element.visibleOptionList).not.toThrow();
+    });
+
+    it('keeps selected labels when server-filtered options replace them', async () => {
+        ({ element, connect, disconnect } = await setup());
+        element.optionItems = [{ value: 'r', label: 'Ready' }];
+        element.selectedOptionValues = ['r'];
+        await connect();
+
+        element.optionItems = [{ value: 'b', label: 'Blocked' }];
+        await waitForUpdatesAsync();
+        expect(getRequiredElement<HTMLElement>('.chip-selector-field').textContent).toContain('Ready');
+
+        element.optionItems = [{ value: 'r', label: 'Ready now' }];
+        expect(element.formatValue(element.typedOptionKey('r'))).toBe('Ready now');
+    });
+
+    it('repositions the popup when a scroller inside an ancestor shadow root scrolls', async () => {
+        ({ element, connect, disconnect } = await setup());
+        await connect();
+        const host = document.createElement('div');
+        element.parentElement!.append(host);
+        const scroller = document.createElement('div');
+        host.attachShadow({ mode: 'open' }).append(scroller);
+        scroller.append(element);
+        element.open = true;
+        await waitForUpdatesAsync();
+        const updateSpy = spyOn(element.region!, 'update');
+
+        scroller.dispatchEvent(new Event('scroll'));
+        expect(updateSpy).toHaveBeenCalled();
+
+        element.open = false;
+        updateSpy.calls.reset();
+        scroller.dispatchEvent(new Event('scroll'));
+        expect(updateSpy).not.toHaveBeenCalled();
+    });
+
+    it('repositions the popup when a scroller around a slot in an ancestor shadow root scrolls', async () => {
+        ({ element, connect, disconnect } = await setup());
+        await connect();
+        const host = document.createElement('div');
+        element.parentElement!.append(host);
+        const scroller = document.createElement('div');
+        scroller.append(document.createElement('slot'));
+        host.attachShadow({ mode: 'open' }).append(scroller);
+        host.append(element);
+        element.open = true;
+        await waitForUpdatesAsync();
+        const updateSpy = spyOn(element.region!, 'update');
+
+        scroller.dispatchEvent(new Event('scroll'));
+        expect(updateSpy).toHaveBeenCalled();
     });
 });

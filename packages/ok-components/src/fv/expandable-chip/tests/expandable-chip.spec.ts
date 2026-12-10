@@ -86,6 +86,21 @@ describe('FvExpandableChip', () => {
         dialog.remove();
     });
 
+    it('resolves a controlled element rendered after expanding', async () => {
+        ({ element, disconnect } = await setup());
+        const button = element.shadowRoot!.querySelector('button')!;
+        expect(button.ariaControlsElements).toEqual([]);
+
+        const dialog = document.createElement('section');
+        dialog.id = 'status-editor';
+        document.body.append(dialog);
+        element.expanded = true;
+        await waitForUpdatesAsync();
+
+        expect(button.ariaControlsElements).toEqual([dialog]);
+        dialog.remove();
+    });
+
     it('lets the host handle activation', async () => {
         ({ element, disconnect } = await setup());
         const clickSpy = jasmine.createSpy('click');

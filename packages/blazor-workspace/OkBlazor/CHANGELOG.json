@@ -2,6 +2,21 @@
   "name": "@ni/ok-blazor",
   "entries": [
     {
+      "date": "Thu, 10 Dec 2026 16:23:47 GMT",
+      "version": "1.8.22",
+      "tag": "@ni/ok-blazor_v1.8.22",
+      "comments": {
+        "patch": [
+          {
+            "author": "fredvisser@users.noreply.github.com",
+            "package": "@ni/ok-blazor",
+            "commit": "6a3f75c4b83953abcfa3158f18db1b0735e6e2ee",
+            "comment": "Update ASP.NET Core packages to 10.0.16 (GHSA-rqwp-67g9-2w53)"
+          }
+        ]
+      }
+    },
+    {
       "date": "Tue, 08 Dec 2026 14:39:09 GMT",
       "version": "1.8.21",
       "tag": "@ni/ok-blazor_v1.8.21",

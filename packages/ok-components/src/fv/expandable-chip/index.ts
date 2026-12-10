@@ -1,4 +1,4 @@
-import { attr, observable } from '@ni/fast-element';
+import { attr, DOM, observable } from '@ni/fast-element';
 import { DesignSystem, FoundationElement } from '@ni/fast-foundation';
 import { itemRemoveLabel } from '@ni/nimble-components/dist/esm/label-provider/core/label-tokens';
 import { styles } from './styles';
@@ -49,6 +49,12 @@ export class FvExpandableChip extends FoundationElement {
     public override connectedCallback(): void {
         super.connectedCallback();
         this.syncControlsRelationship();
+    }
+
+    /** @internal */
+    public expandedChanged(): void {
+        // The controlled popover may only be rendered once opened, so resolve it again after render.
+        DOM.queueUpdate(() => this.syncControlsRelationship());
     }
 
     /** @internal */
