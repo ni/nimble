@@ -1,8 +1,41 @@
 # Change Log - @ni/nimble-react
 
-<!-- This log was last generated on Mon, 02 Nov 2026 22:26:58 GMT and should not be manually modified. -->
+<!-- This log was last generated on Thu, 03 Dec 2026 01:52:12 GMT and should not be manually modified. -->
 
 <!-- Start content -->
+
+## 0.18.7
+
+Thu, 03 Dec 2026 01:52:12 GMT
+
+### Patches
+
+- Bump @ni/nimble-components to v35.17.7
+
+## 0.18.6
+
+Wed, 02 Dec 2026 17:04:33 GMT
+
+### Patches
+
+- Bump @ni/nimble-components to v35.17.6
+- Bump @ni/nimble-tokens to v8.22.1
+
+## 0.18.5
+
+Tue, 01 Dec 2026 22:33:59 GMT
+
+### Patches
+
+- Bump @ni/nimble-components to v35.17.5
+
+## 0.18.4
+
+Thu, 19 Nov 2026 19:40:28 GMT
+
+### Patches
+
+- Bump @ni/nimble-components to v35.17.4
 
 ## 0.18.3
 

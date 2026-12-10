@@ -2,6 +2,162 @@
   "name": "@ni/ok-angular",
   "entries": [
     {
+      "date": "Tue, 08 Dec 2026 14:39:09 GMT",
+      "version": "3.4.0",
+      "tag": "@ni/ok-angular_v3.4.0",
+      "comments": {
+        "minor": [
+          {
+            "author": "1458528+fredvisser@users.noreply.github.com",
+            "package": "@ni/ok-angular",
+            "commit": "69984e494dcc2218211e7967f31970751c925c6d",
+            "comment": "Add wrappers for FV components."
+          },
+          {
+            "author": "beachball",
+            "package": "@ni/ok-angular",
+            "comment": "Bump @ni/ok-components to v1.20.2",
+            "commit": "not available"
+          }
+        ]
+      }
+    },
+    {
+      "date": "Fri, 04 Dec 2026 20:05:56 GMT",
+      "version": "3.3.20",
+      "tag": "@ni/ok-angular_v3.3.20",
+      "comments": {
+        "patch": [
+          {
+            "author": "beachball",
+            "package": "@ni/ok-angular",
+            "comment": "Bump @ni/ok-components to v1.20.1",
+            "commit": "not available"
+          }
+        ]
+      }
+    },
+    {
+      "date": "Thu, 03 Dec 2026 19:18:30 GMT",
+      "version": "3.3.19",
+      "tag": "@ni/ok-angular_v3.3.19",
+      "comments": {
+        "patch": [
+          {
+            "author": "beachball",
+            "package": "@ni/ok-angular",
+            "comment": "Bump @ni/ok-components to v1.20.0",
+            "commit": "not available"
+          }
+        ]
+      }
+    },
+    {
+      "date": "Thu, 03 Dec 2026 01:52:12 GMT",
+      "version": "3.3.18",
+      "tag": "@ni/ok-angular_v3.3.18",
+      "comments": {
+        "patch": [
+          {
+            "author": "beachball",
+            "package": "@ni/ok-angular",
+            "comment": "Bump @ni/ok-components to v1.19.3",
+            "commit": "not available"
+          }
+        ]
+      }
+    },
+    {
+      "date": "Wed, 02 Dec 2026 17:04:33 GMT",
+      "version": "3.3.17",
+      "tag": "@ni/ok-angular_v3.3.17",
+      "comments": {
+        "patch": [
+          {
+            "author": "beachball",
+            "package": "@ni/ok-angular",
+            "comment": "Bump @ni/ok-components to v1.19.2",
+            "commit": "not available"
+          }
+        ]
+      }
+    },
+    {
+      "date": "Tue, 01 Dec 2026 22:33:59 GMT",
+      "version": "3.3.16",
+      "tag": "@ni/ok-angular_v3.3.16",
+      "comments": {
+        "patch": [
+          {
+            "author": "beachball",
+            "package": "@ni/ok-angular",
+            "comment": "Bump @ni/ok-components to v1.19.1",
+            "commit": "not available"
+          }
+        ]
+      }
+    },
+    {
+      "date": "Tue, 01 Dec 2026 17:30:23 GMT",
+      "version": "3.3.15",
+      "tag": "@ni/ok-angular_v3.3.15",
+      "comments": {
+        "patch": [
+          {
+            "author": "beachball",
+            "package": "@ni/ok-angular",
+            "comment": "Bump @ni/ok-components to v1.19.0",
+            "commit": "not available"
+          }
+        ]
+      }
+    },
+    {
+      "date": "Thu, 19 Nov 2026 19:40:28 GMT",
+      "version": "3.3.14",
+      "tag": "@ni/ok-angular_v3.3.14",
+      "comments": {
+        "patch": [
+          {
+            "author": "beachball",
+            "package": "@ni/ok-angular",
+            "comment": "Bump @ni/ok-components to v1.18.4",
+            "commit": "not available"
+          }
+        ]
+      }
+    },
+    {
+      "date": "Tue, 17 Nov 2026 15:49:59 GMT",
+      "version": "3.3.13",
+      "tag": "@ni/ok-angular_v3.3.13",
+      "comments": {
+        "patch": [
+          {
+            "author": "beachball",
+            "package": "@ni/ok-angular",
+            "comment": "Bump @ni/ok-components to v1.18.3",
+            "commit": "not available"
+          }
+        ]
+      }
+    },
+    {
+      "date": "Tue, 17 Nov 2026 00:03:35 GMT",
+      "version": "3.3.12",
+      "tag": "@ni/ok-angular_v3.3.12",
+      "comments": {
+        "patch": [
+          {
+            "author": "beachball",
+            "package": "@ni/ok-angular",
+            "comment": "Bump @ni/ok-components to v1.18.2",
+            "commit": "not available"
+          }
+        ]
+      }
+    },
+    {
       "date": "Fri, 13 Nov 2026 23:59:00 GMT",
       "version": "3.3.11",
       "tag": "@ni/ok-angular_v3.3.11",

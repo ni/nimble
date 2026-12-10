@@ -55,6 +55,10 @@ describe('FvToolbar', () => {
     }
 
     async function expectConfigurationError(change: () => void, message: RegExp): Promise<void> {
+        // Flush any existing layout frame before intercepting the next one.
+        await new Promise<void>(resolve => {
+            requestAnimationFrame(() => resolve());
+        });
         const callbacks: FrameRequestCallback[] = [];
         const frameSpy = spyOn(window, 'requestAnimationFrame').and.callFake(callback => {
             callbacks.push(callback);
@@ -97,6 +101,8 @@ describe('FvToolbar', () => {
     });
 
     it('rejects a comment-only action without an accessible label', async () => {
+        element.style.width = '999px';
+        await Promise.resolve();
         await expectConfigurationError(() => {
             buttons[0]!.setAttribute('data-responsive', 'label overflow');
             buttons[0]!.replaceChildren(document.createComment('internal note'));
@@ -199,7 +205,7 @@ describe('FvToolbar', () => {
 
     it('does not expose application-hidden actions in overflow', async () => {
         buttons[1]!.hidden = true;
-        await resize(100);
+        await resize(80);
         expect(element.overflowMenu.children.length).toBe(2);
         await resize(1000);
         expect(buttons[1]!.hidden).toBeTrue();
@@ -245,7 +251,7 @@ describe('FvToolbar', () => {
         buttons[0]!.textContent = 'Pinned';
         buttons[1]!.disabled = true;
         buttons[2]!.disabled = true;
-        await resize(200);
+        await resize(180);
         expect(element.hasOverflow).toBeTrue();
         element.overflowButton.focus();
         expect(element.shadowRoot!.activeElement).toBe(element.overflowButton);
@@ -296,7 +302,7 @@ describe('FvToolbar', () => {
     });
 
     async function expectFocusAfterActionChange(change: 'remove' | 'unmanage'): Promise<void> {
-        await resize(100);
+        await resize(80);
         element.overflowButton.open = true;
         await settle();
         expect(element.shadowRoot!.activeElement).toBe(element.overflowMenu.firstElementChild);

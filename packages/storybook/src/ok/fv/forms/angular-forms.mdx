@@ -1,0 +1,42 @@
+import { Meta } from '@storybook/addon-docs/blocks';
+
+<Meta title="Ok/Fv Angular Forms" />
+
+# Angular Forms
+
+The FV text field, date-time picker, and multi-select support Angular template-driven
+and reactive forms. Install `@angular/forms` at the same version as `@angular/core`,
+then import `OkFvFormsModule` alongside the modules for the FV components you use.
+
+```typescript
+import { Component } from '@angular/core';
+import { FormControl, ReactiveFormsModule } from '@angular/forms';
+import { OkFvDateTimePickerModule } from '@ni/ok-angular/fv/date-time-picker';
+import { OkFvFormsModule } from '@ni/ok-angular/fv/forms';
+import { OkFvMultiSelectModule } from '@ni/ok-angular/fv/multi-select';
+import { OkFvTextFieldModule } from '@ni/ok-angular/fv/text-field';
+
+@Component({
+    standalone: true,
+    imports: [
+        ReactiveFormsModule,
+        OkFvFormsModule,
+        OkFvTextFieldModule,
+        OkFvDateTimePickerModule,
+        OkFvMultiSelectModule
+    ],
+    template: `
+        <ok-fv-text-field [formControl]="name"></ok-fv-text-field>
+        <ok-fv-date-time-picker type="date" [formControl]="date"></ok-fv-date-time-picker>
+        <ok-fv-multi-select [formControl]="statuses"></ok-fv-multi-select>
+    `
+})
+export class FilterFormComponent {
+    public name = new FormControl('');
+    public date = new FormControl('2026-11-19');
+    public statuses = new FormControl<string[]>([]);
+}
+```
+
+For template-driven forms, import `FormsModule` instead of `ReactiveFormsModule` and
+bind with `[(ngModel)]`. The multi-select form value is an array of strings.

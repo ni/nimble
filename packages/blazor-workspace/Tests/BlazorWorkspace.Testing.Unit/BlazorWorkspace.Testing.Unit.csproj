@@ -9,8 +9,10 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <PackageReference Include="AngleSharp" Version="1.9.0" />
-    <PackageReference Include="bunit" Version="2.13.3" />
+    <PackageReference Include="AngleSharp" Version="1.11.0" />
+    <PackageReference Include="bunit" Version="2.15.2" />
+    <!-- Overrides bunit's transitive 10.0.13 (GHSA-rqwp-67g9-2w53) -->
+    <PackageReference Include="Microsoft.AspNetCore.Components.Web" Version="10.0.16" Condition="'$(TargetFramework)' == 'net10.0'" />
     <PackageReference Include="NI.CSharp.Analyzers" Version="2.0.35" />
     <PackageReference Include="xunit.v3.assert" Version="3.2.2" />
   </ItemGroup>
