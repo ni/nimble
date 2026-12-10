@@ -14,8 +14,11 @@ export { ThSliderShowMinMax };
 interface FoundationSliderInternals {
     calculateNewValue: (rawValue: number) => number;
     convertToConstrainedValue: (value: number) => number;
+    handleMouseMove: (event: Event) => void;
+    handleThumbMouseDown: (event: Event | null) => void;
     minChanged: () => void;
     maxChanged: () => void;
+    setupTrackConstraints: () => void;
     setThumbPositionForOrientation: (direction: Direction) => void;
 }
 
@@ -73,6 +76,21 @@ export class ThSlider extends FoundationSlider {
                 }
             };
         }
+        const setupTrackConstraints = internals.setupTrackConstraints.bind(this);
+        const handleThumbMouseDown = internals.handleThumbMouseDown.bind(this);
+        internals.handleThumbMouseDown = event => {
+            if (event && !this.readOnly && !this.disabled && !event.defaultPrevented) {
+                setupTrackConstraints();
+            }
+            handleThumbMouseDown(event);
+        };
+        const handleMouseMove = internals.handleMouseMove.bind(this);
+        internals.handleMouseMove = event => {
+            if (!this.readOnly && !this.disabled && !event.defaultPrevented) {
+                setupTrackConstraints();
+            }
+            handleMouseMove(event);
+        };
         const foundationKeypressHandler = this.keypressHandler;
         this.keypressHandler = event => {
             if (!this.disabled) {

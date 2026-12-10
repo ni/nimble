@@ -11,6 +11,53 @@ async function setup(
     return await fixture<ThSlider>(markup);
 }
 
+async function verifyTouchBounds(
+    orientation: 'horizontal' | 'vertical',
+    geometryChange: 'after scroll' | 'during resize'
+): Promise<void> {
+    const fixtureResult = await setup(
+        html`<${thSliderTag} orientation="${orientation}" min="0" max="10" value="5"></${thSliderTag}>`
+    );
+    const { element, connect, disconnect } = fixtureResult;
+    await connect();
+    try {
+        let rect = new DOMRect(100, 100, 200, 200);
+        spyOn(element, 'getBoundingClientRect').and.callFake(() => rect);
+        spyOn(element.track, 'getBoundingClientRect').and.callFake(() => rect);
+        spyOnProperty(element.track, 'clientWidth').and.callFake(() => rect.width);
+
+        const pageObject = new ThSliderPageObject(element);
+        await pageObject.mouseDown(200, 200);
+        window.dispatchEvent(new MouseEvent('mouseup'));
+
+        const touchEvent = (type: string, position?: number): TouchEvent => {
+            const event = new TouchEvent(type, { bubbles: true });
+            if (position !== undefined) {
+                Object.defineProperty(event, 'touches', {
+                    value: [{ pageX: position, pageY: position }]
+                });
+            }
+            return event;
+        };
+        if (geometryChange === 'after scroll') {
+            rect = new DOMRect(200, 200, 200, 200);
+        }
+        element.thumb.dispatchEvent(
+            touchEvent('touchstart', geometryChange === 'after scroll' ? 300 : 200)
+        );
+        if (geometryChange === 'during resize') {
+            rect = new DOMRect(100, 100, 400, 400);
+        }
+        window.dispatchEvent(touchEvent('touchmove', 300));
+        window.dispatchEvent(touchEvent('touchend'));
+        await waitForUpdatesAsync();
+
+        expect(element.value).toBe('5');
+    } finally {
+        await disconnect();
+    }
+}
+
 describe('ThSlider', () => {
     let pageObject: ThSliderPageObject;
     let disconnect: (() => Promise<void>) | undefined;
@@ -286,6 +333,22 @@ describe('ThSlider', () => {
         await pageObject.mouseMove(0, 100);
 
         expect(element.value).toBe('10');
+    });
+
+    it('refreshes horizontal bounds after scrolling before touchstart', async () => {
+        await verifyTouchBounds('horizontal', 'after scroll');
+    });
+
+    it('refreshes horizontal bounds after resizing during a touch drag', async () => {
+        await verifyTouchBounds('horizontal', 'during resize');
+    });
+
+    it('refreshes vertical bounds after scrolling before touchstart', async () => {
+        await verifyTouchBounds('vertical', 'after scroll');
+    });
+
+    it('refreshes vertical bounds after resizing during a touch drag', async () => {
+        await verifyTouchBounds('vertical', 'during resize');
     });
 
     it('keeps LTR interaction in RTL containers, including after reconnecting', async () => {
