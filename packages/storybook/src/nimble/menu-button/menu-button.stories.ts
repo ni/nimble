@@ -44,7 +44,7 @@ interface MenuButtonArgs {
 }
 
 const metadata: Meta<MenuButtonArgs> = {
-    title: 'Components/Menu Button',
+    title: 'Components/Buttons',
     decorators: [withActions<HtmlRenderer>],
     parameters: {
         actions: {
@@ -111,7 +111,7 @@ const metadata: Meta<MenuButtonArgs> = {
             table: { category: apiCategory.attributes }
         },
         menuPosition: {
-            name: 'menu-position',
+            name: 'position',
             description: 'The position of the menu relative to the button.',
             options: Object.values(MenuButtonPosition),
             control: { type: 'radio' },

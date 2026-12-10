@@ -16,6 +16,9 @@ and appearance variants, see
 
 ## Anatomy
 
+This diagram shows the shared button parts; the underlying control differs
+between components.
+
 <NimbleThemeProvider theme={theme}>
 	<StoryAnatomy>
 		<ButtonAnatomy theme={theme} alt="Button anatomy showing the Container, Icon, and Label parts of a button." />
@@ -24,15 +27,16 @@ and appearance variants, see
 
 | Part | Implementation |
 | --- | --- |
-| Container | Native `button` in the shadow DOM, exposed as the `control` part. Owns the boundary, fill, and interaction states. |
+| Container | Owns the boundary, fill, and interaction states. Action Button uses a native `button`, Anchor Button an `a`, and Toggle Button a `div` with `role="button"`; each exposes a `control` part. Menu Button uses a Toggle Button as its trigger. |
 | Icon | Optional `start` and `end` slots. The diagram shows a start icon. |
 | Label | Default slot inside the `content` part. With `content-hidden`, the label is visually hidden but remains available to assistive technology. |
 
 ## Tokens & states
 
-Button and Anchor Button share the
+Action Button, Anchor Button, and Toggle Button share the
 [button pattern styles](https://github.com/ni/nimble/blob/main/packages/nimble-components/src/patterns/button/styles.ts).
-Keep shared visual behavior there rather than duplicating it in each component.
+Menu Button uses Toggle Button for its trigger. Keep shared visual behavior in
+the pattern rather than duplicating it in each component.
 
 | Concern | Implementation |
 | --- | --- |
@@ -43,13 +47,18 @@ Keep shared visual behavior there rather than duplicating it in each component.
 
 Review the [theme matrix](?path=/story/tests-button--theme-matrix) and
 [interaction matrix](?path=/story/tests-button--interactions-theme-matrix)
-when changing styles. These cover more states than the examples on the Usage page.
+when changing styles. Also review the theme matrices for
+[Anchor Button](?path=/story/tests-anchor-button--theme-matrix),
+[Menu Button](?path=/story/tests-menu-button--theme-matrix), and
+[Toggle Button](?path=/story/tests-toggle-button--theme-matrix).
 
 ## Implementation constraints
 
-The [Button template](https://github.com/ni/nimble/blob/main/packages/nimble-components/src/button/template.ts)
+The [Action Button template](https://github.com/ni/nimble/blob/main/packages/nimble-components/src/button/template.ts)
 uses a native button for keyboard and form behavior. Preserve that behavior and
 accessible naming when changing its structure.
+Anchor Button preserves native link behavior; Toggle Button exposes
+`aria-pressed`; Menu Button manages its trigger's expanded state and menu focus.
 
 Icon-only buttons retain their label, use a square container, and hide the end
 icon. Keep these behaviors aligned with the consumer guidance on the Usage page.

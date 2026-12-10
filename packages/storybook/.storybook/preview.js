@@ -7,6 +7,11 @@ import {
 } from '../src/utilities/states';
 import { theme } from './theme';
 
+document.documentElement.style.setProperty('--docs-controls-font', theme.fontBase);
+document.documentElement.style.setProperty('--docs-controls-color', theme.textColor);
+document.documentElement.style.setProperty('--docs-controls-hover', theme.appHoverBg);
+document.documentElement.style.setProperty('--docs-controls-focus', theme.barHoverColor);
+
 const parameters = {
     backgrounds: {
         options: backgroundStates.reduce((obj, curr) => {
@@ -20,14 +25,12 @@ const parameters = {
     options: {
         storySort: {
             method: 'alphabetical',
-            includeNames: true,
             // Items within arrays show the sort order for children of the category above
             // https://storybook.js.org/docs/react/writing-stories/naming-components-and-hierarchy#sorting-stories
             order: [
                 'Getting Started',
                 'Using Storybook',
                 'Components',
-                ['*', ['Usage', 'Design']],
                 // Intentionally no docs for 'Components'
                 'Incubating',
                 ['Docs'],

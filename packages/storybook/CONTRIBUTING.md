@@ -30,6 +30,8 @@ Each folder should include the following files:
 | component-name-matrix.stories.ts | Contains a story that shows all component states for all themes hosted in Storybook. This is used by Chromatic visual tests to verify styling changes across all themes and states.  |
 | component-name.mdx               | Contains the Storybook documentation for this component. This should provide design guidance and usage information. See below for more information about the structure of this file. |
 
+Related components can share documentation instead of each having an MDX file.
+
 ## Documentation Workflow
 
 Create `component-name.mdx` alongside the component's stories. Use this
@@ -37,6 +39,7 @@ structure as a starting point, then keep only sections that apply:
 
 ```jsx
 import { Canvas, Meta, Controls, Title } from '@storybook/addon-docs/blocks';
+import { NimbleIconArrowExpanderRight } from '@ni/nimble-react/icons/arrow-expander-right';
 import * as componentNameStories from './component-name.stories';
 import ComponentApisLink from '../../docs/component-apis-link.mdx';
 
@@ -47,13 +50,16 @@ import ComponentApisLink from '../../docs/component-apis-link.mdx';
 
 Describe what the component does, when to use it, and any important alternative.
 
+<Canvas of={componentNameStories.firstStoryName} />
+<details className="docs-controls">
+    <summary><NimbleIconArrowExpanderRight aria-hidden="true" />API &amp; controls</summary>
+    <Controls of={componentNameStories.firstStoryName} />
+</details>
+
 {/* Add an anatomy diagram here when it helps explain the component's parts. */}
 
 ## Implementation & API
 
-<Canvas of={componentNameStories.firstStoryName} />
-
-<Controls of={componentNameStories.firstStoryName} />
 <ComponentApisLink />
 
 ## Appearance & Styling (when applicable)
@@ -70,7 +76,9 @@ Document accessible naming, keyboard interaction, and consumer responsibilities.
 ```
 
 Use Markdown headings (`##` for sections and `###` for subsections) with
-Storybook's `Title`, `Canvas`, and `Controls` blocks. Replace the sample story
+Storybook's `Title`, `Canvas`, and `Controls` blocks. Place the main `Canvas`
+immediately after the overview and its `Controls` in a collapsed section below
+the canvas. Replace the sample story
 name with the story that best demonstrates the component. Omit empty sections,
 and keep each recommendation in one place; examples should illustrate guidance
 rather than repeat it.
@@ -90,6 +98,11 @@ Button demonstrates a two-page alternative using Storybook's named MDX pages:
 Both pages attach to the same stories, with Usage ordered before Design. Keep each topic
 in one place rather than duplicating API tables or examples. Other components
 can keep a single page until they have enough design-specific content to split.
+When changing a page or story name, update its links within Storybook.
+
+Action Button, Anchor Button, Menu Button, and Toggle Button share the
+`Components/Buttons` story title and the same Usage and Design pages. Their story
+exports have distinct names; Usage imports each story for its canvas and controls.
 
 ### Anatomy diagrams
 
@@ -113,8 +126,8 @@ context. `StoryAnatomy` supplies spacing around a diagram.
 
 Use `StoryShowcase` for an example paired with explanatory content: its
 `example` prop contains the preview, and its children contain the guidance.
-Keep example-specific styles with the example. See the shared
-[Button styling docs](src/nimble/patterns/button/button-styling-docs.mdx).
+Keep example-specific styles with the example. See the
+[Story Layout matrix](src/docs/story-layout-matrix.stories.tsx).
 
 Use `StoryGuidanceGrid` with `Do` and `Dont` for contrasting examples. Each card
 accepts a `title`, an `example`, and explanatory children. Phrase titles so they

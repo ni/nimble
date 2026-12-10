@@ -34,7 +34,7 @@ interface ButtonArgs {
 }
 
 const metadata: Meta<ButtonArgs> = {
-    title: 'Components/Button',
+    title: 'Components/Buttons',
     decorators: [withActions<HtmlRenderer>],
     parameters: {
         actions: {
@@ -114,4 +114,4 @@ const metadata: Meta<ButtonArgs> = {
 
 export default metadata;
 
-export const button: StoryObj<ButtonArgs> = {};
+export const actionButton: StoryObj<ButtonArgs> = {};

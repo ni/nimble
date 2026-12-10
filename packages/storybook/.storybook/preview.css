@@ -4,6 +4,47 @@ by the storybook.ts createStory helpers */
     display: contents;
 }
 
+.docs-controls {
+    color: var(--docs-controls-color);
+    font: 14px/24px var(--docs-controls-font);
+    margin-bottom: 24px;
+}
+
+.docs-controls > summary {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    cursor: pointer;
+    font-size: 20px;
+    font-weight: 600;
+    line-height: normal;
+    list-style: none;
+}
+
+.docs-controls > summary::-webkit-details-marker {
+    display: none;
+}
+
+.docs-controls > summary > nimble-icon-arrow-expander-right {
+    --ni-nimble-icon-color: currentColor;
+    width: 16px;
+    height: 16px;
+    flex: 0 0 16px;
+}
+
+.docs-controls[open] > summary > nimble-icon-arrow-expander-right {
+    transform: rotate(90deg);
+}
+
+.docs-controls > summary:hover {
+    background: var(--docs-controls-hover);
+}
+
+.docs-controls > summary:focus-visible {
+    outline: 2px solid var(--docs-controls-focus);
+    outline-offset: 2px;
+}
+
 /* doc pages loading skeleton not theme aware
 see: https://github.com/storybookjs/storybook/discussions/26088 */
 @media (prefers-color-scheme: dark) {

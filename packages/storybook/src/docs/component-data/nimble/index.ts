@@ -17,7 +17,7 @@ export const componentDataNimble = [
     },
     {
         componentName: 'Anchor Button',
-        componentHref: './?path=/docs/components-anchor-button--docs',
+        componentHref: './?path=/docs/components-buttons--usage#anchor-button',
         designHref:
             'https://www.figma.com/file/PO9mFOu5BCl8aJvFchEeuN/Nimble_Components?node-id=1295%3A82309&mode=dev',
         designLabel: 'Figma',
@@ -177,7 +177,7 @@ export const componentDataNimble = [
     },
     {
         componentName: 'Icon Button',
-        componentHref: './?path=/docs/components-button--docs#icon-button',
+        componentHref: './?path=/docs/components-buttons--usage#icon-button',
         designHref:
             'https://www.figma.com/design/PO9mFOu5BCl8aJvFchEeuN/Nimble_Components?node-id=1295-77205&p=f&m=dev',
         designLabel: 'Figma',
@@ -189,7 +189,7 @@ export const componentDataNimble = [
     },
     {
         componentName: 'Icon Menu Button',
-        componentHref: './?path=/docs/components-menu-button--docs#icon-button',
+        componentHref: './?path=/docs/components-buttons--usage#icon-button',
         designHref:
             'https://www.figma.com/design/PO9mFOu5BCl8aJvFchEeuN/Nimble_Components?node-id=1295-77205&p=f&m=dev',
         designLabel: 'Figma',
@@ -224,7 +224,7 @@ export const componentDataNimble = [
     },
     {
         componentName: 'Menu Button',
-        componentHref: './?path=/docs/components-menu-button--docs',
+        componentHref: './?path=/docs/components-buttons--usage#menu-button',
         designHref:
             'https://www.figma.com/design/PO9mFOu5BCl8aJvFchEeuN/Nimble_Components?node-id=1295-77205&p=f&m=dev',
         designLabel: 'Figma',
@@ -373,7 +373,7 @@ export const componentDataNimble = [
     },
     {
         componentName: 'Text Button',
-        componentHref: './?path=/docs/components-button--docs',
+        componentHref: './?path=/docs/components-buttons--usage#action-button',
         designHref:
             'https://www.figma.com/file/PO9mFOu5BCl8aJvFchEeuN/Nimble_Components?node-id=1295%3A82309&mode=dev',
         designLabel: 'Figma',
@@ -410,7 +410,7 @@ export const componentDataNimble = [
     {
         componentName: 'Toggle Icon Button',
         componentHref:
-            './?path=/docs/components-toggle-button--docs#icon-button',
+            './?path=/docs/components-buttons--usage#icon-button',
         designHref:
             'https://www.figma.com/design/PO9mFOu5BCl8aJvFchEeuN/Nimble_Components?node-id=1295-77205&p=f&m=dev',
         designLabel: 'Figma',
