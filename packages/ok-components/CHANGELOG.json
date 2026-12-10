@@ -2,6 +2,21 @@
   "name": "@ni/ok-components",
   "entries": [
     {
+      "date": "Thu, 10 Dec 2026 19:46:30 GMT",
+      "version": "1.21.0",
+      "tag": "@ni/ok-components_v1.21.0",
+      "comments": {
+        "minor": [
+          {
+            "author": "1458528+fredvisser@users.noreply.github.com",
+            "package": "@ni/ok-components",
+            "commit": "e9c2463ee949724816e148fe09c655ca403047e1",
+            "comment": "Add the FV expandable chip and improve FV chip selector, split button, date-time picker, multi-select, and filter bar."
+          }
+        ]
+      }
+    },
+    {
       "date": "Tue, 08 Dec 2026 14:39:09 GMT",
       "version": "1.20.2",
       "tag": "@ni/ok-components_v1.20.2",
