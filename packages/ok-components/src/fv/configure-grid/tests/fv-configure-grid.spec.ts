@@ -150,6 +150,79 @@ describe('FvConfigureGrid', () => {
         }
     });
 
+    it('keeps select values in sync after reordering, removing, and replacing columns', async () => {
+        await open();
+        const select = element.shadowRoot!.querySelector<Select>('[data-part="select"]')!;
+        const values = (): string[] => Array.from(
+            element.shadowRoot!.querySelectorAll<Select>('[data-part="select"]'),
+            item => item.value
+        );
+        expect(values()).toEqual(['a', 'b']);
+        select.value = 'c';
+        select.dispatchEvent(new Event('change', { bubbles: true }));
+        await waitForUpdatesAsync();
+        handles()[0]!.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowDown', bubbles: true, cancelable: true }));
+        await waitForUpdatesAsync();
+        expect(values()).toEqual(['b', 'c']);
+        await click('[data-part="remove"]');
+        expect(values()).toEqual(['c']);
+        element.columns = ['a', 'c'];
+        await waitForUpdatesAsync();
+        expect(values()).toEqual(['a', 'c']);
+        element.availableColumns = [
+            { id: 'c', label: 'C' },
+            { id: 'a', label: 'A' },
+            { id: 'b', label: 'B' }
+        ];
+        await waitForUpdatesAsync();
+        expect(values()).toEqual(['a', 'c']);
+        const displayed = Array.from(
+            element.shadowRoot!.querySelectorAll<Select>('[data-part="select"]'),
+            item => item.displayValue
+        );
+        expect(displayed).toEqual(['A', 'C']);
+        element.apply();
+        expect(element.columns).toEqual(['a', 'c']);
+    });
+
+    it('keeps grouping selects in sync after reordering', async () => {
+        element.grouping = ['a', 'b'];
+        await open();
+        const groupingHandles = handles().slice(2);
+        groupingHandles[0]!.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowDown', bubbles: true, cancelable: true }));
+        await waitForUpdatesAsync();
+        const values = Array.from(element.shadowRoot!.querySelectorAll<Select>('[data-part="select"]'), item => item.value);
+        expect(values.slice(2)).toEqual(['b', 'a']);
+    });
+
+    it('handles inside and outside pointer events in nested closed shadow roots', async () => {
+        const parent = element.parentElement!;
+        const host = document.createElement('div');
+        const outerRoot = host.attachShadow({ mode: 'closed' });
+        const innerHost = document.createElement('div');
+        const root = innerHost.attachShadow({ mode: 'closed' });
+        const outside = document.createElement('button');
+        parent.append(host);
+        outerRoot.append(innerHost);
+        root.append(element, outside);
+        await open();
+        element.panel!.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, composed: true }));
+        await Promise.resolve();
+        expect(element.open).toBeTrue();
+        outside.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, composed: true }));
+        await Promise.resolve();
+        expect(element.open).toBeFalse();
+        await open();
+        host.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, composed: true }));
+        await Promise.resolve();
+        expect(element.open).toBeFalse();
+        await open();
+        document.body.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, composed: true }));
+        expect(element.open).toBeFalse();
+        parent.append(element);
+        host.remove();
+    });
+
     it('closes the select before canceling the configuration on Escape', async () => {
         const cancel = jasmine.createSpy('cancel');
         element.addEventListener('cancel', cancel);

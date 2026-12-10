@@ -14,7 +14,6 @@ import type { ConfigureGridList, ConfigureGridRow, FvConfigureGrid } from '.';
 const optionTemplate = html<ConfigureGridRow['options'][number]>`
     <${listOptionTag}
         value="${x => x.id}"
-        ?selected="${x => x.selected}"
         ?disabled="${x => x.disabled}"
     >${x => x.label}</${listOptionTag}>
 `;
@@ -63,9 +62,10 @@ const listTemplate = (list: ConfigureGridList): ReturnType<typeof html<FvConfigu
                             appearance="underline"
                             data-part="select"
                             aria-labelledby="${x => `select-label-${x.key}`}"
+                            :value="${x => x.id}"
                             @change="${(x, c) => c.parent.selectColumn(list, x.key, c.event)}"
                         >
-                            ${repeat(x => x.options, optionTemplate)}
+                            ${repeat(x => x.options, optionTemplate, { recycle: false })}
                         </${selectTag}>
                         <${buttonTag}
                             appearance="ghost"

@@ -29,13 +29,13 @@ interface DraftItem {
 /** @internal */
 export interface ConfigureGridRow {
     readonly key: number;
+    readonly id: string;
     readonly label: string;
     readonly position: number;
     readonly count: number;
     readonly options: readonly {
         readonly id: string,
         readonly label: string,
-        readonly selected: boolean,
         readonly disabled: boolean
     }[];
 }
@@ -132,6 +132,7 @@ export class FvConfigureGrid extends FoundationElement {
 
     private draggedKey: number | null = null;
     private removeViewportChangeListener?: () => void;
+    private readonly internalPointerEvents = new WeakSet<PointerEvent>();
 
     /** @internal */
     @volatile
@@ -160,6 +161,7 @@ export class FvConfigureGrid extends FoundationElement {
     public override connectedCallback(): void {
         super.connectedCallback();
         document.addEventListener('pointerdown', this.documentPointerDownHandler, true);
+        this.addEventListener('pointerdown', this.internalPointerDownHandler, true);
         if (this.open) {
             this.addViewportListeners();
             this.showConfigurePopover();
@@ -169,6 +171,7 @@ export class FvConfigureGrid extends FoundationElement {
     public override disconnectedCallback(): void {
         super.disconnectedCallback();
         document.removeEventListener('pointerdown', this.documentPointerDownHandler, true);
+        this.removeEventListener('pointerdown', this.internalPointerDownHandler, true);
         this.removeViewportListeners();
     }
 
@@ -379,9 +382,28 @@ export class FvConfigureGrid extends FoundationElement {
     }
 
     private readonly documentPointerDownHandler = (event: PointerEvent): void => {
-        if (this.open && !event.composedPath().includes(this)) {
-            this.cancel();
+        const path = event.composedPath();
+        if (!this.open || path.includes(this)) {
+            return;
         }
+        let root = this.getRootNode();
+        while (root instanceof ShadowRoot) {
+            if (root.mode === 'closed' && path.includes(root.host)) {
+                // A closed ancestor hides this host from the document's event path.
+                queueMicrotask(() => {
+                    if (this.open && !this.internalPointerEvents.has(event)) {
+                        this.cancel();
+                    }
+                });
+                return;
+            }
+            root = root.host.getRootNode();
+        }
+        this.cancel();
+    };
+
+    private readonly internalPointerDownHandler = (event: PointerEvent): void => {
+        this.internalPointerEvents.add(event);
     };
 
     private showConfigurePopover(): void {
@@ -453,13 +475,13 @@ export class FvConfigureGrid extends FoundationElement {
     private createRows(items: readonly DraftItem[]): readonly ConfigureGridRow[] {
         return items.map((item, index) => ({
             key: item.key,
+            id: item.id,
             label: this.availableColumns.find(column => column.id === item.id)?.label ?? item.id,
             position: index + 1,
             count: items.length,
             options: this.availableColumns.map(column => ({
                 id: column.id,
                 label: column.label,
-                selected: column.id === item.id,
                 disabled: column.id !== item.id && items.some(other => other.id === column.id)
             }))
         }));
