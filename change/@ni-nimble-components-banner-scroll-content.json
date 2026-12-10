@@ -1,0 +1,7 @@
+{
+  "type": "patch",
+  "comment": "Banner: when height is constrained, only the message content scrolls instead of the entire banner",
+  "packageName": "@ni/nimble-components",
+  "email": "jattasNI@users.noreply.github.com",
+  "dependentChangeType": "patch"
+}
