@@ -1,0 +1,20 @@
+import { Canvas, Controls, Meta, Title } from '@storybook/addon-docs/blocks';
+import ComponentApisLink from '../../../docs/component-apis-link.mdx';
+import * as expandableChipStories from './fv-expandable-chip.stories';
+
+<Meta of={expandableChipStories} />
+<Title of={expandableChipStories} />
+
+A block-style chip button that opens an associated popover, such as the editor for a filter condition.
+
+The chip does not open the popover itself. Handle `click` on the chip to open the popover and set `expanded` while it is open. Identify the popover with `controls`, or with the `controlsElement` property when it is in a different shadow root.
+
+When `removable` is set, a remove button appears on hover or keyboard focus and emits `remove`. Long labels truncate with an ellipsis.
+
+<Canvas of={expandableChipStories.fvExpandableChip} />
+
+## API
+
+<Controls of={expandableChipStories.fvExpandableChip} />
+
+<ComponentApisLink />
