@@ -1,8 +1,16 @@
 # Change Log - @ni/nimble-blazor
 
-<!-- This log was last generated on Thu, 03 Dec 2026 01:52:12 GMT and should not be manually modified. -->
+<!-- This log was last generated on Thu, 10 Dec 2026 16:23:47 GMT and should not be manually modified. -->
 
 <!-- Start content -->
+
+## 22.2.7
+
+Thu, 10 Dec 2026 16:23:47 GMT
+
+### Patches
+
+- Update ASP.NET Core packages to 10.0.16 (GHSA-rqwp-67g9-2w53) ([ni/nimble@6a3f75c](https://github.com/ni/nimble/commit/6a3f75c4b83953abcfa3158f18db1b0735e6e2ee))
 
 ## 22.2.6
 
