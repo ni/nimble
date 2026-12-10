@@ -121,6 +121,8 @@ export class ThSlider extends FoundationSlider {
     /** @internal */
     public override disconnectedCallback(): void {
         super.disconnectedCallback();
+        // FAST Slider removes its listeners but does not disconnect its controller.
+        this.$fastController.onDisconnectedCallback();
         this.directionObserver?.disconnect();
         this.directionObserver = undefined;
     }

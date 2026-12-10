@@ -24,6 +24,25 @@ describe('ThSlider', () => {
         expect(document.createElement(thSliderTag)).toBeInstanceOf(ThSlider);
     });
 
+    it('disconnects and rebinds its FAST view on reconnect', async () => {
+        const fixtureResult = await setup(
+            html`<${thSliderTag} min="0" max="10" value="5"></${thSliderTag}>`
+        );
+        const { element, connect } = fixtureResult;
+        disconnect = fixtureResult.disconnect;
+        await connect();
+        expect(element.$fastController.isConnected).toBeTrue();
+
+        await disconnect();
+        expect(element.$fastController.isConnected).toBeFalse();
+        element.value = '8';
+        await connect();
+        await waitForUpdatesAsync();
+        expect(element.$fastController.isConnected).toBeTrue();
+        expect(element.getAttribute('aria-valuenow')).toBe('8');
+        expect(new ThSliderPageObject(element).getThumbPosition()).toContain('right: 20%');
+    });
+
     it('provides the expected slider template contents', async () => {
         const fixtureResult = await setup();
         const { element, connect } = fixtureResult;
