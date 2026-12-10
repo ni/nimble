@@ -1,0 +1,198 @@
+import { html } from '@ni/fast-element';
+import { waitForUpdatesAsync } from '@ni/nimble-components/dist/esm/testing/async-helpers';
+import { fixture } from '../../../utilities/tests/fixture';
+import { type FvConfigureGrid, fvConfigureGridTag } from '..';
+
+describe('FvConfigureGrid', () => {
+    let element: FvConfigureGrid;
+    let disconnect: (() => Promise<void>) | undefined;
+
+    const handles = (): HTMLElement[] => Array.from(
+        element.shadowRoot!.querySelectorAll<HTMLElement>('[data-part="handle"]')
+    );
+    const click = async (selector: string): Promise<void> => {
+        element.shadowRoot!.querySelector<HTMLElement>(selector)!.click();
+        await waitForUpdatesAsync();
+    };
+    const open = async (): Promise<void> => {
+        element.open = true;
+        await waitForUpdatesAsync();
+    };
+
+    beforeEach(async () => {
+        let connect: () => Promise<void>;
+        ({ element, connect, disconnect } = await fixture<FvConfigureGrid>(html`
+            <${fvConfigureGridTag}></${fvConfigureGridTag}>
+        `));
+        element.availableColumns = [
+            { id: 'a', label: 'A' },
+            { id: 'b', label: 'B' },
+            { id: 'c', label: 'C' }
+        ];
+        element.columns = ['a', 'b'];
+        await connect();
+    });
+
+    afterEach(async () => {
+        await disconnect?.();
+        disconnect = undefined;
+    });
+
+    it('opens within the viewport and stays positioned after reopening and reconnecting', async () => {
+        const expectVisible = async (): Promise<void> => {
+            await new Promise<void>(resolve => {
+                requestAnimationFrame(() => requestAnimationFrame(() => resolve()));
+            });
+            const bounds = element.panel!.getBoundingClientRect();
+            expect(bounds.left).toBeGreaterThanOrEqual(0);
+            expect(bounds.top).toBeGreaterThanOrEqual(0);
+            expect(bounds.right).toBeLessThanOrEqual(window.innerWidth);
+            expect(bounds.bottom).toBeLessThanOrEqual(window.innerHeight);
+        };
+        element.style.position = 'fixed';
+        element.style.left = '16px';
+        element.style.top = '16px';
+        await open();
+
+        expect(element.viewport?.matches(':popover-open')).toBeTrue();
+        expect(element.region?.matches(':popover-open')).toBeTrue();
+        await expectVisible();
+
+        element.open = false;
+        await waitForUpdatesAsync();
+        element.style.left = '50%';
+        element.style.top = '50%';
+        await open();
+        expect(element.region?.matches(':popover-open')).toBeTrue();
+        await expectVisible();
+        element.style.left = '';
+        element.style.top = '';
+        element.style.right = '16px';
+        element.style.bottom = '16px';
+        window.dispatchEvent(new Event('resize'));
+        await expectVisible();
+        const parent = element.parentElement!;
+        element.remove();
+        parent.append(element);
+        await waitForUpdatesAsync();
+        expect(element.viewport?.matches(':popover-open')).toBeTrue();
+        expect(element.region?.matches(':popover-open')).toBeTrue();
+    });
+
+    it('applies keyboard reordering and emits apply', async () => {
+        const applied: string[][] = [];
+        element.addEventListener('apply', e => applied.push((e as CustomEvent<{ columns: string[] }>).detail.columns));
+        await open();
+        handles()[0]!.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowDown', bubbles: true, cancelable: true }));
+        await waitForUpdatesAsync();
+        await click('[data-part="remove"]');
+        const buttons = Array.from(element.shadowRoot!.querySelectorAll<HTMLElement>('.footer nimble-button'));
+        buttons[1]!.click();
+        await waitForUpdatesAsync();
+        expect(applied).toEqual([['a']]);
+        expect(element.columns).toEqual(['a']);
+        expect(element.open).toBeFalse();
+    });
+
+    it('uses columns and grouping assigned after opening', async () => {
+        element.open = true;
+        element.columns = ['b', 'c'];
+        element.grouping = ['c'];
+        await waitForUpdatesAsync();
+        element.apply();
+        expect(element.columns).toEqual(['b', 'c']);
+        expect(element.grouping).toEqual(['c']);
+    });
+
+    it('retains draft edits when the host reassigns the same columns', async () => {
+        await open();
+        await click('[data-part="remove"]');
+        element.columns = ['a', 'b'];
+        element.apply();
+        expect(element.columns).toEqual(['b']);
+    });
+
+    it('names remove buttons for their rows', async () => {
+        await open();
+        const buttons = Array.from(element.shadowRoot!.querySelectorAll<HTMLElement>('[data-part="remove"]'));
+        expect(buttons.map(button => button.getAttribute('aria-label'))).toEqual(['Remove column: A', 'Remove column: B']);
+    });
+
+    it('updates its placement when a slotted shadow ancestor scrolls', async () => {
+        const parent = element.parentElement!;
+        const host = document.createElement('div');
+        const root = host.attachShadow({ mode: 'open' });
+        const scroller = document.createElement('div');
+        scroller.append(document.createElement('slot'));
+        root.append(scroller);
+        parent.append(host);
+        host.append(element);
+        await open();
+        const update = spyOn(element.region!, 'update');
+        scroller.dispatchEvent(new Event('scroll'));
+        expect(update).toHaveBeenCalled();
+        parent.append(element);
+        host.remove();
+    });
+
+    it('cancel and Escape discard draft changes', async () => {
+        const cancel = jasmine.createSpy('cancel');
+        element.addEventListener('cancel', cancel);
+        await open();
+        await click('[data-part="remove"]');
+        element.shadowRoot!.querySelector('.panel')!.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+        await waitForUpdatesAsync();
+        expect(cancel).toHaveBeenCalledTimes(1);
+        expect(element.columns).toEqual(['a', 'b']);
+        await open();
+        expect(handles().length).toBe(2);
+    });
+
+    it('prepares a detached single-row drag image on pointerdown', async () => {
+        await open();
+        await new Promise<void>(resolve => {
+            requestAnimationFrame(() => requestAnimationFrame(() => resolve()));
+        });
+        const handle = handles()[1]!;
+        handle.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, composed: true }));
+
+        const image = element.dragImage!;
+        expect(image.isConnected).toBeFalse();
+        expect(decodeURIComponent(image.src)).toContain('>B</text>');
+    });
+
+    it('keeps the browser default drag image when a CSP blocks the generated image', async () => {
+        await open();
+        const handle = handles()[1]!;
+        handle.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, composed: true }));
+        await element.dragImage!.decode().catch(() => undefined);
+        const dataTransfer = new DataTransfer();
+        const setDragImage = spyOn(dataTransfer, 'setDragImage');
+        handle.dispatchEvent(new DragEvent('dragstart', { bubbles: true, composed: true, dataTransfer }));
+
+        expect(setDragImage).not.toHaveBeenCalled();
+    });
+
+    it('drops after the last row when released over its lower half', async () => {
+        element.columns = ['a', 'b', 'c'];
+        await open();
+        await new Promise<void>(resolve => {
+            requestAnimationFrame(() => requestAnimationFrame(() => resolve()));
+        });
+        const dataTransfer = new DataTransfer();
+        handles()[0]!.dispatchEvent(new DragEvent('dragstart', { bubbles: true, composed: true, dataTransfer }));
+        const lastRow = handles()[2]!.closest('.row')!;
+        const { bottom } = lastRow.getBoundingClientRect();
+        lastRow.dispatchEvent(new DragEvent('dragover', { bubbles: true, cancelable: true, clientY: bottom - 1, dataTransfer }));
+        lastRow.dispatchEvent(new DragEvent('drop', { bubbles: true, cancelable: true, dataTransfer }));
+        await waitForUpdatesAsync();
+        expect(element.draftColumns.map(item => item.id)).toEqual(['b', 'c', 'a']);
+    });
+
+    it('add button appends the first unused column', async () => {
+        await open();
+        await click('[data-add="columns"]');
+        expect(handles().length).toBe(3);
+        expect(element.shadowRoot!.querySelector<HTMLElement>('[data-add="columns"]')!.hasAttribute('disabled')).toBeTrue();
+    });
+});
