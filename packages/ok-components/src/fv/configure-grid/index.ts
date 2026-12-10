@@ -133,6 +133,7 @@ export class FvConfigureGrid extends FoundationElement {
     private draggedKey: number | null = null;
     private removeViewportChangeListener?: () => void;
     private readonly internalPointerEvents = new WeakSet<PointerEvent>();
+    private openRevision = 0;
 
     /** @internal */
     @volatile
@@ -170,6 +171,7 @@ export class FvConfigureGrid extends FoundationElement {
 
     public override disconnectedCallback(): void {
         super.disconnectedCallback();
+        this.openRevision += 1;
         document.removeEventListener('pointerdown', this.documentPointerDownHandler, true);
         this.removeEventListener('pointerdown', this.internalPointerDownHandler, true);
         this.removeViewportListeners();
@@ -177,6 +179,7 @@ export class FvConfigureGrid extends FoundationElement {
 
     /** @internal */
     public openChanged(_prev: boolean | undefined, open: boolean): void {
+        this.openRevision += 1;
         if (open) {
             this.draftColumns = this.columns.map(id => ({ key: createKey(), id }));
             this.draftGrouping = this.grouping.map(id => ({ key: createKey(), id }));
@@ -389,12 +392,13 @@ export class FvConfigureGrid extends FoundationElement {
         let root = this.getRootNode();
         while (root instanceof ShadowRoot) {
             if (root.mode === 'closed' && path.includes(root.host)) {
-                // A closed ancestor hides this host from the document's event path.
-                queueMicrotask(() => {
-                    if (this.open && !this.internalPointerEvents.has(event)) {
+                // A task lets the event finish propagating through closed shadow roots.
+                const revision = this.openRevision;
+                setTimeout(() => {
+                    if (this.open && this.openRevision === revision && !this.internalPointerEvents.has(event)) {
                         this.cancel();
                     }
-                });
+                }, 0);
                 return;
             }
             root = root.host.getRootNode();

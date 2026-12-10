@@ -211,14 +211,28 @@ describe('FvConfigureGrid', () => {
         expect(element.open).toBeTrue();
         outside.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, composed: true }));
         await Promise.resolve();
+        expect(element.open).toBeTrue();
+        await new Promise<void>(resolve => {
+            setTimeout(resolve, 0);
+        });
         expect(element.open).toBeFalse();
         await open();
         host.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, composed: true }));
-        await Promise.resolve();
+        await new Promise<void>(resolve => {
+            setTimeout(resolve, 0);
+        });
         expect(element.open).toBeFalse();
         await open();
         document.body.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, composed: true }));
         expect(element.open).toBeFalse();
+        await open();
+        outside.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, composed: true }));
+        element.open = false;
+        await open();
+        await new Promise<void>(resolve => {
+            setTimeout(resolve, 0);
+        });
+        expect(element.open).toBeTrue();
         parent.append(element);
         host.remove();
     });
