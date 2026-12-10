@@ -41,7 +41,7 @@ const contentDescription = textContentDescription({
 const defaultSlotDescription = `${contentDescription} The content should remain the same whether the toggle button is pressed or not.`;
 
 const metadata: Meta<ToggleButtonArgs> = {
-    title: 'Components/Toggle Button',
+    title: 'Components/Buttons',
     decorators: [withActions<HtmlRenderer>],
     parameters: {
         actions: {

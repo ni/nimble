@@ -4,6 +4,10 @@ by the storybook.ts createStory helpers */
     display: contents;
 }
 
+.docs-controls {
+    margin-bottom: 24px;
+}
+
 /* doc pages loading skeleton not theme aware
 see: https://github.com/storybookjs/storybook/discussions/26088 */
 @media (prefers-color-scheme: dark) {

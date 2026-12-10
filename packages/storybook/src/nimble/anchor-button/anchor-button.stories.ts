@@ -34,7 +34,7 @@ interface AnchorButtonArgs {
 }
 
 const metadata: Meta<AnchorButtonArgs> = {
-    title: 'Components/Anchor Button',
+    title: 'Components/Buttons',
     parameters: {
         actions: {}
     },

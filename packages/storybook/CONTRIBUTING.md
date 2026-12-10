@@ -30,54 +30,112 @@ Each folder should include the following files:
 | component-name-matrix.stories.ts | Contains a story that shows all component states for all themes hosted in Storybook. This is used by Chromatic visual tests to verify styling changes across all themes and states.  |
 | component-name.mdx               | Contains the Storybook documentation for this component. This should provide design guidance and usage information. See below for more information about the structure of this file. |
 
+Related components can share documentation instead of each having an MDX file.
+
 ## Documentation Workflow
 
-Add `component-name.mdx` file in component directory with the following
-template:
+Create `component-name.mdx` alongside the component's stories. Use this
+structure as a starting point, then keep only sections that apply:
 
 ```jsx
 import { Canvas, Meta, Controls, Title } from '@storybook/addon-docs/blocks';
+import { NimbleThemeProvider } from '@ni/nimble-react/theme-provider';
+import { OkFvAccordionItem } from '@ni/ok-react/fv/accordion-item';
+import { theme } from '../../utilities/story-layout';
 import * as componentNameStories from './component-name.stories';
+import ComponentApisLink from '../../docs/component-apis-link.mdx';
 
 <Meta of={componentNameStories} />
 <Title of={componentNameStories} />
 
-<div>
-*Component description*
-> Note: Wrap combined text and html markup in a `div` tag so the formatter doesn't add line breaks
-</div>
+## Overview
+
+Describe what the component does, when to use it, and any important alternative.
 
 <Canvas of={componentNameStories.firstStoryName} />
+<NimbleThemeProvider theme={theme}>
+    <OkFvAccordionItem className="docs-controls" header="API &amp; controls">
+        <Controls of={componentNameStories.firstStoryName} />
+    </OkFvAccordionItem>
+</NimbleThemeProvider>
 
-## API
+{/* Add an anatomy diagram here when it helps explain the component's parts. */}
 
-<Controls of={componentNameStories.firstStoryName} />
+## Implementation & API
+
 <ComponentApisLink />
 
-## Usage
+## Appearance & Styling (when applicable)
 
-## Styling
+Describe the available appearances, variants, sizing, and layout guidance.
 
-### Appearances
+## Guidelines (when useful)
 
-### Appearance Variants
+Show concise examples of recommended usage and common mistakes.
 
-### Sizing
+## Accessibility (when applicable)
 
-## Examples
-
-## Accessibility
-
-## Resources
-
+Document accessible naming, keyboard interaction, and consumer responsibilities.
 ```
 
-Fill out the template with all available information, and comment out any empty
-sections. E.g. `{/* ## Examples */}`
+Use Markdown headings (`##` for sections and `###` for subsections) with
+Storybook's `Title`, `Canvas`, and `Controls` blocks. Place the main `Canvas`
+immediately after the overview and its `Controls` in a collapsed section below
+the canvas. Replace the sample story
+name with the story that best demonstrates the component. Omit empty sections,
+and keep each recommendation in one place; examples should illustrate guidance
+rather than repeat it.
 
-If the component has a
+If the component has a relevant
 [W3C ARIA description](https://www.w3.org/WAI/ARIA/apg/patterns/), consider
-using that to describe the component purpose.
+linking to it from the overview.
+
+Button demonstrates a two-page alternative using Storybook's named MDX pages:
+
+- [Usage](src/nimble/button/button.mdx) (`<Meta of={buttonStories} name="Usage" />`)
+  covers application examples, public API, appearance choices, and accessibility.
+- [Design](src/nimble/button/button-design.mdx)
+  (`<Meta of={buttonStories} name="Design" />`) covers design
+  references, anatomy, token mappings, states, and maintenance constraints.
+
+Both pages attach to the same stories, with Usage ordered before Design. Keep each topic
+in one place rather than duplicating API tables or examples. Other components
+can keep a single page until they have enough design-specific content to split.
+When changing a page or story name, update its links within Storybook.
+
+Action Button, Anchor Button, Menu Button, and Toggle Button share the
+`Components/Buttons` story title and the same Usage and Design pages. Their story
+exports have distinct names; Usage imports each story for its canvas and controls.
+
+### Anatomy diagrams
+
+Add an anatomy diagram when it clarifies the component's parts; for a two-page
+component, place it on Design. Label the parts and include a
+numbered legend. Store SVG artwork in the
+component's `images` directory, with its layout and `viewBox` defined in the
+asset.
+
+Follow [ButtonAnatomy](src/nimble/button/button-anatomy.tsx) for themed SVGs:
+import the asset with `?raw`, pass the active theme, map its colors to that
+theme's Nimble token values, and render it once inline. Give the diagram an accessible
+description with `role="img"` and `aria-label`, and hide decorative SVG artwork
+from assistive technology. Keep any required SVG IDs unique.
+
+Wrap inline examples in `NimbleThemeProvider`, using `theme` from
+`utilities/story-layout`; shared MDX fragments should provide their own theme
+context. `StoryAnatomy` supplies spacing around a diagram.
+
+### Examples and usage guidance
+
+Use `StoryShowcase` for an example paired with explanatory content: its
+`example` prop contains the preview, and its children contain the guidance.
+Keep example-specific styles with the example. See the
+[Story Layout matrix](src/docs/story-layout-matrix.stories.tsx).
+
+Use `StoryGuidanceGrid` with `Do` and `Dont` for contrasting examples. Each card
+accepts a `title`, an `example`, and explanatory children. Phrase titles so they
+read naturally after "Do" or "Don't"; avoid repeating the same advice in the
+card title and description.
 
 ### Markdown
 
@@ -164,5 +222,12 @@ fit the popup.
 
 ### Testing
 
-When you run Storybook (See **Getting Started** above), you should see the
-`component-name.mdx` file rendered as the component **Docs** page.
+Run Storybook (see **Getting Started**) and open the component's documentation
+pages (**Usage** and **Design** for Button).
+Check the anatomy labels and legend, live examples, Controls, and links.
+
+Use Chromatic matrix stories for visual coverage across themes and viewport
+sizes. The [Story Layout matrix](src/docs/story-layout-matrix.stories.tsx)
+covers the Button anatomy diagram, showcase, and guidance cards in light/dark
+themes at 480px and 1440px. Add visual coverage for new anatomy diagrams and
+shared presentation patterns.

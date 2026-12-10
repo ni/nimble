@@ -1,0 +1,64 @@
+import { Meta, Title } from '@storybook/addon-docs/blocks';
+import { NimbleThemeProvider } from '@ni/nimble-react/theme-provider';
+import * as buttonStories from './button.stories';
+import { ButtonAnatomy } from './button-anatomy';
+import { StoryAnatomy, theme } from '../../utilities/story-layout';
+
+<Meta of={buttonStories} name="Design" />
+<Title of={buttonStories} />
+
+## Design reference
+
+The [Nimble Documentation design in Figma](https://www.figma.com/design/nLzBixLwGsNTbwbzGQ7sX7/Nimble-Documentation?node-id=1117-28754)
+provides the documentation and anatomy presentation model. For action hierarchy
+and appearance variants, see
+[Primary and Standard Actions](https://www.figma.com/file/PO9mFOu5BCl8aJvFchEeuN/Nimble_Components?type=design&node-id=1604-74603).
+
+## Anatomy
+
+This diagram shows the shared button parts; the underlying control differs
+between components.
+
+<NimbleThemeProvider theme={theme}>
+	<StoryAnatomy>
+		<ButtonAnatomy theme={theme} alt="Button anatomy showing the Container, Icon, and Label parts of a button." />
+	</StoryAnatomy>
+</NimbleThemeProvider>
+
+| Part | Implementation |
+| --- | --- |
+| Container | Owns the boundary, fill, and interaction states. Action Button uses a native `button`, Anchor Button an `a`, and Toggle Button a `div` with `role="button"`; each exposes a `control` part. Menu Button uses a Toggle Button as its trigger. |
+| Icon | Optional `start` and `end` slots. The diagram shows a start icon. |
+| Label | Default slot inside the `content` part. With `content-hidden`, the label is visually hidden but remains available to assistive technology. |
+
+## Tokens & states
+
+Action Button, Anchor Button, and Toggle Button share the
+[button pattern styles](https://github.com/ni/nimble/blob/main/packages/nimble-components/src/patterns/button/styles.ts).
+Menu Button uses Toggle Button for its trigger. Keep shared visual behavior in
+the pattern rather than duplicating it in each component.
+
+| Concern | Implementation |
+| --- | --- |
+| Size & spacing | `controlHeight` sets the height; `standardPadding` sets horizontal padding. Icon-to-label spacing is 4px. |
+| Typography | `buttonLabelFont` and `buttonLabelFontColor`; disabled text uses `buttonLabelDisabledFontColor`. |
+| Appearance variants | Primary uses `buttonFillPrimaryColor` and `buttonPrimaryFontColor`. Accent uses `buttonFillAccentColor`, `buttonAccentBlockFontColor`, `buttonBorderAccentOutlineColor`, and `buttonAccentOutlineFontColor`. |
+| Interaction | Hover and keyboard focus use `borderHoverColor`; active uses `fillSelectedColor`. Disabled buttons suppress interactive styling. |
+
+Review the [theme matrix](?path=/story/tests-button--theme-matrix) and
+[interaction matrix](?path=/story/tests-button--interactions-theme-matrix)
+when changing styles. Also review the theme matrices for
+[Anchor Button](?path=/story/tests-anchor-button--theme-matrix),
+[Menu Button](?path=/story/tests-menu-button--theme-matrix), and
+[Toggle Button](?path=/story/tests-toggle-button--theme-matrix).
+
+## Implementation constraints
+
+The [Action Button template](https://github.com/ni/nimble/blob/main/packages/nimble-components/src/button/template.ts)
+uses a native button for keyboard and form behavior. Preserve that behavior and
+accessible naming when changing its structure.
+Anchor Button preserves native link behavior; Toggle Button exposes
+`aria-pressed`; Menu Button manages its trigger's expanded state and menu focus.
+
+Icon-only buttons retain their label, use a square container, and hide the end
+icon. Keep these behaviors aligned with the consumer guidance on the Usage page.
