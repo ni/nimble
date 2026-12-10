@@ -11,11 +11,6 @@ import { theme } from './theme';
 
 SyntaxHighlighter.registerLanguage('cs', csharp);
 
-document.documentElement.style.setProperty('--docs-controls-font', theme.fontBase);
-document.documentElement.style.setProperty('--docs-controls-color', theme.textColor);
-document.documentElement.style.setProperty('--docs-controls-hover', theme.appHoverBg);
-document.documentElement.style.setProperty('--docs-controls-focus', theme.barHoverColor);
-
 const parameters = {
     backgrounds: {
         options: backgroundStates.reduce((obj, curr) => {
@@ -27,11 +22,11 @@ const parameters = {
         }, {})
     },
     options: {
-        storySort: {
-            method: 'alphabetical',
+        storySort: (a, b) => {
+            // Must be self-contained: Storybook serializes this function.
             // Items within arrays show the sort order for children of the category above
             // https://storybook.js.org/docs/react/writing-stories/naming-components-and-hierarchy#sorting-stories
-            order: [
+            const order = [
                 'Getting Started',
                 'Using Storybook',
                 'Components',
@@ -54,7 +49,40 @@ const parameters = {
                 ['Docs'],
                 'Patterns',
                 ['Docs']
-            ]
+            ];
+            const docsRank = entry => {
+                if (entry.type !== 'docs') {
+                    return 2;
+                }
+                return entry.name === 'Usage' ? 0 : 1;
+            };
+            // Within one group, docs pages come before stories, with 'Usage' first
+            if (a.title === b.title) {
+                return docsRank(a) - docsRank(b);
+            }
+            const pathA = a.title.split('/');
+            const pathB = b.title.split('/');
+            let currentOrder = order;
+            for (let depth = 0; pathA[depth] || pathB[depth]; depth += 1) {
+                if (!pathA[depth]) {
+                    return -1;
+                }
+                if (!pathB[depth]) {
+                    return 1;
+                }
+                if (pathA[depth] !== pathB[depth]) {
+                    const unlisted = currentOrder.length;
+                    const indexA = currentOrder.indexOf(pathA[depth]);
+                    const indexB = currentOrder.indexOf(pathB[depth]);
+                    if (indexA !== -1 || indexB !== -1) {
+                        return (indexA === -1 ? unlisted : indexA) - (indexB === -1 ? unlisted : indexB);
+                    }
+                    return pathA[depth].localeCompare(pathB[depth], undefined, { numeric: true, sensitivity: 'accent' });
+                }
+                const index = currentOrder.indexOf(pathA[depth]);
+                currentOrder = Array.isArray(currentOrder[index + 1]) ? currentOrder[index + 1] : [];
+            }
+            return 0;
         }
     },
     controls: {

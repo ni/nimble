@@ -2,9 +2,9 @@ import { Canvas, Meta, Controls, Title } from '@storybook/addon-docs/blocks';
 import ComponentApisLink from '../../docs/component-apis-link.mdx';
 import TargetDocs from '../patterns/anchor/target-docs.mdx';
 import { NimbleButton } from '@ni/nimble-react/button';
-import { NimbleIconArrowExpanderRight } from '@ni/nimble-react/icons/arrow-expander-right';
 import { NimbleIconKey } from '@ni/nimble-react/icons/key';
 import { NimbleThemeProvider } from '@ni/nimble-react/theme-provider';
+import { OkFvAccordionItem } from '@ni/ok-react/fv/accordion-item';
 import { theme } from '../../utilities/story-layout';
 import * as buttonStories from './button.stories';
 import * as anchorButtonStories from '../anchor-button/anchor-button.stories';
@@ -31,10 +31,11 @@ Use an action button to perform an action
 ([W3C pattern](https://www.w3.org/WAI/ARIA/apg/patterns/button/)).
 
 <Canvas of={buttonStories.actionButton} />
-<details className="docs-controls">
-    <summary><NimbleIconArrowExpanderRight aria-hidden="true" />Action button API &amp; controls</summary>
-    <Controls of={buttonStories.actionButton} />
-</details>
+<NimbleThemeProvider theme={theme}>
+    <OkFvAccordionItem className="docs-controls" header="Action button API &amp; controls">
+        <Controls of={buttonStories.actionButton} />
+    </OkFvAccordionItem>
+</NimbleThemeProvider>
 
 ## Anchor button
 
@@ -42,10 +43,11 @@ Use an anchor button to navigate. Set `href` to the destination; a disabled
 anchor button does not navigate.
 
 <Canvas of={anchorButtonStories.anchorButton} />
-<details className="docs-controls">
-    <summary><NimbleIconArrowExpanderRight aria-hidden="true" />Anchor button API &amp; controls</summary>
-    <Controls of={anchorButtonStories.anchorButton} />
-</details>
+<NimbleThemeProvider theme={theme}>
+    <OkFvAccordionItem className="docs-controls" header="Anchor button API &amp; controls">
+        <Controls of={anchorButtonStories.anchorButton} />
+    </OkFvAccordionItem>
+</NimbleThemeProvider>
 
 ```html
 <nimble-anchor-button href="/settings">Open settings</nimble-anchor-button>
@@ -62,10 +64,11 @@ Use a menu button to open a menu of actions or navigation choices
 Place a `nimble-menu` in the `menu` slot and use menu items for the choices.
 
 <Canvas of={menuButtonStories.menuButton} />
-<details className="docs-controls">
-    <summary><NimbleIconArrowExpanderRight aria-hidden="true" />Menu button API &amp; controls</summary>
-    <Controls of={menuButtonStories.menuButton} />
-</details>
+<NimbleThemeProvider theme={theme}>
+    <OkFvAccordionItem className="docs-controls" header="Menu button API &amp; controls">
+        <Controls of={menuButtonStories.menuButton} />
+    </OkFvAccordionItem>
+</NimbleThemeProvider>
 
 ```html
 <nimble-menu-button>
@@ -92,10 +95,11 @@ For example, `Mute` can remain labeled the same while its pressed state
 indicates whether audio is muted.
 
 <Canvas of={toggleButtonStories.toggleButton} />
-<details className="docs-controls">
-    <summary><NimbleIconArrowExpanderRight aria-hidden="true" />Toggle button API &amp; controls</summary>
-    <Controls of={toggleButtonStories.toggleButton} />
-</details>
+<NimbleThemeProvider theme={theme}>
+    <OkFvAccordionItem className="docs-controls" header="Toggle button API &amp; controls">
+        <Controls of={toggleButtonStories.toggleButton} />
+    </OkFvAccordionItem>
+</NimbleThemeProvider>
 
 ```html
 <nimble-toggle-button checked>Mute</nimble-toggle-button>

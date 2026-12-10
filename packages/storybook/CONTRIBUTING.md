@@ -39,7 +39,9 @@ structure as a starting point, then keep only sections that apply:
 
 ```jsx
 import { Canvas, Meta, Controls, Title } from '@storybook/addon-docs/blocks';
-import { NimbleIconArrowExpanderRight } from '@ni/nimble-react/icons/arrow-expander-right';
+import { NimbleThemeProvider } from '@ni/nimble-react/theme-provider';
+import { OkFvAccordionItem } from '@ni/ok-react/fv/accordion-item';
+import { theme } from '../../utilities/story-layout';
 import * as componentNameStories from './component-name.stories';
 import ComponentApisLink from '../../docs/component-apis-link.mdx';
 
@@ -51,10 +53,11 @@ import ComponentApisLink from '../../docs/component-apis-link.mdx';
 Describe what the component does, when to use it, and any important alternative.
 
 <Canvas of={componentNameStories.firstStoryName} />
-<details className="docs-controls">
-    <summary><NimbleIconArrowExpanderRight aria-hidden="true" />API &amp; controls</summary>
-    <Controls of={componentNameStories.firstStoryName} />
-</details>
+<NimbleThemeProvider theme={theme}>
+    <OkFvAccordionItem className="docs-controls" header="API &amp; controls">
+        <Controls of={componentNameStories.firstStoryName} />
+    </OkFvAccordionItem>
+</NimbleThemeProvider>
 
 {/* Add an anatomy diagram here when it helps explain the component's parts. */}
 

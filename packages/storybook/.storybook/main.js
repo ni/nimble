@@ -6,8 +6,7 @@ const require = createRequire(import.meta.url);
 
 // All files participating in storybook should be in src
 // so that TypeScript and linters can track them correctly
-// Index Buttons docs before its stories without sorting other stories by name.
-export const stories = ['../src/docs', '../src/nimble/button/button.mdx', '../src/nimble/button/button-design.mdx', '../src/nimble', '../src/spright', '../src/ok'];
+export const stories = ['../src/docs', '../src/nimble', '../src/spright', '../src/ok'];
 export const addons = [
     {
         name: getAbsolutePath('@storybook/addon-docs'),

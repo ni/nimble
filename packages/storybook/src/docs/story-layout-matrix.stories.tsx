@@ -2,8 +2,8 @@ import React from 'react';
 import { createRoot, type Root } from 'react-dom/client';
 import type { Meta, StoryObj } from '@storybook/html-vite';
 import { NimbleButton } from '@ni/nimble-react/button';
-import { NimbleIconArrowExpanderRight } from '@ni/nimble-react/icons/arrow-expander-right';
 import { NimbleThemeProvider } from '@ni/nimble-react/theme-provider';
+import { OkFvAccordionItem } from '@ni/ok-react/fv/accordion-item';
 import { tokenValues } from '@ni/nimble-components/dist/esm/theme-provider/design-token-values';
 import {
     css,
@@ -47,21 +47,23 @@ const metadata: Meta<LayoutArgs> = {
             <div>
                 {css`
                     :scope {
-                        --docs-controls-font: "${tokenValues.bodyFontFamily}", sans-serif;
-                        --docs-controls-color: ${tokenValues.bodyFontColor[theme]};
-                        --docs-controls-hover: ${tokenValues.fillHoverColor[theme]};
-                        --docs-controls-focus: ${tokenValues.borderHoverColor[theme]};
                         background: ${tokenValues.applicationBackgroundColor[theme]};
                         padding: 16px;
                     }
                 `}
-                <details className='docs-controls'>
-                    <summary><NimbleIconArrowExpanderRight aria-hidden='true' />Action button API &amp; controls</summary>
-                </details>
-                <details className='docs-controls' open>
-                    <summary><NimbleIconArrowExpanderRight aria-hidden='true' />Action button API &amp; controls</summary>
+                <OkFvAccordionItem className='docs-controls' header='Action button API &amp; controls' />
+                <OkFvAccordionItem className='docs-controls' header='Action button API &amp; controls' expanded>
                     <p>Control descriptions</p>
-                </details>
+                </OkFvAccordionItem>
+                <div className='pseudo-hover-all'>
+                    <OkFvAccordionItem className='docs-controls' header='Hover' />
+                </div>
+                <div className='pseudo-hover-all pseudo-active-all'>
+                    <OkFvAccordionItem className='docs-controls' header='Pressed' />
+                </div>
+                <div className='pseudo-focus-visible-all'>
+                    <OkFvAccordionItem className='docs-controls' header='Keyboard focus' />
+                </div>
             </div>
         </NimbleThemeProvider>);
         return container;
