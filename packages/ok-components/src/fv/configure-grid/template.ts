@@ -55,11 +55,14 @@ const listTemplate = (list: ConfigureGridList): ReturnType<typeof html<FvConfigu
                             @dragstart="${(x, c) => c.parent.handleDragStart(x.key, c.event as DragEvent)}"
                             @dragend="${(_, c) => c.parent.endDrag()}"
                         >${dragHandleIcon}</button>
+                        <span class="visually-hidden" id="${x => `select-label-${x.key}`}">
+                            ${(x, c) => `${isColumns ? c.parent.labels.column : c.parent.labels.group} ${x.position}`}
+                        </span>
                         <${selectTag}
                             class="column-select"
                             appearance="underline"
                             data-part="select"
-                            aria-label="${(x, c) => `${isColumns ? c.parent.labels.column : c.parent.labels.group} ${x.position}`}"
+                            aria-labelledby="${x => `select-label-${x.key}`}"
                             @change="${(x, c) => c.parent.selectColumn(list, x.key, c.event)}"
                         >
                             ${repeat(x => x.options, optionTemplate)}
@@ -76,7 +79,7 @@ const listTemplate = (list: ConfigureGridList): ReturnType<typeof html<FvConfigu
                         </${buttonTag}>
                     </div>
                 `,
-                { positioning: true, recycle: false }
+                { positioning: true }
             )}
         </div>
         <${buttonTag}

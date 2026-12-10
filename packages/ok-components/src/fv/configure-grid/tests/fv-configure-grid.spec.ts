@@ -1,5 +1,6 @@
 import { html } from '@ni/fast-element';
 import { waitForUpdatesAsync } from '@ni/nimble-components/dist/esm/testing/async-helpers';
+import type { Select } from '@ni/nimble-components/dist/esm/select';
 import { fixture } from '../../../utilities/tests/fixture';
 import { type FvConfigureGrid, fvConfigureGridTag } from '..';
 
@@ -116,6 +117,62 @@ describe('FvConfigureGrid', () => {
         await open();
         const buttons = Array.from(element.shadowRoot!.querySelectorAll<HTMLElement>('[data-part="remove"]'));
         expect(buttons.map(button => button.getAttribute('aria-label'))).toEqual(['Remove column: A', 'Remove column: B']);
+    });
+
+    it('labels column and grouping selects after rendering', async () => {
+        element.grouping = ['c'];
+        await open();
+        const selects = Array.from(element.shadowRoot!.querySelectorAll<Select>('[data-part="select"]'));
+        const labels = selects.map(select => {
+            const id = select.getAttribute('aria-labelledby');
+            return element.shadowRoot!.getElementById(id!)?.textContent?.trim();
+        });
+        expect(labels).toEqual(['Column 1', 'Column 2', 'Group by 1']);
+    });
+
+    it('retains focus when a select commits a different column with Enter', async () => {
+        await open();
+        const select = element.shadowRoot!.querySelector<Select>('[data-part="select"]')!;
+        select.focus();
+        const key = async (value: string): Promise<void> => {
+            select.dispatchEvent(new KeyboardEvent('keydown', {
+                key: value, bubbles: true, composed: true, cancelable: true
+            }));
+            await waitForUpdatesAsync();
+        };
+        await key('Enter');
+        await key('ArrowDown');
+        await key('Enter');
+        expect(element.draftColumns.map(item => item.id)).toEqual(['c', 'b']);
+        expect(element.shadowRoot!.querySelector('[data-part="select"]')).toBe(select);
+        if (document.hasFocus()) {
+            expect(element.shadowRoot!.activeElement).toBe(select);
+        }
+    });
+
+    it('closes the select before canceling the configuration on Escape', async () => {
+        const cancel = jasmine.createSpy('cancel');
+        element.addEventListener('cancel', cancel);
+        await open();
+        await click('[data-part="remove"]');
+        const select = element.shadowRoot!.querySelector<Select>('[data-part="select"]')!;
+        select.open = true;
+        await waitForUpdatesAsync();
+        const escape = (): void => {
+            select.dispatchEvent(new KeyboardEvent('keydown', {
+                key: 'Escape', bubbles: true, composed: true, cancelable: true
+            }));
+        };
+        escape();
+        await waitForUpdatesAsync();
+        expect(select.open).toBeFalse();
+        expect(element.open).toBeTrue();
+        expect(element.draftColumns.map(item => item.id)).toEqual(['b']);
+        expect(cancel).not.toHaveBeenCalled();
+        escape();
+        await waitForUpdatesAsync();
+        expect(element.open).toBeFalse();
+        expect(cancel).toHaveBeenCalledTimes(1);
     });
 
     it('updates its placement when a slotted shadow ancestor scrolls', async () => {

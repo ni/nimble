@@ -240,7 +240,7 @@ export class FvConfigureGrid extends FoundationElement {
 
     /** @internal */
     public handlePanelKeydown(event: KeyboardEvent): boolean {
-        if (event.key === 'Escape') {
+        if (event.key === 'Escape' && !event.defaultPrevented) {
             event.stopPropagation();
             this.cancel();
             return false;

@@ -53,6 +53,7 @@ export const styles = css`
         border: 0;
         max-width: none;
         max-height: none;
+        overflow: visible;
     }
 
     .title {

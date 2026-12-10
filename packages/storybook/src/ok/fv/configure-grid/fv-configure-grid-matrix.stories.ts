@@ -1,6 +1,7 @@
 import type { Meta, StoryFn } from '@storybook/html-vite';
 import { html, type ViewTemplate } from '@ni/fast-element';
 import { waitForUpdatesAsync } from '@ni/nimble-components/dist/esm/testing/async-helpers';
+import type { Select } from '@ni/nimble-components/dist/esm/select';
 import { fvConfigureGridTag, type FvConfigureGrid } from '@ni/ok-components/dist/esm/fv/configure-grid';
 import { createMatrix, createMatrixThemeStory, sharedMatrixParameters } from '../../../utilities/matrix';
 import { disableStorybookZoomTransform } from '../../../utilities/storybook';
@@ -17,18 +18,27 @@ const columns = [
     { id: 'status', label: 'Status' },
     { id: 'owner', label: 'Owner' }
 ];
-const states = ['Closed', 'Columns', 'Grouping', 'Empty'];
-const component = (state: string): ViewTemplate => html`
-    <section inert style="display: inline-block; vertical-align: top; width: 650px; min-height: 520px; padding: 16px;">
+const longColumns = Array.from({ length: 16 }, (_, i) => ({ id: `column-${i}`, label: `Column ${i + 1}` }));
+const states = ['Closed', 'Columns', 'Grouping', 'Empty', 'Long options'];
+const component = (state: string): ViewTemplate => {
+    let selectedColumns = ['name', 'status'];
+    if (state === 'Empty') {
+        selectedColumns = [];
+    } else if (state === 'Long options') {
+        selectedColumns = ['column-0'];
+    }
+    return html`
+    <section inert style="display: inline-block; vertical-align: top; width: 650px; min-height: ${() => (state === 'Long options' ? '650px' : '520px')}; padding: 16px; padding-block-start: ${() => (state === 'Long options' ? '144px' : '16px')};">
         <h3>${() => state}</h3>
         <${fvConfigureGridTag}
             data-state="${() => state}"
-            :availableColumns="${() => columns}"
-            :columns="${() => (state === 'Empty' ? [] : ['name', 'status'])}"
+            :availableColumns="${() => (state === 'Long options' ? longColumns : columns)}"
+            :columns="${() => selectedColumns}"
             :grouping="${() => ['status']}"
         ></${fvConfigureGridTag}>
     </section>
-`;
+    `;
+};
 
 export const statesThemeMatrix: StoryFn = createMatrixThemeStory(html`
     ${disableStorybookZoomTransform}
@@ -58,5 +68,9 @@ statesThemeMatrix.play = async ({ canvasElement }) => {
             region.verticalDefaultPosition = 'bottom';
             region.update();
         }
+    }
+    await waitForUpdatesAsync();
+    for (const grid of canvasElement.querySelectorAll<FvConfigureGrid>(`${fvConfigureGridTag}[data-state="Long options"]`)) {
+        grid.shadowRoot!.querySelector<Select>('[data-part="select"]')!.open = true;
     }
 };
