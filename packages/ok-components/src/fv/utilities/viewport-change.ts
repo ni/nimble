@@ -1,18 +1,25 @@
 /**
  * Calls `handler` when the element's viewport position may change: on window resize and on
- * scroll in the document or any containing shadow root (scroll events don't cross shadow boundaries).
+ * scroll in the document or any shadow root on the composed ancestor path (scroll events don't cross shadow boundaries).
  * @returns A function that removes the listeners.
  */
 export function onViewportChange(element: Element, handler: () => void): () => void {
-    const roots: (Document | ShadowRoot)[] = [];
-    let root = element.getRootNode();
-    while (root instanceof ShadowRoot || root instanceof Document) {
-        root.addEventListener('scroll', handler, true);
-        roots.push(root);
-        if (root instanceof Document) {
+    const roots = new Set<Document | ShadowRoot>();
+    // Walk composed ancestors so shadow roots of slotting hosts (e.g. a dialog's scrolling body) are included.
+    let node: Node | null = element;
+    while (node) {
+        if (node instanceof ShadowRoot) {
+            roots.add(node);
+            node = node.host;
+        } else if (node instanceof Document) {
+            roots.add(node);
             break;
+        } else {
+            node = (node as Element).assignedSlot ?? node.parentNode;
         }
-        root = root.host.getRootNode();
+    }
+    for (const root of roots) {
+        root.addEventListener('scroll', handler, true);
     }
     const view = element.ownerDocument.defaultView;
     view?.addEventListener('resize', handler);

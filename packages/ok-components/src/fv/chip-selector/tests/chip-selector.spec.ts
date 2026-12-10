@@ -653,6 +653,27 @@ describe('FvChipSelector', () => {
         expect(element.activeOptionIndex).toBe(-1);
     });
 
+    it('resets the active option when option items are replaced', async () => {
+        ({ element, connect, disconnect } = await setup());
+        element.optionItems = [{ value: 'a', label: 'Active' }, { value: 'p', label: 'Paused' }];
+        await connect();
+
+        const input = getRequiredElement<HTMLInputElement>('.chip-selector-input');
+        input.focus();
+        await waitForUpdatesAsync();
+        input.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowDown', bubbles: true }));
+        await waitForUpdatesAsync();
+        input.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowDown', bubbles: true }));
+        await waitForUpdatesAsync();
+        expect(element.activeOptionIndex).toBe(1);
+
+        element.optionItems = [{ value: 'a', label: 'Active' }];
+        await waitForUpdatesAsync();
+
+        expect(element.activeOptionIndex).toBe(-1);
+        expect(input.getAttribute('aria-activedescendant')).toBeNull();
+    });
+
     it('resets activeOptionIndex when the dropdown closes', async () => {
         ({ element, connect, disconnect } = await setup());
         await connect();
@@ -818,5 +839,22 @@ describe('FvChipSelector', () => {
         updateSpy.calls.reset();
         scroller.dispatchEvent(new Event('scroll'));
         expect(updateSpy).not.toHaveBeenCalled();
+    });
+
+    it('repositions the popup when a scroller around a slot in an ancestor shadow root scrolls', async () => {
+        ({ element, connect, disconnect } = await setup());
+        await connect();
+        const host = document.createElement('div');
+        element.parentElement!.append(host);
+        const scroller = document.createElement('div');
+        scroller.append(document.createElement('slot'));
+        host.attachShadow({ mode: 'open' }).append(scroller);
+        host.append(element);
+        element.open = true;
+        await waitForUpdatesAsync();
+        const updateSpy = spyOn(element.region!, 'update');
+
+        scroller.dispatchEvent(new Event('scroll'));
+        expect(updateSpy).toHaveBeenCalled();
     });
 });

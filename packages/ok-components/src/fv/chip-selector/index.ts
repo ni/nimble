@@ -174,6 +174,7 @@ export class FvChipSelector extends FoundationElement {
 
     /** @internal */
     public optionItemsChanged(): void {
+        this.activeOptionIndex = -1;
         // Keep labels for selected values that are missing from server-filtered results.
         const selected = new Set(this.selectedValueList);
         for (const key of Array.from(this.optionsByKey.keys())) {
