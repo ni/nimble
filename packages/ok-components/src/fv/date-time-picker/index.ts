@@ -12,6 +12,7 @@ import { direction, lang } from '@ni/nimble-components/dist/esm/theme-provider';
 import { FormAssociatedDateTimePicker } from './models/form-associated';
 import { adjustSegment, calendarDate, dateFormat, dateKey, displaySegments, formatDisplay, formatTime, formatValue, parseDisplay, parseIsoPaste, parseValue, timeFormat, today } from './models/date-time';
 import { labels } from './label-provider';
+import { onViewportChange } from '../utilities/viewport-change';
 import { styles } from './styles';
 import { template } from './template';
 import { FvDateTimePickerAppearance, FvDateTimePickerType, type FvDateTimePickerAppearance as Appearance, type FvDateTimePickerType as PickerType } from './types';
@@ -146,6 +147,8 @@ export class FvDateTimePicker extends mixinErrorPattern(
     private timeSegmentListeners?: AbortController;
     private readonly timeSegmentState: InputEditState = { pending: false };
 
+    private removeViewportListeners?: () => void;
+
     private readonly localeSubscriber = { handleChange: (): void => this.refreshLocale() };
 
     private readonly stateSubscriber = {
@@ -162,11 +165,15 @@ export class FvDateTimePicker extends mixinErrorPattern(
         this.refreshLocale();
         this.updateConstraints();
         this.ownerDocument.addEventListener('pointerdown', this.outsidePointerHandler);
+        this.removeViewportListeners = onViewportChange(this, this.updatePopupPosition);
         lang.subscribe(this.localeSubscriber, this);
         direction.subscribe(this.localeSubscriber, this);
         Observable.getNotifier(this).subscribe(this.stateSubscriber, 'disabled');
         Observable.getNotifier(this).subscribe(this.stateSubscriber, 'readOnly');
         this.entryErrorChanged();
+        if (this.open) {
+            this.openChanged();
+        }
         if (this.autofocus) {
             DOM.queueUpdate(() => this.control.focus());
         }
@@ -174,6 +181,9 @@ export class FvDateTimePicker extends mixinErrorPattern(
 
     /** @internal */
     public override disconnectedCallback(): void {
+        if (this.region?.isConnected && this.region.matches(':popover-open')) {
+            this.region.hidePopover();
+        }
         this.timeSegmentListeners?.abort();
         this.timeMask?.destroy();
         this.mask?.destroy();
@@ -182,6 +192,8 @@ export class FvDateTimePicker extends mixinErrorPattern(
         lang.unsubscribe(this.localeSubscriber, this);
         direction.unsubscribe(this.localeSubscriber, this);
         this.ownerDocument.removeEventListener('pointerdown', this.outsidePointerHandler);
+        this.removeViewportListeners?.();
+        this.removeViewportListeners = undefined;
         Observable.getNotifier(this).unsubscribe(this.stateSubscriber, 'disabled');
         Observable.getNotifier(this).unsubscribe(this.stateSubscriber, 'readOnly');
         super.disconnectedCallback();
@@ -189,6 +201,17 @@ export class FvDateTimePicker extends mixinErrorPattern(
 
     /** @internal */
     public openChanged(): void {
+        DOM.queueUpdate(() => DOM.queueUpdate(() => {
+            const region = this.region;
+            if (!region?.isConnected) {
+                return;
+            }
+            if (this.open && !region.matches(':popover-open')) {
+                region.showPopover();
+            } else if (!this.open && region.matches(':popover-open')) {
+                region.hidePopover();
+            }
+        }));
         if (!this.open) {
             if (this.timeField && this.timeSegmentState !== undefined) {
                 // Flush native change before the synthetic fallback to avoid duplicate commits.
@@ -985,6 +1008,12 @@ export class FvDateTimePicker extends mixinErrorPattern(
         });
         return true;
     }
+
+    private readonly updatePopupPosition = (): void => {
+        if (this.open && this.region?.isConnected) {
+            this.region.update();
+        }
+    };
 
     private readonly outsidePointerHandler = (event: Event): void => {
         if (!event.composedPath().includes(this)) {

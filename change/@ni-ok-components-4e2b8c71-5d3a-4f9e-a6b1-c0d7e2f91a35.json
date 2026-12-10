@@ -1,0 +1,7 @@
+{
+  "type": "minor",
+  "comment": "Add the FV expandable chip and improve FV chip selector, split button, date-time picker, multi-select, and filter bar.",
+  "packageName": "@ni/ok-components",
+  "email": "1458528+fredvisser@users.noreply.github.com",
+  "dependentChangeType": "patch"
+}
