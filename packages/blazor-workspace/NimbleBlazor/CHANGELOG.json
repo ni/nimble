@@ -2,6 +2,21 @@
   "name": "@ni/nimble-blazor",
   "entries": [
     {
+      "date": "Thu, 10 Dec 2026 16:23:47 GMT",
+      "version": "22.2.7",
+      "tag": "@ni/nimble-blazor_v22.2.7",
+      "comments": {
+        "patch": [
+          {
+            "author": "fredvisser@users.noreply.github.com",
+            "package": "@ni/nimble-blazor",
+            "commit": "6a3f75c4b83953abcfa3158f18db1b0735e6e2ee",
+            "comment": "Update ASP.NET Core packages to 10.0.16 (GHSA-rqwp-67g9-2w53)"
+          }
+        ]
+      }
+    },
+    {
       "date": "Thu, 03 Dec 2026 01:52:12 GMT",
       "version": "22.2.6",
       "tag": "@ni/nimble-blazor_v22.2.6",

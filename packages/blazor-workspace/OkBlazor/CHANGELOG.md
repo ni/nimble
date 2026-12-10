@@ -1,8 +1,16 @@
 # Change Log - @ni/ok-blazor
 
-<!-- This log was last generated on Tue, 08 Dec 2026 14:39:09 GMT and should not be manually modified. -->
+<!-- This log was last generated on Thu, 10 Dec 2026 16:23:47 GMT and should not be manually modified. -->
 
 <!-- Start content -->
+
+## 1.8.22
+
+Thu, 10 Dec 2026 16:23:47 GMT
+
+### Patches
+
+- Update ASP.NET Core packages to 10.0.16 (GHSA-rqwp-67g9-2w53) ([ni/nimble@6a3f75c](https://github.com/ni/nimble/commit/6a3f75c4b83953abcfa3158f18db1b0735e6e2ee))
 
 ## 1.8.21
 
