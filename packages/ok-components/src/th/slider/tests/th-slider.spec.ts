@@ -339,6 +339,53 @@ describe('ThSlider', () => {
         expect(pageObject.getThumbPosition()).toContain('right: 0%');
     });
 
+    it('tracks inherited direction across a shadow root on connect and direction changes', async () => {
+        const fixtureResult = await setup(
+            html`<${thSliderTag} min="0" max="10" value="0"></${thSliderTag}>`
+        );
+        const { element, parent, connect } = fixtureResult;
+        disconnect = fixtureResult.disconnect;
+        const host = document.createElement('div');
+        const shadow = host.attachShadow({ mode: 'open' });
+        const ancestor = document.createElement('div');
+        ancestor.appendChild(element);
+        shadow.appendChild(ancestor);
+        parent.appendChild(host);
+        host.setAttribute('dir', 'RTL');
+        await connect();
+        await waitForUpdatesAsync();
+        pageObject = new ThSliderPageObject(element);
+        expect(element.direction).toBe('rtl');
+        expect(pageObject.getThumbPosition()).toContain('right: 0%');
+
+        ancestor.setAttribute('dir', 'ltr');
+        await Promise.resolve();
+        await waitForUpdatesAsync();
+        expect(element.direction).withContext('inner change').toBe('ltr');
+        expect(pageObject.getThumbPosition()).withContext('inner change').toContain('right: 100%');
+
+        ancestor.setAttribute('dir', 'RTL');
+        await Promise.resolve();
+        await waitForUpdatesAsync();
+        expect(element.matches(':dir(rtl)')).toBeTrue();
+        expect(element.direction).toBe('rtl');
+        expect(pageObject.getTrackStartPosition()).toContain('left: 100%');
+
+        ancestor.removeAttribute('dir');
+        host.setAttribute('dir', 'ltr');
+        await Promise.resolve();
+        await waitForUpdatesAsync();
+        expect(element.direction).withContext('host change').toBe('ltr');
+        expect(pageObject.getThumbPosition()).withContext('host change').toContain('right: 100%');
+
+        await disconnect();
+        host.setAttribute('dir', 'RTL');
+        await connect();
+        await waitForUpdatesAsync();
+        expect(element.direction).withContext('reconnect').toBe('rtl');
+        expect(pageObject.getThumbPosition()).withContext('reconnect').toContain('right: 0%');
+    });
+
     it('uses up and down arrow keys to increase and decrease a vertical slider', async () => {
         const fixtureResult = await setup(
             html`<${thSliderTag}
