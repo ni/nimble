@@ -216,26 +216,21 @@ export class FvSplitButton extends FoundationElement {
     };
 
     private readonly viewportChangeHandler = (): void => {
-        if (this.updateMenuAvailableHeight()) {
-            this.region?.update();
-        }
+        this.updateMenuAvailableHeight();
+        this.region?.update();
     };
 
-    private updateMenuAvailableHeight(): boolean {
+    private updateMenuAvailableHeight(): void {
         const region = this.region;
         const toggle = this.toggleButton;
         if (!region?.isConnected || !toggle?.isConnected) {
-            return false;
+            return;
         }
         const documentHeight = document.documentElement.clientHeight;
         const viewportHeight = documentHeight > 0 ? documentHeight : window.innerHeight;
         const rect = toggle.getBoundingClientRect();
         const height = `${Math.max(0, Math.min(viewportHeight, Math.max(rect.top, viewportHeight - rect.bottom)))}px`;
-        if (region.style.getPropertyValue('--split-button-menu-available-height') === height) {
-            return false;
-        }
         region.style.setProperty('--split-button-menu-available-height', height);
-        return true;
     }
 
     private focusMenu(): void {

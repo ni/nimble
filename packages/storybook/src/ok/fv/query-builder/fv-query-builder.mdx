@@ -5,7 +5,7 @@ import * as queryBuilderStories from './fv-query-builder.stories';
 <Meta of={queryBuilderStories} />
 <Title of={queryBuilderStories} />
 
-Build and apply filters, manage saved queries, and request query suggestions from Nigel.
+Build and apply filters and request query suggestions from Nigel.
 
 <Canvas of={queryBuilderStories.configurable} />
 
@@ -16,24 +16,21 @@ Build and apply filters, manage saved queries, and request query suggestions fro
 
 ## Usage
 
-Place the query builder in an application toolbar or toolbar slot. It sizes to its split button and has no internal toolbar, border, or toolbar padding.
+Place the query builder in an application toolbar or toolbar slot. It renders an icon-only filter button and has no internal toolbar, border, or toolbar padding.
 
-Set `definition`, `query`, and `savedQueries` as JavaScript properties, not HTML attributes. The definition supplies fields and operators, including stable field IDs, JSON Pointer paths, and JSON Schemas for values. A query is a versioned document that can contain nested groups. The host application executes the query and is responsible for authorization and translation to its backend format.
+Set `definition` and `query` as JavaScript properties, not HTML attributes. The definition supplies fields and operators, including stable field IDs, JSON Pointer paths, and JSON Schemas for values. A query is a versioned document that can contain nested groups. The host application executes the query and is responsible for authorization and translation to its backend format.
 
-Provide `saveHandler` and `deleteHandler` to enable saving and deleting saved queries. Listen for `query-apply` to apply a query in your application:
+Listen for `query-apply` to apply a query in your application:
 
 ```ts
 import {
     fvQueryBuilderTag,
     type QueryBuilderDefinition,
-    type QueryBuilderSaveRequest,
-    type QueryBuilderSavedQuery,
     type QueryDocument
 } from '@ni/ok-components/dist/esm/fv/query-builder';
 
-declare function saveQuery(request: QueryBuilderSaveRequest): Promise<QueryBuilderSavedQuery>;
-declare function deleteSavedQuery(id: string): Promise<void>;
-declare function applyToResults(query: QueryDocument, selectedId?: string): void;
+declare function applyToResults(query: QueryDocument): void;
+
 
 const definition: QueryBuilderDefinition = {
     version: 1,
@@ -67,63 +64,26 @@ const query: QueryDocument = {
     }
 };
 
-const savedQueries: readonly QueryBuilderSavedQuery[] = [{
-    id: 'failed',
-    name: 'Failed tests',
-    document: query
-}];
-
 const builder = document.createElement(fvQueryBuilderTag);
 builder.definition = definition;
 builder.query = query;
-builder.savedQueries = savedQueries;
-builder.saveHandler = saveQuery;
-builder.deleteHandler = async id => {
-    await deleteSavedQuery(id);
-};
 builder.addEventListener('query-apply', event => {
-    const detail = (event as CustomEvent<{
-        readonly query: QueryDocument;
-        readonly selectedId?: string;
-    }>).detail;
-    applyToResults(detail.query, detail.selectedId);
+    applyToResults((event as CustomEvent<{ readonly query: QueryDocument }>).detail.query);
 });
 ```
 
-The save handler receives a name and query document and returns the saved record. The host manages IDs and storage. If a save or delete handler rejects, the builder displays an error and retains the draft.
+### Applying queries
 
-### Applying and saving queries
+The filter button opens the condition editor in a popover. **Apply** validates the draft, closes the popover, and emits `query-apply`. **Cancel**, Escape, and clicking outside close the popover and keep the draft for the next time it opens.
 
-The **Queries** button opens the editor. Its menu lists **Working query** and saved queries. The button shows **Query** for Working query or the selected saved-query name.
-
-**Apply** validates and applies a draft without saving it. In Working query, **Save as new…** saves a copy with a new ID. When creating or editing a saved query, **Save** saves and then applies it; **Update saved query** saves changes without applying them. An unchanged saved query can be applied without another save request. Names are required, and deleting a query requires confirmation.
-
-The builder keeps a separate draft for each query. Switching queries applies the selected draft if it is valid; an invalid or incomplete draft remains editable without changing the applied query. Unsaved changes are marked in the menu and on the Queries button. Closing the popover keeps drafts; canceling creation restores the source selection.
-
-If the host removes a saved query with unsaved edits, the builder keeps those edits as an **Unsaved draft** without the deleted ID. Catalog updates refresh clean selections without replacing unsaved work.
-
-`query-apply` includes the validated document and selected saved-query ID, or `undefined` for Working query. An empty query is valid and means no filtering. `query-change` includes the draft, a validated document or `null`, the condition count (`ruleCount`), and validity. The `issues` property and `validity-change` event report invalid assignments.
+`query-apply` includes the validated document. An empty query is valid and means no filtering. `query-change` includes the draft, a validated document or `null`, the condition count (`ruleCount`), and validity. The `issues` property and `validity-change` event report invalid assignments.
 
 ### Optional features
 
-The JavaScript properties `showNigelPrompt`, `allowSavedQueryCreation`, `allowSavedQueryEditing`, and `allowSavedQueryDeletion` default to `true`. To opt out in HTML, use the boolean attributes `hide-nigel-prompt`, `disable-saved-query-creation`, `disable-saved-query-editing`, and `disable-saved-query-deletion`.
-
-Creation includes saving copies; editing includes changing names and updating saved queries. Deletion can remain enabled when editing is disabled. Disabling creation does not prevent applying conditions or updating saved queries.
-
-```ts
-builder.showNigelPrompt = false;
-builder.allowSavedQueryCreation = false;
-builder.allowSavedQueryEditing = false;
-builder.allowSavedQueryDeletion = false;
-```
+`showNigelPrompt` defaults to `true`. To opt out in HTML, use the boolean attribute `hide-nigel-prompt`.
 
 ```html
-<ok-fv-query-builder
-    disable-saved-query-creation
-    disable-saved-query-editing
-    disable-saved-query-deletion
-    hide-nigel-prompt
-></ok-fv-query-builder>
+<ok-fv-query-builder hide-nigel-prompt></ok-fv-query-builder>
 ```
 
 ### Nigel assistance
@@ -134,7 +94,7 @@ Set `showNigelPrompt` to `false` to hide the prompt and preview. Use `labels` to
 
 ## Accessibility
 
-The Queries button and its menu support keyboard navigation. Opening the editor focuses the query input; **Edit saved query** and **Save as new…** focus the name field. Closing the popover returns focus to the Queries button. Unsaved-change indicators have accessible text, and save and delete errors are announced.
+The filter button opens the editor and focuses the query input. Closing the popover returns focus to the filter button. Apply errors are announced.
 
 Drag the popover header to move it or its bottom corner to resize it. To use the keyboard, press Shift+Tab from the first control to focus the popover, then use the arrow keys to move it or Shift+arrow keys to resize it. Double-clicking the header or closing the popover restores its anchored position. Closing retains the resized dimensions.
 

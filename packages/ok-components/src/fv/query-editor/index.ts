@@ -442,6 +442,7 @@ export class FvQueryEditor extends FoundationElement {
     // Keeps the open chip from resizing and moving its popover while edits update the query.
     private activeRuleSummary: QueryEditorRuleSummary | null = null;
     private shouldFocusFirstEditorField = false;
+    private editorFocusControl: 'field' | 'operator' = 'field';
     private fields: readonly QueryBuilderField[] = [];
     private internallyAssignedQuery?: QueryDocument;
     private internallyAssignedDraft?: QueryEditorDraft;
@@ -786,8 +787,20 @@ export class FvQueryEditor extends FoundationElement {
         if (search.length === 0 || this.shouldShowLogicChipPreviews) {
             return [];
         }
-        if (this.expectsCondition(this.caretPosition)) {
-            return this.fields
+        const logicSuggestions: QueryEditorSuggestion[] = this.expectsLogic(this.caretPosition)
+            ? (['and', 'or'] as const)
+                .filter(logic => this.getLogicLabel(logic).toLocaleLowerCase().startsWith(search))
+                .map(logic => ({
+                    kind: 'logic',
+                    value: logic,
+                    label: this.getLogicLabel(logic),
+                    detail: this.labels.logicalOperator
+                }))
+            : [];
+        // After a term, a field suggestion inserts the default logic chip along with the condition.
+        const fieldSuggestions: QueryEditorSuggestion[] = this.expectsCondition(this.caretPosition)
+            || this.expectsLogic(this.caretPosition)
+            ? this.fields
                 .filter(field => this.supportedOperators(field).length > 0)
                 .filter(field => `${field.label} ${field.id}`.toLocaleLowerCase().includes(search))
                 .map(field => ({
@@ -795,19 +808,9 @@ export class FvQueryEditor extends FoundationElement {
                     value: field.id,
                     label: field.label,
                     detail: field.type
-                }));
-        }
-        if (this.expectsLogic(this.caretPosition)) {
-            return (['and', 'or'] as const)
-                .filter(logic => this.getLogicLabel(logic).toLocaleLowerCase().startsWith(search))
-                .map(logic => ({
-                    kind: 'logic',
-                    value: logic,
-                    label: this.getLogicLabel(logic),
-                    detail: this.labels.logicalOperator
-                }));
-        }
-        return [];
+                }))
+            : [];
+        return [...logicSuggestions, ...fieldSuggestions];
     }
 
     /** @internal */
@@ -2206,7 +2209,7 @@ export class FvQueryEditor extends FoundationElement {
             this.caretPosition = insertion.position + 1;
             this.queryInputText = '';
             this.commitTokens(insertion.tokens);
-            DOM.queueUpdate(() => this.openEditor(rule.id, this.getConditionElement(rule.id)));
+            DOM.queueUpdate(() => this.openEditor(rule.id, this.getConditionElement(rule.id), 'operator'));
             return;
         }
         this.insertLogic(suggestion.value);
@@ -3162,10 +3165,11 @@ export class FvQueryEditor extends FoundationElement {
             .find(element => element.dataset.ruleId === ruleId) ?? null;
     }
 
-    private openEditor(ruleId: string, trigger: HTMLElement | null): void {
+    private openEditor(ruleId: string, trigger: HTMLElement | null, focusControl: 'field' | 'operator' = 'field'): void {
         if (this.disabled) {
             return;
         }
+        this.editorFocusControl = focusControl;
         this.activeEditorTrigger = trigger;
         this.editorPanelArrowOffset = null;
         if (this.activeRuleId !== ruleId) {
@@ -3251,7 +3255,7 @@ export class FvQueryEditor extends FoundationElement {
         if (!this.shouldFocusFirstEditorField) {
             return;
         }
-        const firstField = this.shadowRoot?.querySelector<HTMLElement>('.editor-panel [data-control="field"]');
+        const firstField = this.shadowRoot?.querySelector<HTMLElement>(`.editor-panel [data-control="${this.editorFocusControl}"]`);
         if (!firstField) {
             return;
         }

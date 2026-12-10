@@ -79,7 +79,7 @@ const suggestionListTemplate = html<QueryEditorPartView, FvQueryEditor>`
         data-suggestion-kind="${x => x.owner.suggestions[0]?.kind ?? ''}"
         role="listbox"
         aria-label="${x => {
-            return x.owner.suggestions[0]?.kind === 'logic'
+            return x.owner.suggestions.every(suggestion => suggestion.kind === 'logic')
                 ? x.owner.labels.logicalOperator
                 : x.owner.labels.matchingFields;
         }}"

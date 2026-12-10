@@ -303,12 +303,6 @@ export const queryBuilderPresets: { readonly [name in PresetName]: QueryDocument
     }
 };
 
-export const queryBuilderSavedPresets: { readonly [name in 'failedProduction' | 'longRunning' | 'regressionFailures']: QueryDocument } = {
-    failedProduction: queryBuilderPresets.basic,
-    longRunning: document(predicate('duration', 'greater-than', 1000)),
-    regressionFailures: queryBuilderPresets.multigroup
-};
-
 export const queryBuilderOperandExamples: readonly { readonly name: string, readonly query: QueryDocument }[] = [
     { name: 'No-value predicate', query: document(predicate('description', 'is-blank')) },
     {

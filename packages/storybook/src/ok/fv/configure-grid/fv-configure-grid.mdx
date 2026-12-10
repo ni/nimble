@@ -1,0 +1,24 @@
+import { Canvas, Controls, Meta, Title } from '@storybook/addon-docs/blocks';
+import ComponentApisLink from '../../../docs/component-apis-link.mdx';
+import * as configureGridStories from './fv-configure-grid.stories';
+
+<Meta of={configureGridStories} />
+<Title of={configureGridStories} />
+
+A toolbar icon button that opens a popover for choosing, ordering, and grouping a grid's columns.
+
+<Canvas of={configureGridStories.fvConfigureGrid} />
+
+## API
+
+<Controls of={configureGridStories.fvConfigureGrid} />
+
+<ComponentApisLink />
+
+## Usage
+
+Set `availableColumns` to the selectable `{ id, label }` columns, and `columns` and `grouping` to arrays of column ids. Changes are held as a draft until the user selects Apply, which updates `columns` and `grouping` and emits `apply` with `{ columns, grouping }`. Cancel, Escape, or clicking outside discards the draft and emits `cancel`.
+
+Reorder rows by dragging the handle, or focus a handle and press the Up or Down arrow key (Home and End move to the first or last row). Screen readers announce each new position. A column can be used only once per list.
+
+Override user-visible text with the `labels` property.

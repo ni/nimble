@@ -1355,6 +1355,7 @@ describe('FvQueryEditor', () => {
         expect(queryView(element).groups[0]?.rules[0]?.fieldId).toBe('status');
         expect(element.activeRuleId).toBe(queryView(element).groups[0]?.rules[0]?.id ?? null);
         expect(element.shadowRoot?.querySelector('[role="dialog"]')).not.toBeNull();
+        await waitForFieldFocus(element.shadowRoot!, getRequiredElement<HTMLElement>('[data-control="operator"]'));
     });
 
     it('shows the AND chip preview whenever the caret moves to the query end', async () => {
@@ -1412,7 +1413,7 @@ describe('FvQueryEditor', () => {
         const menu = getRequiredElement<HTMLElement>('.suggestions');
         expect(menu.hidden).toBeFalse();
         expect(Array.from(menu.querySelectorAll('.suggestion-label'))
-            .map(suggestion => suggestion.textContent?.trim())).toEqual(['AND']);
+            .map(suggestion => suggestion.textContent?.trim())[0]).toBe('AND');
         expect(element.shadowRoot?.querySelector('.logic-chip-preview')).toBeNull();
         expect(element.shadowRoot?.querySelector('.logic-chip')).toBeNull();
 
@@ -1435,6 +1436,39 @@ describe('FvQueryEditor', () => {
         expect(getRequiredElement<HTMLElement>('.logic-chip').dataset.logic).toBe('and');
         expect(element.shadowRoot?.querySelector('.logic-chip')?.textContent?.trim()).toBe('AND');
         expect(getRequiredElement<HTMLElement>('.logic-chip').getBoundingClientRect().height).toBe(24);
+    });
+
+    it('autocompletes a condition after a condition using the default logic', async () => {
+        ({ element, disconnect } = await setup(queryWithLogic(
+            'or',
+            rule('status-rule', 'status', 'is', { kind: 'scalar', value: 'failed' }),
+            rule('workspace-rule', 'workspace', 'is', { kind: 'scalar', value: 'lab' })
+        )));
+        element.caretPosition = 1;
+        await waitForUpdatesAsync();
+
+        const input = getRequiredElement<ValueControl>('.query-input');
+        input.value = 'dur';
+        input.dispatchEvent(new Event('input', { bubbles: true, composed: true }));
+        await waitForUpdatesAsync();
+
+        expect(Array.from(element.shadowRoot?.querySelectorAll('.suggestion-label') ?? [])
+            .map(suggestion => suggestion.textContent?.trim())).toEqual(['Duration']);
+
+        const nativeInput = input.shadowRoot?.querySelector<HTMLInputElement>('input');
+        nativeInput?.dispatchEvent(new KeyboardEvent('keydown', {
+            key: 'Enter',
+            bubbles: true,
+            composed: true,
+            cancelable: true
+        }));
+        await waitForUpdatesAsync();
+
+        expect(element.editorTokens.map(token => token.kind)).toEqual(
+            ['condition', 'logic', 'condition', 'logic', 'condition']
+        );
+        expect(element.editorTokens.filter(token => token.kind === 'logic')
+            .every(token => token.logic === 'or')).toBeTrue();
     });
 
     it('inserts AND when the end logic-chip preview is clicked', async () => {
@@ -1530,7 +1564,7 @@ describe('FvQueryEditor', () => {
         const menu = getRequiredElement<HTMLElement>('.suggestions');
         expect(menu.hidden).toBeFalse();
         expect(Array.from(menu.querySelectorAll('.suggestion-label'))
-            .map(suggestion => suggestion.textContent?.trim())).toEqual(['OR']);
+            .map(suggestion => suggestion.textContent?.trim())[0]).toBe('OR');
         expect(element.shadowRoot?.querySelector('.logic-chip-preview')).toBeNull();
         expect(element.shadowRoot?.querySelectorAll('.logic-chip').length).toBe(1);
         expect(getRequiredElement<HTMLElement>('.logic-chip').dataset.logic).toBe('and');

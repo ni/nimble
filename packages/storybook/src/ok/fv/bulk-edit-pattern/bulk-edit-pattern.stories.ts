@@ -31,6 +31,8 @@ import { fvSplitLayoutTag } from '@ni/ok-components/dist/esm/fv/split-layout';
 import { fvSearchInputTag } from '@ni/ok-components/dist/esm/fv/search-input';
 import { fvQueryBuilderTag, type QueryDocument } from '@ni/ok-components/dist/esm/fv/query-builder';
 import { fvFilterBarTag } from '@ni/ok-components/dist/esm/fv/filter-bar';
+import { fvConfigureGridTag } from '@ni/ok-components/dist/esm/fv/configure-grid';
+import type { ConfigureGridValue } from '@ni/ok-components/dist/esm/fv/configure-grid/types';
 import { bodyFont, bodyFontColor, applicationBackgroundColor, dividerBackgroundColor } from '@ni/nimble-components/dist/esm/theme-provider/design-tokens';
 import { createUserSelectedThemeStory, disableStorybookZoomTransform } from '../../../utilities/storybook';
 import { AssetInventory, type FieldDefinition } from './asset-inventory';
@@ -152,12 +154,15 @@ const template = html<AssetInventory>`
                             ${ref('queryBuilder')}
                             label="Filter assets"
                             :definition="${x => x.queryDefinition}"
-                            :savedQueries="${x => x.savedQueries}"
-                            :saveHandler="${x => x.saveQuery}"
-                            :deleteHandler="${x => x.deleteQuery}"
                             :showNigelPrompt="${() => false}"
                             @query-apply="${(x, c) => x.applyQuery(c.event as CustomEvent<{ readonly query: QueryDocument }>)}"
                         ></${fvQueryBuilderTag}>
+                        <${fvConfigureGridTag}
+                            :availableColumns="${x => x.gridColumnOptions}"
+                            :columns="${x => x.gridColumns}"
+                            :grouping="${x => x.gridGrouping}"
+                            @apply="${(x, c) => x.configureGrid(c.event as CustomEvent<ConfigureGridValue>)}"
+                        ></${fvConfigureGridTag}>
                         <${buttonTag}
                             appearance="ghost"
                             content-hidden
@@ -191,11 +196,15 @@ const template = html<AssetInventory>`
                             <${mappingIconTag} key="true" icon="${iconCircleFilledTag}" severity="information" text="Unsaved changes" text-hidden></${mappingIconTag}>
                             <${mappingEmptyTag} key="false" text="No pending changes"></${mappingEmptyTag}>
                         </${tableColumnMappingTag}>
-                        <${tableColumnTextTag} field-name="name" column-id="name" fractional-width="2">Name</${tableColumnTextTag}>
-                        <${tableColumnTextTag} field-name="status" column-id="status">Status</${tableColumnTextTag}>
-                        <${tableColumnTextTag} field-name="location" column-id="location">Location</${tableColumnTextTag}>
-                        <${tableColumnTextTag} field-name="workspace" column-id="workspace">Workspace</${tableColumnTextTag}>
-                        <${tableColumnTextTag} field-name="model" column-id="model">Model</${tableColumnTextTag}>
+                        ${repeat(x => x.tableColumns, html<string, AssetInventory>`
+                            <${tableColumnTextTag}
+                                field-name="${x => x}"
+                                column-id="${x => x}"
+                                fractional-width="${x => (x === 'name' ? 2 : 1)}"
+                                ?column-hidden="${(x, c) => !c.parent.gridColumns.includes(x)}"
+                                group-index="${(x, c) => (c.parent.gridGrouping.includes(x) ? c.parent.gridGrouping.indexOf(x) : undefined)}"
+                            >${(x, c) => c.parent.fields.find(field => field.key === x)?.label}</${tableColumnTextTag}>
+                        `)}
                     </${tableTag}>
                     ${when(x => x.visibleRecords.length === 0, html`<div class="empty no-records">No records match the filters.</div>`)}
                 </div>

@@ -5,7 +5,8 @@ import type { TableRowSelectionEventDetail } from '@ni/nimble-components/dist/es
 import { BulkEditState } from '@ni/ok-components/dist/esm/fv/bulk-edit-state';
 import type { BulkEditFieldStatus } from '@ni/ok-components/dist/esm/fv/bulk-edit-field/types';
 import type { CommitMessage } from '@ni/ok-components/dist/esm/fv/edit-commit-bar';
-import type { FvQueryBuilder, QueryBuilderDefinition, QueryBuilderSavedQuery, QueryBuilderSaveHandler, QueryBuilderDeleteHandler, QueryDocument, QueryNode } from '@ni/ok-components/dist/esm/fv/query-builder';
+import type { FvQueryBuilder, QueryBuilderDefinition, QueryDocument, QueryNode } from '@ni/ok-components/dist/esm/fv/query-builder';
+import type { ConfigureGridColumn, ConfigureGridValue } from '@ni/ok-components/dist/esm/fv/configure-grid/types';
 
 export const fields = [
     { key: 'name', label: 'Name', section: 'General' },
@@ -55,24 +56,9 @@ export class AssetInventory {
     @observable public declare state: BulkEditState<Asset, Field>;
     @observable public declare search: string;
     @observable public declare appliedQuery: QueryDocument;
-    public savedQueries: readonly QueryBuilderSavedQuery[] = [
-        {
-            id: 'available-assets',
-            name: 'Available assets',
-            document: {
-                version: 1,
-                root: { kind: 'predicate', fieldId: 'status', operatorId: 'is', value: 'Available' }
-            }
-        },
-        {
-            id: 'battery-lab-assets',
-            name: 'Battery Lab assets',
-            document: {
-                version: 1,
-                root: { kind: 'predicate', fieldId: 'workspace', operatorId: 'is', value: 'Battery Lab' }
-            }
-        }
-    ];
+    @observable public declare gridColumns: readonly string[];
+    @observable public declare gridGrouping: readonly string[];
+    public readonly gridColumnOptions: readonly ConfigureGridColumn[] = fields.map(({ key, label }) => ({ id: key, label }));
 
     @observable public declare collapsed: boolean;
     @observable public declare editMode: boolean;
@@ -94,7 +80,6 @@ export class AssetInventory {
     private additiveRange = false;
     private updates = Promise.resolve();
     private visibleIds: readonly string[] = [];
-    private nextQueryId = 0;
 
     public constructor() {
         this.records = createAssets();
@@ -102,6 +87,8 @@ export class AssetInventory {
         this.state = this.createState();
         this.search = '';
         this.appliedQuery = { version: 1, root: null };
+        this.gridColumns = ['name', 'status', 'location', 'workspace', 'model'];
+        this.gridGrouping = [];
         this.collapsed = false;
         this.editMode = true;
         this.failNextSave = false;
@@ -109,24 +96,15 @@ export class AssetInventory {
         this.busy = false;
     }
 
-    public readonly saveQuery: QueryBuilderSaveHandler = async request => {
-        await Promise.resolve();
-        if (request.kind === 'create') {
-            this.nextQueryId += 1;
-        }
-        const saved: QueryBuilderSavedQuery = {
-            id: request.id ?? `asset-query-${this.nextQueryId}`,
-            name: request.name,
-            document: structuredClone(request.document)
-        };
-        this.savedQueries = [...this.savedQueries.filter(query => query.id !== saved.id), saved];
-        return structuredClone(saved);
-    };
+    public configureGrid(event: CustomEvent<ConfigureGridValue>): boolean {
+        this.gridColumns = event.detail.columns;
+        this.gridGrouping = event.detail.grouping;
+        return true;
+    }
 
-    public readonly deleteQuery: QueryBuilderDeleteHandler = async id => {
-        await Promise.resolve();
-        this.savedQueries = this.savedQueries.filter(query => query.id !== id);
-    };
+    public get tableColumns(): readonly string[] {
+        return [...this.gridColumns, ...this.gridGrouping.filter(id => !this.gridColumns.includes(id))];
+    }
 
     public get visibleRecords(): readonly Asset[] {
         const query = this.search.trim().toLowerCase();

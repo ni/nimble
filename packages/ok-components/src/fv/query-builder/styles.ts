@@ -6,7 +6,6 @@ import {
     borderHoverColor,
     borderRgbPartialColor,
     borderWidth,
-    controlHeight,
     elevation2BoxShadow,
     errorTextFontColor,
     placeholderFontColor,
@@ -37,39 +36,13 @@ export const styles = css`
             box-sizing: border-box;
         }
 
-        .queries-menu-button {
+        .query-button {
             flex: 0 0 auto;
-            width: max-content;
-            min-height: ${controlHeight};
-        }
-
-        .queries-menu-button::part(label) {
-            overflow: hidden;
-            max-width: 24ch;
-            text-overflow: ellipsis;
-            white-space: nowrap;
         }
 
         .query-popover-region {
             z-index: 1000;
             padding-block-start: 8px;
-        }
-
-        .saved-query-menu {
-            box-sizing: border-box;
-            width: min(320px, calc(100vw - 32px));
-            max-height: min(60vh, 480px, max(0px, calc(var(--split-button-menu-available-height, 100vh) - ${smallPadding})));
-            overflow: auto;
-        }
-
-        .saved-query-option[aria-current='true'] {
-            font-weight: 700;
-        }
-
-        .dirty-indicator {
-            color: ${placeholderFontColor};
-            font-size: 0.75em;
-            white-space: nowrap;
         }
 
         .query-popover {
@@ -131,15 +104,6 @@ export const styles = css`
             min-width: 0;
         }
 
-        .query-name-control {
-            display: flex;
-            flex-direction: column;
-            gap: 4px;
-            min-width: 0;
-            margin-block-start: 8px;
-        }
-
-        .query-name-input,
         .ai-prompt-input {
             width: 100%;
             min-width: 0;
@@ -211,10 +175,6 @@ export const styles = css`
             justify-content: flex-end;
             flex-wrap: wrap;
             gap: 8px;
-        }
-
-        .query-action-split-button {
-            min-width: 92px;
         }
 
         .footer-actions {

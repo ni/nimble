@@ -4,7 +4,7 @@
 
 Applications need a reusable editor for structured filters, including
 incomplete expressions, without coupling the UI to a particular backend.
-The FV query builder adds saved-query and apply workflows around that editor;
+The FV query builder adds a popover and apply workflow around that editor;
 the host retains control of persistence, execution, authorization, and AI.
 
 ## Links To Relevant Work Items and Reference Material
@@ -23,12 +23,12 @@ the host retains control of persistence, execution, authorization, and AI.
 
 `ok-fv-query-editor` handles expression editing, validation, condition controls,
 and option resolution. It can be used without the builder. `ok-fv-query-builder`
-adds the Queries menu, working and saved drafts, Apply and Save actions, an
-optional Nigel prompt, and a deletion confirmation dialog. Both are FAST web
+adds an icon-only filter button, a movable popover, Apply and Cancel actions,
+and an optional Nigel prompt. Both are FAST web
 components. Their usage and events are documented in Storybook.
 
-The host supplies the definition, current query, saved-query catalog,
-localized labels, and optional resolver and persistence handlers. It maps
+The host supplies the definition, current query, localized labels, and an
+optional option resolver. It maps
 field and operator IDs to backend semantics, validates authorization and
 eligibility on the server, translates and executes queries, and owns storage.
 The builder emits Nigel requests and accepts a preview; it does not call an AI
@@ -41,7 +41,7 @@ A field has a stable ID, JSON Pointer path, label, value schema, operator
 allowlist, and optional editor. An operator has an ID, label, operand
 definition, and optional editor. Operator IDs are opaque to the components;
 their backend meaning, including null, string matching, and time-zone
-semantics, belongs to the host. Keep IDs stable for saved queries; labels can
+semantics, belongs to the host. Keep IDs stable for stored queries; labels can
 be localized independently.
 
 Operand kinds are `none`, `field-value`, `field-value-list`, `range`, and
@@ -100,24 +100,22 @@ sources use local label filtering.
 Requests are canceled and invalidated when their context changes or the
 editor closes; late responses cannot overwrite current state. Paging and
 search preserve selected values. An unavailable option service does not
-invalidate an otherwise schema-valid saved query, and the host must still
+invalidate an otherwise schema-valid query, and the host must still
 check eligibility before execution.
 
-### Builder state and persistence
+### Builder state
 
-The builder tracks working drafts independently of the applied document and
-reconciles them with host catalog updates. Selecting a valid draft applies it;
-invalid drafts remain editable. Host removal of a dirty saved record preserves
-its edits as an unsaved draft. Save and delete handlers return promises; errors
-are shown and pending work is retained. Save applies only after persistence
-succeeds, while Apply does not persist. Delete requires modal confirmation.
-Feature flags control Nigel and each saved-query capability independently.
+The builder keeps one draft independently of the applied document. Apply
+validates the draft, closes the popover, and emits `query-apply`; an invalid
+draft stays open with its issues. Cancel, Escape, and outside clicks close the
+popover and keep the draft. Saving queries is a host concern. A feature flag
+controls Nigel.
 
 ### Testing and documentation
 
 Component tests cover contract validation, editor and builder behavior, and
 error handling. Storybook provides configurable examples and Chromatic matrix
-stories across themes, including editor and menu states. The
+stories across themes, including editor and popover states. The
 `test-query-stories.mjs` browser checks exercise the stories and interactions
 in Chromium or WebKit. User-facing setup and API examples remain in the
 Storybook documentation linked above.
@@ -128,7 +126,5 @@ Storybook documentation linked above.
   the versioned document keeps translation at the host boundary.
 - A document alone cannot represent unfinished input without losing work or
   exposing invalid data as executable. A separate draft retains that state.
-- Inline deletion confirmation inside the action menu obscures a destructive
-  workflow; a regular modal dialog provides a distinct confirmation step.
 - An Angular wrapper was considered but is not implemented; applications use
   the web component and their own integration as needed.

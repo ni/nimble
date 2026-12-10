@@ -75,21 +75,7 @@ export interface QueryBuilderRule {
     readonly operand: QueryBuilderOperand;
 }
 
-export interface QueryBuilderSavedQuery {
-    readonly id: string;
-    readonly name: string;
-    readonly document: QueryDocument;
-}
-
-export interface QueryBuilderSaveRequest {
-    readonly kind: 'create' | 'update';
-    readonly id?: string;
-    readonly name: string;
-    readonly document: QueryDocument;
-}
-
 export interface QueryBuilderEventDetail {
-    readonly selectedId: string | undefined;
     readonly draft: QueryEditorDraft;
     readonly query: QueryDocument | null;
     readonly ruleCount: number;
@@ -116,46 +102,17 @@ export interface QueryBuilderLabels {
     readonly askAi: string;
     readonly aiPromptDescription: string;
     readonly aiPreviewReady: string;
-    readonly queries: string;
     readonly query: string;
-    readonly saved: string;
-    readonly currentQuery: string;
-    readonly unsavedChanges: string;
-    readonly unsavedDraft: string;
-    readonly manageSavedQueries: string;
     readonly aiPromptPlaceholder: string;
     readonly generateQuery: string;
     readonly reviewGeneratedQuery: string;
     readonly clearAll: string;
     readonly cancel: string;
     readonly closePopover: string;
-    readonly discardAndClose: string;
     readonly apply: string;
-    readonly noSavedQueries: string;
     readonly queryApplied: string;
-    readonly queryCanceled: string;
     readonly queryCleared: string;
-    readonly queryActions: string;
-    readonly saveAsNew: string;
-    readonly updateSavedQuery: string;
-    readonly editSavedQueries: string;
-    readonly save: string;
-    readonly saveChanges: string;
-    readonly queryName: string;
-    readonly delete: string;
-    readonly confirmDelete: string;
-    readonly cancelDelete: string;
-    readonly createSavedQuery: string;
-    readonly saveFailed: string;
-    readonly saveUnavailable: string;
-    readonly deleteFailed: string;
-    readonly savedQuerySaved: string;
-    readonly savedQueryDeleted: string;
-    readonly nameRequired: string;
-    readonly deleteConfirmation: string;
     readonly movePopoverHint: string;
-    readonly closeSavedMenu: string;
-    readonly selectSavedQuery: string;
     readonly field: string;
     readonly operator: string;
     readonly value: string;
@@ -295,46 +252,17 @@ export const defaultQueryBuilderLabels: QueryBuilderLabels = {
     askAi: 'Ask Nigel',
     aiPromptDescription: 'Generate a query with Nigel using natural language',
     aiPreviewReady: 'AI query preview ready for review.',
-    queries: 'Queries',
     query: 'Query',
-    saved: 'Saved',
-    currentQuery: 'Working query',
-    unsavedChanges: 'Unsaved changes',
-    unsavedDraft: 'Unsaved draft',
-    manageSavedQueries: 'Manage saved query',
     aiPromptPlaceholder: 'E.g., Failed tests in Production that took longer than 1 second',
     generateQuery: 'Create query',
     reviewGeneratedQuery: 'Review generated query',
     clearAll: 'Clear all',
     cancel: 'Cancel',
     closePopover: 'Close',
-    discardAndClose: 'Discard and close',
     apply: 'Apply',
-    noSavedQueries: 'No saved queries',
     queryApplied: 'Query applied.',
-    queryCanceled: 'Changes discarded.',
     queryCleared: 'Query cleared.',
-    queryActions: 'Query actions',
-    saveAsNew: 'Save as new…',
-    updateSavedQuery: 'Update saved query',
-    editSavedQueries: 'Edit saved query',
-    save: 'Save',
-    saveChanges: 'Save changes',
-    queryName: 'Name',
-    delete: 'Delete',
-    confirmDelete: 'Delete query',
-    cancelDelete: 'Cancel',
-    createSavedQuery: 'Create saved query',
-    saveFailed: 'Could not save this query. Try again.',
-    saveUnavailable: 'Saving queries is unavailable.',
-    deleteFailed: 'Could not delete this query. Try again.',
-    savedQuerySaved: 'Saved query saved.',
-    savedQueryDeleted: 'Saved query deleted.',
-    nameRequired: 'Enter a name.',
-    deleteConfirmation: 'Delete this saved query? This cannot be undone.',
     movePopoverHint: 'Use the arrow keys to move the query editor, or Shift and arrow keys to resize it.',
-    closeSavedMenu: 'Close saved queries',
-    selectSavedQuery: 'Select saved query',
     field: 'Field',
     operator: 'Operator',
     value: 'Value',
