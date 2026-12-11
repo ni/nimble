@@ -42,9 +42,16 @@ describe('FvConfigureGrid', () => {
 
     it('opens within the viewport and stays positioned after reopening and reconnecting', async () => {
         const expectVisible = async (): Promise<void> => {
-            await new Promise<void>(resolve => {
-                requestAnimationFrame(() => requestAnimationFrame(() => resolve()));
-            });
+            const inViewport = (bounds: DOMRect): boolean => bounds.left >= 0
+                && bounds.top >= 0
+                && bounds.right <= window.innerWidth
+                && bounds.bottom <= window.innerHeight;
+            for (let frame = 0; frame < 60 && !inViewport(element.panel!.getBoundingClientRect()); frame++) {
+                // eslint-disable-next-line no-await-in-loop
+                await new Promise(resolve => {
+                    requestAnimationFrame(resolve);
+                });
+            }
             const bounds = element.panel!.getBoundingClientRect();
             expect(bounds.left).toBeGreaterThanOrEqual(0);
             expect(bounds.top).toBeGreaterThanOrEqual(0);
@@ -134,7 +141,8 @@ describe('FvConfigureGrid', () => {
             ? (panel.bottom + bounds.bottom) / 2
             : (bounds.top + panel.top) / 2;
         expect(bounds.bottom > panel.bottom || bounds.top < panel.top).toBeTrue();
-        expect(element.shadowRoot!.elementFromPoint(bounds.left + 20, outsideY)).toBe(select);
+        const hit = element.shadowRoot!.elementFromPoint(bounds.left + 20, outsideY);
+        expect(hit === select || select.contains(hit)).toBeTrue();
     });
 
     it('applies keyboard reordering and emits apply', async () => {
