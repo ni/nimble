@@ -40,6 +40,10 @@ export interface ConfigureGridRow {
     }[];
 }
 
+const panelMinWidth = 375;
+const panelMaxWidth = 480;
+const viewportMargin = 8;
+
 const escapeXml = (value: string): string => value.replace(/[<>&"']/g, c => `&#${c.charCodeAt(0)};`);
 
 const createRowDragImage = (label: string, row: Element): HTMLImageElement => {
@@ -388,6 +392,15 @@ export class FvConfigureGrid extends FoundationElement {
         return true;
     }
 
+    /** @internal */
+    public updatePanelShift(): void {
+        if (!this.open || !this.triggerButton?.isConnected || !this.viewport?.isConnected || !this.region?.isConnected) {
+            return;
+        }
+        const shift = this.getPanelShift(this.triggerButton.getBoundingClientRect(), this.viewport.getBoundingClientRect());
+        this.region.style.setProperty('--configure-grid-shift', `${shift}px`);
+    }
+
     private readonly documentPointerDownHandler = (event: PointerEvent): void => {
         const path = event.composedPath();
         if (!this.open || path.includes(this)) {
@@ -462,13 +475,33 @@ export class FvConfigureGrid extends FoundationElement {
         }
         const anchor = this.triggerButton.getBoundingClientRect();
         const viewport = this.viewport.getBoundingClientRect();
-        const width = Math.max(0, Math.min(viewport.width, Math.max(anchor.right - viewport.left, viewport.right - anchor.left)));
+        const width = this.getPanelWidth(viewport);
         const height = Math.max(0, Math.max(anchor.top - viewport.top, viewport.bottom - anchor.bottom) - 8);
-        this.region.style.setProperty('--configure-grid-available-width', `${width}px`);
+        this.region.style.setProperty('--configure-grid-width', `${width}px`);
         this.region.style.setProperty('--configure-grid-available-height', `${height}px`);
         this.region.style.setProperty('--configure-grid-anchor-half-width', `${anchor.width / 2}px`);
+        this.updatePanelShift();
         this.region.update();
     };
+
+    /**
+     * The region stays aligned to the trigger so the arrow points at it; the panel shifts within it to stay in view.
+     */
+    private getPanelShift(anchor: DOMRect, viewport: DOMRect): number {
+        const position = this.region?.horizontalPosition;
+        if (position !== 'insetStart' && position !== 'insetEnd') {
+            return 0;
+        }
+        const width = this.getPanelWidth(viewport);
+        const left = position === 'insetStart' ? anchor.right - width : anchor.left;
+        const min = viewport.left + viewportMargin;
+        const max = Math.max(min, viewport.right - viewportMargin - width);
+        return Math.min(Math.max(left, min), max) - left;
+    }
+
+    private getPanelWidth(viewport: DOMRect): number {
+        return Math.max(panelMinWidth, Math.min(panelMaxWidth, viewport.width - 2 * viewportMargin));
+    }
 
     private close(): void {
         const restoreFocus = !!this.shadowRoot?.activeElement;

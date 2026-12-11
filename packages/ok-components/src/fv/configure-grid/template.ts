@@ -131,6 +131,8 @@ export const template = html<FvConfigureGrid>`
                 vertical-positioning-mode="dynamic"
                 vertical-default-position="bottom"
                 ${ref('region')}
+                @loaded="${x => x.updatePanelShift()}"
+                @positionchange="${x => x.updatePanelShift()}"
             >
                 <section
                     class="panel"

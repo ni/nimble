@@ -81,6 +81,35 @@ describe('FvConfigureGrid', () => {
         expect(element.region?.matches(':popover-open')).toBeTrue();
     });
 
+    it('shifts the panel to fit a narrow viewport and keeps a minimum width', async () => {
+        const openIn = async (viewportWidth: number): Promise<DOMRect> => {
+            element.open = false;
+            await waitForUpdatesAsync();
+            element.viewport!.style.right = `${window.innerWidth - viewportWidth}px`;
+            element.style.left = `${viewportWidth / 2 - 16}px`;
+            const loaded = waitForEvent(element.region!, 'loaded');
+            element.open = true;
+            await loaded;
+            await waitForUpdatesAsync();
+            return element.panel!.getBoundingClientRect();
+        };
+        element.style.position = 'fixed';
+        element.style.top = '16px';
+        await open();
+
+        const fitted = await openIn(600);
+        const trigger = element.triggerButton!.getBoundingClientRect();
+        expect(fitted.width).toBe(480);
+        expect(fitted.left).toBeGreaterThanOrEqual(8);
+        expect(fitted.right).toBeLessThanOrEqual(592);
+        expect(fitted.left).toBeLessThan(trigger.left);
+        expect(fitted.right).toBeGreaterThan(trigger.right);
+
+        const minimum = await openIn(300);
+        expect(minimum.width).toBe(375);
+        expect(minimum.left).toBe(8);
+    });
+
     it('applies keyboard reordering and emits apply', async () => {
         const applied: string[][] = [];
         element.addEventListener('apply', e => applied.push((e as CustomEvent<{ columns: string[] }>).detail.columns));

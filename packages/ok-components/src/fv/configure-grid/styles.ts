@@ -33,8 +33,10 @@ export const styles = css`
         display: flex;
         flex-direction: column;
         box-sizing: border-box;
-        width: min(480px, calc(100vw - 16px), var(--configure-grid-available-width, 100vw));
+        width: var(--configure-grid-width, 480px);
         max-height: min(80vh, var(--configure-grid-available-height, 100vh));
+        translate: var(--configure-grid-shift, 0) 0;
+        pointer-events: auto;
         overflow: auto;
         border: ${borderWidth} solid ${popupBorderColor};
         background: var(--configure-grid-surface);
@@ -59,6 +61,7 @@ export const styles = css`
         max-width: none;
         max-height: none;
         overflow: visible;
+        pointer-events: none;
     }
 
     .region:popover-open.top {
