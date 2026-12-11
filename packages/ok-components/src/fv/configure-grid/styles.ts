@@ -35,7 +35,8 @@ export const styles = css`
         box-sizing: border-box;
         width: var(--configure-grid-width, 480px);
         max-height: min(80vh, var(--configure-grid-available-height, 100vh));
-        translate: var(--configure-grid-shift, 0) 0;
+        position: relative;
+        left: var(--configure-grid-shift, 0);
         pointer-events: auto;
         overflow: auto;
         border: ${borderWidth} solid ${popupBorderColor};

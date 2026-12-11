@@ -110,6 +110,33 @@ describe('FvConfigureGrid', () => {
         expect(minimum.left).toBe(8);
     });
 
+    it('does not clip fixed-placement select dropdowns to the panel', async () => {
+        element.style.position = 'fixed';
+        element.style.left = '200px';
+        element.style.top = '100px';
+        await open();
+        element.open = false;
+        await waitForUpdatesAsync();
+        const loaded = waitForEvent(element.region!, 'loaded');
+        await open();
+        await loaded;
+        element.panel!.style.maxHeight = '120px';
+        const select = element.shadowRoot!.querySelector<Select>('[data-part="select"]')!;
+        const dropdown = select.shadowRoot!.querySelector<HTMLElement>('nimble-anchored-region')!;
+        const dropdownLoaded = waitForEvent(dropdown, 'loaded');
+        select.open = true;
+        await dropdownLoaded;
+        await waitForUpdatesAsync();
+
+        const panel = element.panel!.getBoundingClientRect();
+        const bounds = dropdown.getBoundingClientRect();
+        const outsideY = bounds.bottom > panel.bottom
+            ? (panel.bottom + bounds.bottom) / 2
+            : (bounds.top + panel.top) / 2;
+        expect(bounds.bottom > panel.bottom || bounds.top < panel.top).toBeTrue();
+        expect(element.shadowRoot!.elementFromPoint(bounds.left + 20, outsideY)).toBe(select);
+    });
+
     it('applies keyboard reordering and emits apply', async () => {
         const applied: string[][] = [];
         element.addEventListener('apply', e => applied.push((e as CustomEvent<{ columns: string[] }>).detail.columns));
