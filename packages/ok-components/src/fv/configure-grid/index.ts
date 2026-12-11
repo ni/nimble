@@ -542,7 +542,8 @@ export class FvConfigureGrid extends FoundationElement {
 const okFvConfigureGrid = FvConfigureGrid.compose({
     baseName: 'fv-configure-grid',
     template,
-    styles
+    styles,
+    shadowOptions: { delegatesFocus: true }
 });
 
 DesignSystem.getOrCreate().withPrefix('ok').register(okFvConfigureGrid());

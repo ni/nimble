@@ -304,6 +304,11 @@ describe('FvConfigureGrid', () => {
         host.remove();
     });
 
+    it('delegates host focus to the trigger', () => {
+        element.focus();
+        expect(element.shadowRoot!.activeElement).toBe(element.triggerButton!);
+    });
+
     it('moves focus into the dialog after the first open', async () => {
         element.triggerButton!.focus();
         await open();
