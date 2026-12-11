@@ -1,5 +1,6 @@
 import { html } from '@ni/fast-element';
 import { waitForUpdatesAsync } from '@ni/nimble-components/dist/esm/testing/async-helpers';
+import { waitForEvent } from '@ni/nimble-components/dist/esm/utilities/testing/component';
 import type { Select } from '@ni/nimble-components/dist/esm/select';
 import { fixture } from '../../../utilities/tests/fixture';
 import { type FvConfigureGrid, fvConfigureGridTag } from '..';
@@ -306,9 +307,9 @@ describe('FvConfigureGrid', () => {
     it('moves focus into the dialog after the first open', async () => {
         element.triggerButton!.focus();
         await open();
-        await new Promise<void>(resolve => {
-            requestAnimationFrame(() => requestAnimationFrame(() => resolve()));
-        });
+        if (element.shadowRoot!.activeElement !== element.panel) {
+            await waitForEvent(element.panel!, 'focus');
+        }
         expect(element.shadowRoot!.activeElement).toBe(element.panel!);
     });
 
