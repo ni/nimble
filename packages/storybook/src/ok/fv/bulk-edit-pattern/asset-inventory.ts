@@ -5,6 +5,8 @@ import type { TableRowSelectionEventDetail } from '@ni/nimble-components/dist/es
 import { BulkEditState } from '@ni/ok-components/dist/esm/fv/bulk-edit-state';
 import type { BulkEditFieldStatus } from '@ni/ok-components/dist/esm/fv/bulk-edit-field/types';
 import type { CommitMessage } from '@ni/ok-components/dist/esm/fv/edit-commit-bar';
+import type { FvQueryBuilder, QueryBuilderDefinition, QueryDocument, QueryNode } from '@ni/ok-components/dist/esm/fv/query-builder';
+import type { ConfigureGridColumn, ConfigureGridValue } from '@ni/ok-components/dist/esm/fv/configure-grid/types';
 
 export const fields = [
     { key: 'name', label: 'Name', section: 'General' },
@@ -27,13 +29,15 @@ export interface FieldDefinition {
 }
 type Asset = { id: string } & { [Key in Field]: string };
 
+const models = ['PXIe-4081', 'PXIe-4139', 'PXIe-6363', 'PXIe-5162', 'cDAQ-9178', 'PXIe-8840'];
+const locations = ['Austin / Lab A', 'Austin / Lab B', 'Munich / Lab C'];
+
 function createAssets(): Asset[] {
-    const models = ['PXIe-4081', 'PXIe-4139', 'PXIe-6363', 'PXIe-5162', 'cDAQ-9178', 'PXIe-8840'];
     const names = ['Precision DMM', 'Source measure unit', 'Multifunction DAQ', 'Oscilloscope', 'DAQ chassis', 'Embedded controller'];
     return Array.from({ length: 120 }, (_, index) => ({
         id: `asset-${index + 1}`,
         name: `${names[index % 6]} ${String(Math.floor(index / 6) + 1).padStart(2, '0')}`,
-        location: ['Austin / Lab A', 'Austin / Lab B', 'Munich / Lab C'][index % 3]!,
+        location: locations[index % 3]!,
         workspace: index % 4 === 0 ? 'Battery Lab' : 'Default',
         status: ['Available', 'In use', 'Available', 'Maintenance'][index % 4]!,
         owner: ['Alex Morgan', 'Sam Chen', 'Jordan Lee'][index % 3]!,
@@ -51,7 +55,11 @@ export class AssetInventory {
     @observable public declare records: Asset[];
     @observable public declare state: BulkEditState<Asset, Field>;
     @observable public declare search: string;
-    @observable public declare statusFilter: string;
+    @observable public declare appliedQuery: QueryDocument;
+    @observable public declare gridColumns: readonly string[];
+    @observable public declare gridGrouping: readonly string[];
+    public readonly gridColumnOptions: readonly ConfigureGridColumn[] = fields.map(({ key, label }) => ({ id: key, label }));
+
     @observable public declare collapsed: boolean;
     @observable public declare editMode: boolean;
     @observable public declare failNextSave: boolean;
@@ -59,9 +67,13 @@ export class AssetInventory {
     @observable public declare busy: boolean;
 
     public table!: Table;
+    public queryBuilder!: FvQueryBuilder;
     public dialog!: Dialog<boolean>;
     public readonly fields: readonly FieldDefinition[] = fields;
     public readonly sections = ['General', 'Properties'];
+    @observable public declare queryDefinition: QueryBuilderDefinition;
+
+    private readonly freeTextFilterOptions = { location: [...locations], model: [...models] };
 
     private initialized = false;
     private confirming = false;
@@ -71,9 +83,12 @@ export class AssetInventory {
 
     public constructor() {
         this.records = createAssets();
+        this.queryDefinition = this.createQueryDefinition();
         this.state = this.createState();
         this.search = '';
-        this.statusFilter = '';
+        this.appliedQuery = { version: 1, root: null };
+        this.gridColumns = ['name', 'status', 'location', 'workspace', 'model'];
+        this.gridGrouping = [];
         this.collapsed = false;
         this.editMode = true;
         this.failNextSave = false;
@@ -81,9 +96,19 @@ export class AssetInventory {
         this.busy = false;
     }
 
+    public configureGrid(event: CustomEvent<ConfigureGridValue>): boolean {
+        this.gridColumns = event.detail.columns;
+        this.gridGrouping = event.detail.grouping;
+        return true;
+    }
+
+    public get tableColumns(): readonly string[] {
+        return [...this.gridColumns, ...this.gridGrouping.filter(id => !this.gridColumns.includes(id))];
+    }
+
     public get visibleRecords(): readonly Asset[] {
         const query = this.search.trim().toLowerCase();
-        return this.records.filter(record => (!this.statusFilter || record.status === this.statusFilter)
+        return this.records.filter(record => (this.appliedQuery.root === null || this.matchesQuery(record, this.appliedQuery.root))
             && (!query || Object.values(record).some(value => value.toLowerCase().includes(query))));
     }
 
@@ -164,15 +189,23 @@ export class AssetInventory {
         return true;
     }
 
-    public filter(event: Event, status = false): boolean {
-        const value = (event.target as HTMLInputElement).value;
-        if (status) {
-            this.statusFilter = value;
-        } else {
-            this.search = value;
-        }
+    public filter(event: Event): boolean {
+        this.search = (event.target as HTMLInputElement).value;
         this.refresh();
         return true;
+    }
+
+    public applyQuery(event: CustomEvent<{ readonly query: QueryDocument }>): boolean {
+        this.appliedQuery = structuredClone(event.detail.query);
+        this.refresh();
+        return true;
+    }
+
+    public clearQuery(): void {
+        this.queryBuilder.clear();
+        this.appliedQuery = { version: 1, root: null };
+        this.queryBuilder.query = this.appliedQuery;
+        this.refresh();
     }
 
     public onSelection(event: CustomEvent<TableRowSelectionEventDetail>): boolean {
@@ -231,6 +264,17 @@ export class AssetInventory {
             const selected = new Set(commit.selectedIds);
             this.records = this.records.map(record => (selected.has(record.id) ? { ...record, ...commit.changes } : record));
             this.state.commitSucceeded(this.records);
+            let optionsChanged = false;
+            for (const field of ['location', 'model'] as const) {
+                const value = commit.changes[field];
+                if (typeof value === 'string' && !this.freeTextFilterOptions[field].includes(value)) {
+                    this.freeTextFilterOptions[field].push(value);
+                    optionsChanged = true;
+                }
+            }
+            if (optionsChanged) {
+                this.queryDefinition = this.createQueryDefinition();
+            }
             Observable.notify(this, 'state');
             this.message = {
                 severity: 'information',
@@ -254,10 +298,73 @@ export class AssetInventory {
         });
     }
 
+    private matchesQuery(record: Asset, node: QueryNode): boolean {
+        if (node.kind === 'group') {
+            return node.combinator === 'and'
+                ? node.children.every(child => this.matchesQuery(record, child))
+                : node.children.some(child => this.matchesQuery(record, child));
+        }
+        const field = this.fields.find(candidate => candidate.key === node.fieldId);
+        if (!field) {
+            throw new Error('The asset filter requires a known field.');
+        }
+        const value = record[field.key];
+        if (node.operatorId === 'is-one-of') {
+            if (!Array.isArray(node.value) || !node.value.every(item => typeof item === 'string')) {
+                throw new Error('The Is one of asset filter requires a list of string values.');
+            }
+            return node.value.includes(value);
+        }
+        if (typeof node.value !== 'string') {
+            throw new Error('The asset filter requires a known field and a string value.');
+        }
+        switch (node.operatorId) {
+            case 'is':
+                return value === node.value;
+            case 'is-not':
+                return value !== node.value;
+            case 'contains':
+                return value.toLowerCase().includes(node.value.toLowerCase());
+            default:
+                throw new Error(`Unsupported asset filter operator: ${node.operatorId}`);
+        }
+    }
+
     private changed(): void {
         this.message = undefined;
         Observable.notify(this, 'state');
         this.refresh();
+    }
+
+    private createQueryDefinition(): QueryBuilderDefinition {
+        return {
+            version: 1,
+            fields: this.fields.map((field): QueryBuilderDefinition['fields'][number] => {
+                const options = field.options
+                    ?? (field.key === 'location' ? this.freeTextFilterOptions.location : undefined)
+                    ?? (field.key === 'model' ? this.freeTextFilterOptions.model : undefined);
+                return {
+                    id: field.key,
+                    path: `/${field.key}`,
+                    label: field.label,
+                    valueSchema: options
+                        ? { oneOf: options.map(value => ({ const: value, title: value || '(Empty)' })) }
+                        : { type: 'string' },
+                    operatorIds: [
+                        'is', 'is-not',
+                        ...(!field.options ? ['contains'] : []),
+                        ...(options ? ['is-one-of'] : [])
+                    ],
+                    ...(options ? { editor: { kind: 'select' } } : {})
+                };
+            }),
+            operators: [
+                { id: 'is', label: 'Is', operand: { kind: 'field-value' } },
+                { id: 'is-not', label: 'Is not', operand: { kind: 'field-value' } },
+                { id: 'contains', label: 'Contains', operand: { kind: 'schema', schema: { type: 'string' } }, editor: { kind: 'text' } },
+                { id: 'is-one-of', label: 'Is one of', operand: { kind: 'field-value-list' } }
+            ]
+        };
     }
 
     private createState(): BulkEditState<Asset, Field> {
