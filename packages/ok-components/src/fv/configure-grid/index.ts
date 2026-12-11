@@ -450,6 +450,7 @@ export class FvConfigureGrid extends FoundationElement {
         const height = Math.max(0, Math.max(anchor.top - viewport.top, viewport.bottom - anchor.bottom) - 8);
         this.region.style.setProperty('--configure-grid-available-width', `${width}px`);
         this.region.style.setProperty('--configure-grid-available-height', `${height}px`);
+        this.region.style.setProperty('--configure-grid-anchor-half-width', `${anchor.width / 2}px`);
         this.region.update();
     };
 
@@ -480,7 +481,14 @@ export class FvConfigureGrid extends FoundationElement {
         items.splice(to, 0, item!);
         this.setDraft(list, items);
         const label = this.availableColumns.find(column => column.id === item!.id)?.label ?? item!.id;
-        this.announcement = this.labels.moved(label, to + 1, items.length);
+        const message = this.labels.moved(label, to + 1, items.length);
+        const revision = this.openRevision;
+        this.announcement = '';
+        void DOM.nextUpdate().then(() => {
+            if (this.open && this.openRevision === revision) {
+                this.announcement = message;
+            }
+        });
     }
 
     private createRows(items: readonly DraftItem[]): readonly ConfigureGridRow[] {
@@ -490,11 +498,16 @@ export class FvConfigureGrid extends FoundationElement {
             label: this.availableColumns.find(column => column.id === item.id)?.label ?? item.id,
             position: index + 1,
             count: items.length,
-            options: this.availableColumns.map(column => ({
-                id: column.id,
-                label: column.label,
-                disabled: column.id !== item.id && items.some(other => other.id === column.id)
-            }))
+            options: [
+                ...(!this.availableColumns.some(column => column.id === item.id)
+                    ? [{ id: item.id, label: item.id, disabled: false }]
+                    : []),
+                ...this.availableColumns.map(column => ({
+                    id: column.id,
+                    label: column.label,
+                    disabled: column.id !== item.id && items.some(other => other.id === column.id)
+                }))
+            ]
         }));
     }
 

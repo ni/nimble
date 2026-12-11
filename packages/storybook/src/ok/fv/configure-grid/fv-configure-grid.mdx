@@ -20,6 +20,7 @@ A toolbar icon button that opens a popover for choosing, ordering, and grouping 
 Set `availableColumns` to the selectable `{ id, label }` columns, and `columns` and `grouping` to arrays of column ids. Changes are held as a draft until the user selects Apply, which updates `columns` and `grouping` and emits `apply` with `{ columns, grouping }`. Cancel, Escape, clicking the trigger again, or clicking outside discards the draft and emits `cancel`.
 
 While the popover is open, assigning a different `columns` or `grouping` value replaces the corresponding draft; reassigning the same values leaves edits intact.
+Selected ids missing from `availableColumns` are shown using the id as their label and remain in the applied value unless removed or replaced.
 
 Reorder rows by dragging the handle, or focus a handle and press the Up or Down arrow key (Home and End move to the first or last row). Screen readers announce each new position. A column can be used only once per list.
 

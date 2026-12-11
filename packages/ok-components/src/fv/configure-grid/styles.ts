@@ -1,16 +1,19 @@
 import { css } from '@ni/fast-element';
 import {
+    actionRgbPartialColor,
     applicationBackgroundColor,
     bodyFont,
     bodyFontColor,
     borderHoverColor,
     borderWidth,
-    dividerBackgroundColor,
     elevation2BoxShadow,
     popupBorderColor,
+    sectionBackgroundColor,
     standardPadding,
     titlePlus1Font
 } from '@ni/nimble-components/dist/esm/theme-provider/design-tokens';
+import { Theme } from '@ni/nimble-components/dist/esm/theme-provider/types';
+import { themeBehavior } from '@ni/nimble-components/dist/esm/utilities/style/theme';
 import { display } from '../../utilities/style/display';
 
 export const styles = css`
@@ -19,6 +22,7 @@ export const styles = css`
     :host {
         color: ${bodyFontColor};
         font: ${bodyFont};
+        --configure-grid-surface: ${applicationBackgroundColor};
     }
 
     .trigger-icon {
@@ -33,7 +37,7 @@ export const styles = css`
         max-height: min(80vh, var(--configure-grid-available-height, 100vh));
         overflow: auto;
         border: ${borderWidth} solid ${popupBorderColor};
-        background: ${applicationBackgroundColor};
+        background: var(--configure-grid-surface);
         box-shadow: ${elevation2BoxShadow};
     }
 
@@ -51,9 +55,46 @@ export const styles = css`
         margin: 0;
         padding: 8px 0 0;
         border: 0;
+        background: transparent;
         max-width: none;
         max-height: none;
         overflow: visible;
+    }
+
+    .region:popover-open.top {
+        padding: 0 0 8px;
+    }
+
+    .region:popover-open::before {
+        content: '';
+        position: absolute;
+        z-index: 1;
+        top: 2px;
+        left: clamp(9px, var(--configure-grid-anchor-half-width, 16px), calc(100% - 9px));
+        width: 12px;
+        height: 12px;
+        box-sizing: border-box;
+        border-top: ${borderWidth} solid ${popupBorderColor};
+        border-left: ${borderWidth} solid ${popupBorderColor};
+        background: var(--configure-grid-surface);
+        transform: translateX(-50%) rotate(45deg);
+        pointer-events: none;
+    }
+
+    .region:popover-open.inset-left::before {
+        left: auto;
+        right: clamp(9px, var(--configure-grid-anchor-half-width, 16px), calc(100% - 9px));
+        transform: translateX(50%) rotate(45deg);
+    }
+
+    .region:popover-open.top::before {
+        top: auto;
+        bottom: 2px;
+        transform: translateX(-50%) rotate(225deg);
+    }
+
+    .region:popover-open.top.inset-left::before {
+        transform: translateX(50%) rotate(225deg);
     }
 
     .title {
@@ -118,7 +159,7 @@ export const styles = css`
         gap: ${standardPadding};
         margin-block-start: 16px;
         padding: 16px 32px;
-        border-block-start: 1px solid ${dividerBackgroundColor};
+        border-block-start: 2px solid rgba(${actionRgbPartialColor}, 0.1);
     }
 
     .visually-hidden {
@@ -129,4 +170,21 @@ export const styles = css`
         clip-path: inset(50%);
         white-space: nowrap;
     }
-`;
+`.withBehaviors(
+    themeBehavior(
+        Theme.dark,
+        css`
+            :host {
+                --configure-grid-surface: ${sectionBackgroundColor};
+            }
+        `
+    ),
+    themeBehavior(
+        Theme.color,
+        css`
+            :host {
+                --configure-grid-surface: color-mix(in srgb, ${applicationBackgroundColor} 85%, white);
+            }
+        `
+    )
+);

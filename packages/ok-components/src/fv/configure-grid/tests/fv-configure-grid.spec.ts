@@ -195,6 +195,51 @@ describe('FvConfigureGrid', () => {
         expect(values.slice(2)).toEqual(['b', 'a']);
     });
 
+    it('announces identical moves in both lists', async () => {
+        element.grouping = ['a', 'b'];
+        await open();
+        const status = element.shadowRoot!.querySelector<HTMLElement>('[role="status"]')!;
+        const announcements: string[] = [];
+        const observer = new MutationObserver(() => {
+            if (status.textContent) {
+                announcements.push(status.textContent);
+            }
+        });
+        observer.observe(status, { childList: true, characterData: true, subtree: true });
+        const moveFirst = async (index: number): Promise<void> => {
+            handles()[index]!.dispatchEvent(new KeyboardEvent('keydown', {
+                key: 'ArrowDown', bubbles: true, cancelable: true
+            }));
+            await waitForUpdatesAsync();
+            await waitForUpdatesAsync();
+        };
+        await moveFirst(0);
+        await click('#grouping');
+        await moveFirst(2);
+        observer.disconnect();
+        expect(announcements).toEqual(['A moved to position 2 of 2', 'A moved to position 2 of 2']);
+    });
+
+    it('displays unavailable selected IDs without changing the applied value', async () => {
+        element.columns = ['missing'];
+        element.grouping = ['unknown'];
+        await open();
+        const selects = Array.from(element.shadowRoot!.querySelectorAll<Select>('[data-part="select"]'));
+        expect(selects.map(select => select.displayValue)).toEqual(['missing', 'unknown']);
+        element.availableColumns = [
+            { id: 'missing', label: 'Resolved' },
+            { id: 'unknown', label: 'Group' }
+        ];
+        await waitForUpdatesAsync();
+        expect(selects.map(select => select.displayValue)).toEqual(['Resolved', 'Group']);
+        element.availableColumns = [{ id: 'a', label: 'A' }];
+        await waitForUpdatesAsync();
+        expect(selects.map(select => select.displayValue)).toEqual(['missing', 'unknown']);
+        element.apply();
+        expect(element.columns).toEqual(['missing']);
+        expect(element.grouping).toEqual(['unknown']);
+    });
+
     it('handles inside and outside pointer events in nested closed shadow roots', async () => {
         const parent = element.parentElement!;
         const host = document.createElement('div');

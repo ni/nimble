@@ -19,7 +19,7 @@ const columns = [
     { id: 'owner', label: 'Owner' }
 ];
 const longColumns = Array.from({ length: 16 }, (_, i) => ({ id: `column-${i}`, label: `Column ${i + 1}` }));
-const states = ['Closed', 'Columns', 'Grouping', 'Empty', 'Long options'];
+const states = ['Closed', 'Columns', 'Grouping', 'Empty', 'Long options', 'Above'];
 const component = (state: string): ViewTemplate => {
     let selectedColumns = ['name', 'status'];
     if (state === 'Empty') {
@@ -27,8 +27,14 @@ const component = (state: string): ViewTemplate => {
     } else if (state === 'Long options') {
         selectedColumns = ['column-0'];
     }
+    let paddingTop = '16px';
+    if (state === 'Above') {
+        paddingTop = '380px';
+    } else if (state === 'Long options') {
+        paddingTop = '144px';
+    }
     return html`
-    <section inert style="display: inline-block; vertical-align: top; width: 650px; min-height: ${() => (state === 'Long options' ? '650px' : '520px')}; padding: 16px; padding-block-start: ${() => (state === 'Long options' ? '144px' : '16px')};">
+    <section inert style="display: inline-block; vertical-align: top; width: 650px; min-height: ${() => (state === 'Long options' || state === 'Above' ? '650px' : '520px')}; padding: 16px; padding-block-start: ${() => paddingTop};">
         <h3>${() => state}</h3>
         <${fvConfigureGridTag}
             data-state="${() => state}"
@@ -61,11 +67,11 @@ statesThemeMatrix.play = async ({ canvasElement }) => {
             region.fixedPlacement = false;
             region.horizontalViewportLock = false;
             region.verticalViewportLock = false;
-            region.horizontalInset = false;
+            region.horizontalInset = true;
             region.horizontalPositioningMode = 'locktodefault';
             region.horizontalDefaultPosition = 'right';
             region.verticalPositioningMode = 'locktodefault';
-            region.verticalDefaultPosition = 'bottom';
+            region.verticalDefaultPosition = grid.dataset.state === 'Above' ? 'top' : 'bottom';
             region.update();
         }
     }
