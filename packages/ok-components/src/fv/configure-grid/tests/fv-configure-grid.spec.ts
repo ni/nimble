@@ -237,6 +237,64 @@ describe('FvConfigureGrid', () => {
         host.remove();
     });
 
+    it('preserves focus on an outside control when dismissal is deferred', async () => {
+        const parent = element.parentElement!;
+        const host = document.createElement('div');
+        const root = host.attachShadow({ mode: 'closed' });
+        const outside = document.createElement('input');
+        parent.append(host);
+        root.append(element, outside);
+        await open();
+
+        outside.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, composed: true }));
+        outside.focus();
+        await new Promise<void>(resolve => {
+            setTimeout(resolve, 0);
+        });
+
+        expect(element.open).toBeFalse();
+        expect(root.activeElement).toBe(outside);
+        parent.append(element);
+        host.remove();
+    });
+
+    it('returns focus to the trigger when canceled from within the panel', async () => {
+        await open();
+        await new Promise<void>(resolve => {
+            requestAnimationFrame(() => requestAnimationFrame(() => resolve()));
+        });
+        element.panel!.focus();
+        expect(element.shadowRoot!.activeElement).toBe(element.panel!);
+        element.cancel();
+        expect(element.shadowRoot!.activeElement).toBe(element.triggerButton!);
+    });
+
+    it('emits cancel when the trigger closes the configuration', async () => {
+        const cancel = jasmine.createSpy('cancel');
+        element.addEventListener('cancel', cancel);
+        await open();
+        await click('.trigger');
+        expect(element.open).toBeFalse();
+        expect(cancel).toHaveBeenCalledTimes(1);
+    });
+
+    it('cancels on Escape from the trigger only while open', async () => {
+        const cancel = jasmine.createSpy('cancel');
+        element.addEventListener('cancel', cancel);
+        const escape = (): KeyboardEvent => {
+            const event = new KeyboardEvent('keydown', {
+                key: 'Escape', bubbles: true, composed: true, cancelable: true
+            });
+            element.triggerButton!.dispatchEvent(event);
+            return event;
+        };
+        expect(escape().defaultPrevented).toBeFalse();
+        await open();
+        expect(escape().defaultPrevented).toBeTrue();
+        expect(element.open).toBeFalse();
+        expect(cancel).toHaveBeenCalledTimes(1);
+    });
+
     it('closes the select before canceling the configuration on Escape', async () => {
         const cancel = jasmine.createSpy('cancel');
         element.addEventListener('cancel', cancel);

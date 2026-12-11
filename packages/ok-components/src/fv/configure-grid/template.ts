@@ -104,6 +104,7 @@ export const template = html<FvConfigureGrid>`
         aria-expanded="${x => String(x.open)}"
         aria-haspopup="dialog"
         @click="${x => x.toggle()}"
+        @keydown="${(x, c) => x.handleKeydown(c.event as KeyboardEvent)}"
     >
         <${iconBarsTag} class="trigger-icon" slot="start"></${iconBarsTag}>
         ${x => x.label}
@@ -137,7 +138,7 @@ export const template = html<FvConfigureGrid>`
                     aria-labelledby="title"
                     tabindex="-1"
                     ${ref('panel')}
-                    @keydown="${(x, c) => x.handlePanelKeydown(c.event as KeyboardEvent)}"
+                    @keydown="${(x, c) => x.handleKeydown(c.event as KeyboardEvent)}"
                 >
                     <h2 id="title" class="title">${x => x.label}</h2>
                     <${tabsTag}

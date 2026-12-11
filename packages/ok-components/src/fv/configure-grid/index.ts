@@ -212,7 +212,11 @@ export class FvConfigureGrid extends FoundationElement {
 
     /** @internal */
     public toggle(): void {
-        this.open = !this.open;
+        if (this.open) {
+            this.cancel();
+        } else {
+            this.open = true;
+        }
     }
 
     /** @internal */
@@ -245,8 +249,8 @@ export class FvConfigureGrid extends FoundationElement {
     }
 
     /** @internal */
-    public handlePanelKeydown(event: KeyboardEvent): boolean {
-        if (event.key === 'Escape' && !event.defaultPrevented) {
+    public handleKeydown(event: KeyboardEvent): boolean {
+        if (this.open && event.key === 'Escape' && !event.defaultPrevented) {
             event.stopPropagation();
             this.cancel();
             return false;
@@ -450,8 +454,11 @@ export class FvConfigureGrid extends FoundationElement {
     };
 
     private close(): void {
+        const restoreFocus = !!this.shadowRoot?.activeElement;
         this.open = false;
-        this.triggerButton?.focus();
+        if (restoreFocus) {
+            this.triggerButton?.focus();
+        }
     }
 
     private getDraft(list: ConfigureGridList): readonly DraftItem[] {
