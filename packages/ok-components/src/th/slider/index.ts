@@ -20,6 +20,7 @@ interface FoundationSliderInternals {
     maxChanged: () => void;
     setupTrackConstraints: () => void;
     setThumbPositionForOrientation: (direction: Direction) => void;
+    stopDragging: () => void;
 }
 
 declare global {
@@ -78,9 +79,15 @@ export class ThSlider extends FoundationSlider {
         }
         const setupTrackConstraints = internals.setupTrackConstraints.bind(this);
         const handleThumbMouseDown = internals.handleThumbMouseDown.bind(this);
+        const handleTouchCancel = (): void => internals.stopDragging();
         internals.handleThumbMouseDown = event => {
             if (event && !this.readOnly && !this.disabled && !event.defaultPrevented) {
                 setupTrackConstraints();
+                if (event.type === 'touchstart') {
+                    window.addEventListener('touchcancel', handleTouchCancel);
+                }
+            } else if (!event) {
+                window.removeEventListener('touchcancel', handleTouchCancel);
             }
             handleThumbMouseDown(event);
         };

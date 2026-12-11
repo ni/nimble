@@ -339,6 +339,64 @@ describe('ThSlider', () => {
         await verifyTouchBounds('horizontal', 'after scroll');
     });
 
+    it('ignores touch movement after the drag is cancelled', async () => {
+        const fixtureResult = await setup(
+            html`<${thSliderTag} min="0" max="10" value="5"></${thSliderTag}>`
+        );
+        const { element, connect } = fixtureResult;
+        disconnect = fixtureResult.disconnect;
+        await connect();
+        const rect = new DOMRect(100, 100, 200, 200);
+        spyOn(element, 'getBoundingClientRect').and.returnValue(rect);
+        spyOn(element.track, 'getBoundingClientRect').and.returnValue(rect);
+        spyOnProperty(element.track, 'clientWidth').and.returnValue(rect.width);
+        const touchEvent = (type: string, position?: number): TouchEvent => {
+            const event = new TouchEvent(type, { bubbles: true });
+            if (position !== undefined) {
+                Object.defineProperty(event, 'touches', {
+                    value: [{ pageX: position, pageY: position }]
+                });
+            }
+            return event;
+        };
+        const change = jasmine.createSpy('change');
+        element.addEventListener('change', change);
+        element.thumb.dispatchEvent(touchEvent('touchstart', 200));
+        expect(element.isDragging).toBeTrue();
+        window.dispatchEvent(touchEvent('touchcancel'));
+        expect(element.isDragging).toBeFalse();
+        window.dispatchEvent(touchEvent('touchmove', 300));
+        expect(element.value).toBe('5');
+        expect(change).not.toHaveBeenCalled();
+
+        element.thumb.dispatchEvent(touchEvent('touchstart', 200));
+        window.dispatchEvent(touchEvent('touchmove', 300));
+        expect(element.value).toBe('10');
+        window.dispatchEvent(touchEvent('touchend'));
+        expect(element.isDragging).toBeFalse();
+        window.dispatchEvent(touchEvent('touchmove', 100));
+        expect(element.value).toBe('10');
+        element.thumb.dispatchEvent(new MouseEvent('mousedown', { bubbles: true }));
+        window.dispatchEvent(touchEvent('touchcancel'));
+        expect(element.isDragging).toBeTrue();
+        window.dispatchEvent(new MouseEvent('mouseup'));
+    });
+
+    it('removes the touch cancellation listener when disconnected during a drag', async () => {
+        const fixtureResult = await setup();
+        const { element, connect } = fixtureResult;
+        disconnect = fixtureResult.disconnect;
+        await connect();
+        element.thumb.dispatchEvent(new TouchEvent('touchstart', { bubbles: true }));
+        await disconnect();
+        await connect();
+
+        element.thumb.dispatchEvent(new MouseEvent('mousedown', { bubbles: true }));
+        window.dispatchEvent(new TouchEvent('touchcancel'));
+        expect(element.isDragging).toBeTrue();
+        window.dispatchEvent(new MouseEvent('mouseup'));
+    });
+
     it('refreshes horizontal bounds after resizing during a touch drag', async () => {
         await verifyTouchBounds('horizontal', 'during resize');
     });
