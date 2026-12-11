@@ -19,7 +19,7 @@ const columns = [
     { id: 'owner', label: 'Owner' }
 ];
 const longColumns = Array.from({ length: 16 }, (_, i) => ({ id: `column-${i}`, label: `Column ${i + 1}` }));
-const states = ['Closed', 'Columns', 'Grouping', 'Empty', 'Long options', 'Above'];
+const states = ['Closed', 'Columns', 'Grouping', 'Empty', 'Long options', 'Above', 'Handle focus'];
 const component = (state: string): ViewTemplate => {
     let selectedColumns = ['name', 'status'];
     if (state === 'Empty') {
@@ -76,6 +76,9 @@ statesThemeMatrix.play = async ({ canvasElement }) => {
         }
     }
     await waitForUpdatesAsync();
+    for (const grid of canvasElement.querySelectorAll<FvConfigureGrid>(`${fvConfigureGridTag}[data-state="Handle focus"]`)) {
+        grid.shadowRoot!.querySelector<HTMLElement>('[data-part="handle"]')!.classList.add('pseudo-focus-visible');
+    }
     for (const grid of canvasElement.querySelectorAll<FvConfigureGrid>(`${fvConfigureGridTag}[data-state="Long options"]`)) {
         grid.shadowRoot!.querySelector<Select>('[data-part="select"]')!.open = true;
     }

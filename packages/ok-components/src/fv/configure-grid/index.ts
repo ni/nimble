@@ -150,13 +150,13 @@ export class FvConfigureGrid extends FoundationElement {
     /** @internal */
     @volatile
     public get canAddColumn(): boolean {
-        return this.hasUnusedColumn(this.draftColumns);
+        return this.canAddTo(this.draftColumns);
     }
 
     /** @internal */
     @volatile
     public get canAddGroup(): boolean {
-        return this.hasUnusedColumn(this.draftGrouping);
+        return this.canAddTo(this.draftGrouping);
     }
 
     public override connectedCallback(): void {
@@ -426,8 +426,24 @@ export class FvConfigureGrid extends FoundationElement {
             if (!this.region.matches(':popover-open')) {
                 this.region.showPopover();
             }
-            this.panel?.focus();
+            this.focusPanel();
         }));
+    }
+
+    /**
+     * The anchored region only slots its content after layout, and resets (dropping focus) when reconnected, so focus
+     * is applied again on `loaded` unless the user has moved focus elsewhere.
+     */
+    private focusPanel(): void {
+        const revision = this.openRevision;
+        this.region?.addEventListener('loaded', () => {
+            const active = this.shadowRoot?.activeElement;
+            const unclaimed = active ? active === this.triggerButton || active === this.panel : !document.activeElement || document.activeElement === document.body;
+            if (this.open && this.openRevision === revision && unclaimed) {
+                this.panel?.focus();
+            }
+        }, { once: true });
+        this.panel?.focus();
     }
 
     private addViewportListeners(): void {
@@ -511,8 +527,9 @@ export class FvConfigureGrid extends FoundationElement {
         }));
     }
 
-    private hasUnusedColumn(items: readonly DraftItem[]): boolean {
-        return this.availableColumns.some(column => !items.some(item => item.id === column.id));
+    private canAddTo(items: readonly DraftItem[]): boolean {
+        // Keep Add enabled for an empty list so it can take focus after the last row is removed.
+        return items.length === 0 || this.availableColumns.some(column => !items.some(item => item.id === column.id));
     }
 
     private focusRow(key: number, part: 'handle' | 'select' | 'remove'): void {

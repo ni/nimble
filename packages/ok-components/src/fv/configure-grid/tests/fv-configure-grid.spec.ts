@@ -303,6 +303,26 @@ describe('FvConfigureGrid', () => {
         host.remove();
     });
 
+    it('moves focus into the dialog after the first open', async () => {
+        element.triggerButton!.focus();
+        await open();
+        await new Promise<void>(resolve => {
+            requestAnimationFrame(() => requestAnimationFrame(() => resolve()));
+        });
+        expect(element.shadowRoot!.activeElement).toBe(element.panel!);
+    });
+
+    it('focuses an enabled Add button after removing the last row', async () => {
+        element.availableColumns = [];
+        element.columns = ['missing'];
+        await open();
+        await click('[data-key] [data-part="remove"]');
+        await waitForUpdatesAsync();
+        const add = element.shadowRoot!.querySelector<HTMLElement>('[data-add="columns"]')!;
+        expect(add.hasAttribute('disabled')).toBeFalse();
+        expect(element.shadowRoot!.activeElement).toBe(add);
+    });
+
     it('returns focus to the trigger when canceled from within the panel', async () => {
         await open();
         await new Promise<void>(resolve => {
