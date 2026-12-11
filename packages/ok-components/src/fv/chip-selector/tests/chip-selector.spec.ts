@@ -845,7 +845,9 @@ describe('FvChipSelector', () => {
         expect(getRequiredElement<HTMLElement>('.chip-selector-field').textContent).toContain('Ready');
 
         element.optionItems = [{ value: 'r', label: 'Ready now' }];
+        await waitForUpdatesAsync();
         expect(element.formatValue(element.typedOptionKey('r'))).toBe('Ready now');
+        expect(getRequiredElement<HTMLElement>('.chip-selector-field').textContent).toContain('Ready now');
     });
 
     it('repositions the popup when a scroller inside an ancestor shadow root scrolls', async () => {
