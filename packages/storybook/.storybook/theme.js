@@ -1,4 +1,4 @@
-import { create, getPreferredColorScheme } from 'storybook/theming';
+import { create, getPreferredColorScheme } from 'storybook/theming/emotion';
 import { tokenValues } from '@ni/nimble-components/dist/esm/theme-provider/design-token-values';
 import logoLight from './nimble-light.svg';
 import logoDark from './nimble-dark.svg';
