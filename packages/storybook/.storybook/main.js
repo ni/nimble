@@ -7,6 +7,37 @@ const require = createRequire(import.meta.url);
 // All files participating in storybook should be in src
 // so that TypeScript and linters can track them correctly
 export const stories = ['../src/docs', '../src/nimble', '../src/spright', '../src/ok'];
+export const storySorts = [
+    {
+        method: 'alphabetical',
+        // Items within arrays show the sort order for children of the category above
+        // https://storybook.js.org/docs/writing-stories/naming-components-and-hierarchy#sorting-stories
+        order: [
+            'Getting Started',
+            'Using Storybook',
+            'Components',
+            // Intentionally no docs for 'Components'
+            'Incubating',
+            ['Docs'],
+            'Tokens',
+            // Intentionally no docs for 'Tokens'
+            'Tests',
+            ['Docs'],
+            'Spright',
+            // Intentionally no docs for 'Spright'
+            'Tests Spright',
+            ['Docs'],
+            'Ok',
+            // Intentionally no docs for 'Ok'
+            'Tests Ok',
+            ['Docs'],
+            'Internal',
+            ['Docs'],
+            'Patterns',
+            ['Docs']
+        ]
+    }
+];
 export const addons = [
     {
         name: getAbsolutePath('@storybook/addon-docs'),

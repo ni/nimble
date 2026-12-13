@@ -140,10 +140,12 @@ export const mappingColumn: StoryObj<MappingColumnTableArgs> = {
         keyType: {
             name: 'key-type',
             control: false,
-            defaultValue: { summary: '"string"' },
             description:
                 'The data type of the key values used for this column. Must be one of `"string"`, `"number"`, or `"boolean"`. Defaults to `"string"` if unspecified.',
-            table: { category: apiCategory.attributes }
+            table: {
+                category: apiCategory.attributes,
+                defaultValue: { summary: '"string"' }
+            }
         },
         widthMode: {
             name: 'width-mode',

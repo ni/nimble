@@ -90,32 +90,34 @@ export const themeProvider: StoryObj<ThemeProviderArgs> = {
         theme: {
             description:
                 'The display theme to use. One of `"light"`, `"dark"`, or `"color"`. The `Theme` type exposes these values.',
-            defaultValue: {
-                summary: '"light"'
-            },
             options: Object.keys(Theme),
             control: { type: 'radio' },
-            table: { category: apiCategory.attributes }
+            table: {
+                category: apiCategory.attributes,
+                defaultValue: { summary: '"light"' }
+            }
         },
         lang: {
             description: langDescription,
-            defaultValue: {
-                summary:
-                    '`lang` of the document element if set, otherwise "en-US".'
-            },
             options: ['en-US', 'fr-FR', 'de-DE'],
             control: { type: 'radio' },
-            table: { category: apiCategory.attributes }
+            table: {
+                category: apiCategory.attributes,
+                defaultValue: {
+                    summary:
+                        '`lang` of the document element if set, otherwise "en-US".'
+                }
+            }
         },
         direction: {
             description:
                 'The text direction of the element. Either `"ltr"` or `"rtl"`. The `Direction` type exposes these values. Note: Right-to-left support in Nimble is untested. If you need this capability, please file an issue.',
-            defaultValue: {
-                summary: '"ltr"'
-            },
             options: Object.keys(Direction),
             control: { type: 'radio' },
-            table: { category: apiCategory.attributes }
+            table: {
+                category: apiCategory.attributes,
+                defaultValue: { summary: '"ltr"' }
+            }
         }
     },
     args: {

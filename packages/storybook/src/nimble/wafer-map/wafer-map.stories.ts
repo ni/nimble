@@ -209,8 +209,7 @@ const metadata: Meta<WaferMapArgs> = {
                     stable: 'Stable',
                     experimental: 'Experimental'
                 }
-            },
-            defaultValue: 'stable'
+            }
         },
         colorScale: {
             description:
@@ -222,7 +221,6 @@ const metadata: Meta<WaferMapArgs> = {
                     set1: 'Scale 1'
                 }
             },
-            defaultValue: 'set1',
             mapping: {
                 set1: waferMapColorScaleSets[0]
             },
@@ -260,7 +258,6 @@ const metadata: Meta<WaferMapArgs> = {
                     badDies10000: 'Very large dies set of mostly bad values'
                 }
             },
-            defaultValue: 'fixedDies10',
             if: { arg: 'apiVersion', eq: 'stable' },
             table: { category: apiCategory.nonAttributeProperties }
         },
@@ -282,7 +279,6 @@ const metadata: Meta<WaferMapArgs> = {
                     badDies10000: 'Very large dies set of mostly bad values'
                 }
             },
-            defaultValue: 'fixedDies10',
             if: { arg: 'apiVersion', eq: 'experimental' },
             table: { category: apiCategory.nonAttributeProperties }
         },
@@ -299,7 +295,6 @@ const metadata: Meta<WaferMapArgs> = {
                     set4: 'Many dies are highlighted'
                 }
             },
-            defaultValue: 'set1',
             table: { category: apiCategory.nonAttributeProperties }
         },
         dieLabelsHidden: {
