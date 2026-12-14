@@ -535,6 +535,54 @@ describe('ThSlider', () => {
         expect(element.getAttribute('tabindex')).toBe('0');
     });
 
+    it('ignores keyboard, mouse and touch input while readonly', async () => {
+        const fixtureResult = await setup(
+            html`<${thSliderTag} min="0" max="10" value="5" readonly></${thSliderTag}>`
+        );
+        const { element, connect } = fixtureResult;
+        disconnect = fixtureResult.disconnect;
+        await connect();
+        pageObject = new ThSliderPageObject(element);
+        const rect = new DOMRect(100, 100, 200, 200);
+        spyOn(element, 'getBoundingClientRect').and.returnValue(rect);
+        spyOn(element.track, 'getBoundingClientRect').and.returnValue(rect);
+        spyOnProperty(element.track, 'clientWidth').and.returnValue(rect.width);
+        const change = jasmine.createSpy('change');
+        element.addEventListener('change', change);
+        element.focus();
+        expect(document.activeElement).toBe(element);
+        for (const key of ['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Home', 'End']) {
+            // eslint-disable-next-line no-await-in-loop
+            await pageObject.pressKey(key);
+        }
+        element.orientation = 'vertical';
+        await pageObject.pressKey('ArrowUp');
+        await pageObject.pressKey('ArrowDown');
+        element.orientation = 'horizontal';
+        await pageObject.mouseDown(300, 200);
+        element.thumb.dispatchEvent(new MouseEvent('mousedown', { bubbles: true }));
+        await pageObject.mouseMove(300, 200);
+        window.dispatchEvent(new MouseEvent('mouseup'));
+        const start = new TouchEvent('touchstart', { bubbles: true });
+        const move = new TouchEvent('touchmove');
+        Object.defineProperty(move, 'touches', { value: [{ pageX: 300, pageY: 200 }] });
+        element.thumb.dispatchEvent(start);
+        window.dispatchEvent(move);
+        window.dispatchEvent(new TouchEvent('touchend'));
+        expect(element.isDragging).toBeFalse();
+        expect(element.value).toBe('5');
+        expect(change).not.toHaveBeenCalled();
+
+        element.readOnly = false;
+        await pageObject.pressKey('End');
+        expect(element.value).toBe('10');
+        expect(change).toHaveBeenCalled();
+        element.value = '5';
+        await pageObject.mouseDown(300, 200);
+        window.dispatchEvent(new MouseEvent('mouseup'));
+        expect(element.value).toBe('10');
+    });
+
     it('can display the current value next to the thumb', async () => {
         const fixtureResult = await setup(
             html`<${thSliderTag} value="4" value-visible></${thSliderTag}>`
