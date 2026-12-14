@@ -170,9 +170,11 @@ export const anchorColumn: StoryObj<AnchorColumnTableArgs> = {
         },
         underlineHidden: {
             name: 'underline-hidden',
-            defaultValue: { summary: 'false' },
             description: 'Causes the underline to be hidden except on hover.',
-            table: { category: apiCategory.attributes }
+            table: {
+                category: apiCategory.attributes,
+                defaultValue: { summary: 'false' }
+            }
         },
         placeholder: {
             description:
