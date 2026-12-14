@@ -1,0 +1,131 @@
+import { Canvas, Controls, Meta, Title } from '@storybook/addon-docs/blocks';
+import ComponentApisLink from '../../../docs/component-apis-link.mdx';
+import * as queryEditorStories from './fv-query-editor.stories';
+
+<Meta of={queryEditorStories} />
+<Title of={queryEditorStories} />
+
+Edit filter conditions, combine them with AND or OR, and group them with parentheses.
+
+<Canvas of={queryEditorStories.configurable} />
+
+## API
+
+<Controls of={queryEditorStories.configurable} />
+<ComponentApisLink />
+
+## Usage
+
+Use the query editor on its own when your application supplies its own apply and save workflow. For an apply workflow and Nigel assistance, use the [query builder](?path=/docs/ok-fv-query-builder--docs). Applications own saved-query persistence.
+
+Set `definition`, `query`, and `draft` as JavaScript properties, not HTML attributes. The definition specifies stable field IDs, JSON Pointer paths, JSON Schemas for values, allowed operators, and optional editor configuration. A query is a versioned document with groups nested up to four levels (`MAX_QUERY_GROUP_DEPTH`). A draft is a versioned token sequence that can also hold unfinished input.
+
+```ts
+import {
+    fvQueryEditorTag,
+    type QueryBuilderDefinition,
+    type QueryEditorDraft,
+    type QueryEditorEventDetail,
+    type QueryDocument
+} from '@ni/ok-components/dist/esm/fv/query-editor';
+
+let workingDraft: QueryEditorDraft;
+let workingQuery: QueryDocument;
+
+const definition = {
+    version: 1,
+    fields: [{
+        id: 'status',
+        path: '/status',
+        label: 'Status',
+        valueSchema: {
+            oneOf: [
+                { const: 'failed', title: 'Failed' },
+                { const: 'passed', title: 'Passed' }
+            ]
+        },
+        operatorIds: ['is']
+    }],
+    operators: [{
+        id: 'is',
+        label: 'is',
+        operand: { kind: 'field-value' }
+    }]
+} satisfies QueryBuilderDefinition;
+
+const editor = document.createElement(fvQueryEditorTag);
+editor.definition = definition;
+editor.query = { version: 1, root: null } satisfies QueryDocument;
+editor.layout = 'formatted';
+editor.addEventListener('query-change', event => {
+    const detail = (event as CustomEvent<QueryEditorEventDetail>).detail;
+    workingDraft = detail.draft;
+    if (detail.query !== null) {
+        workingQuery = detail.query;
+    }
+});
+```
+
+The `query-change` event includes a copy of the draft and a validated query document, or `null` if the draft is incomplete or invalid. Save the draft and assign it to the editor's `draft` property to restore unfinished edits. Draft tokens keep number and date input text in `rawInputs`, including text that is not yet valid. Setting properties programmatically does not emit `query-change`.
+
+The `issues` property and `validity-change` event report errors in the definition, query, or draft. The `configuration-error` event reports an invalid definition. Use `labels` to localize the editor.
+
+### Editing conditions
+
+Users can add conditions with autocomplete or the **Add condition** chip, then combine them with AND, OR, and parentheses. Changing an operator preserves and revalidates the value when the field and operand kind stay the same. Changing the field or operand kind clears it.
+
+Free-entry `field-value-list` operands use a JSON array, such as `["Test, nightly", "Integration"]`, `[1, 2]`, or `[true, false]`. Strings use JSON quoting and escaping; numbers and booleans keep their types. Invalid or unfinished arrays remain in the draft without replacing the last valid query. Customize the label, instructions, and error with `labels.collectionValueLabel`, `labels.collectionValueHint`, and `labels.errors.invalidJsonArray`.
+
+Date-only values and range endpoints use the FV date-time picker. Offset-bearing datetimes use text inputs because the picker represents local wall time.
+
+Set `layout` to `"formatted"` to show each condition on its own row and indent groups. The default is `"inline"`. Changing the layout does not change the query or draft.
+
+### Dynamic options
+
+Use `optionResolver` to load options dynamically. Each select or combobox `optionsSource` specifies a host-defined `sourceId`, optional dependencies, search support, and page size. The resolver receives the dependency values and an `AbortSignal`. The `options-state-change` event reports loading, ready, blocked, and error states; `options-error` reports failures.
+
+The host application looks up dynamic options. The definition identifies the source and its dependencies:
+
+```ts
+import type { QueryOptionPage, QueryOptionRequest } from '@ni/ok-components/dist/esm/fv/query-editor';
+
+declare function searchWorkspaces(
+    request: QueryOptionRequest,
+    signal: AbortSignal
+): Promise<QueryOptionPage>;
+
+editor.definition = {
+    version: 1,
+    fields: [{
+        id: 'workspace',
+        path: '/workspace',
+        label: 'Workspace',
+        valueSchema: { type: 'string' },
+        operatorIds: ['is'],
+        editor: {
+            kind: 'combobox',
+            optionsSource: {
+                sourceId: 'workspaces',
+                dependsOn: ['tenantId'],
+                searchable: true,
+                pageSize: 25
+            }
+        }
+    }],
+    operators: [{ id: 'is', label: 'is', operand: { kind: 'field-value' } }]
+};
+editor.optionContext = { tenantId: 'tenant-1' };
+editor.optionResolver = {
+    resolve: (request, signal) => searchWorkspaces(request, signal)
+};
+```
+
+In this example, the host application's `searchWorkspaces` function returns a `QueryOptionPage`. The resolver receives `sourceId`, field and operator IDs, required dependency values, optional search text and cursor, and an abort signal. Changing the context or search cancels the previous request. For searchable collection sources, the resolver filters the results; nonsearchable sources use local label filtering instead. Users can retry a failed request without invalidating an otherwise valid query document.
+
+The editor does not generate Stratus filter objects or LINQ. Applications migrating from the Stratus query builder must translate fields, operators, and query formats and preserve datetime semantics.
+
+## Accessibility
+
+Condition chips can be opened with the keyboard. Hover or focus a chip to reveal its **Remove** button. The query input supports token navigation, deletion, and autocomplete. At the end of a query, Tab (Option+Tab in Safari) moves focus through the dashed insertion preview without inserting it; press Enter or Space to activate it.
+
+Escape closes a condition popover and returns focus to its chip. Tab from the last condition control closes the popover and returns focus to the query input. When the condition has no validation errors, a hint describes this behavior; customize it with `labels.closeEditorHint`.

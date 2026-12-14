@@ -1,0 +1,101 @@
+import { Canvas, Controls, Meta, Title } from '@storybook/addon-docs/blocks';
+import ComponentApisLink from '../../../docs/component-apis-link.mdx';
+import * as queryBuilderStories from './fv-query-builder.stories';
+
+<Meta of={queryBuilderStories} />
+<Title of={queryBuilderStories} />
+
+Build and apply filters and request query suggestions from Nigel.
+
+<Canvas of={queryBuilderStories.configurable} />
+
+## API
+
+<Controls of={queryBuilderStories.configurable} />
+<ComponentApisLink />
+
+## Usage
+
+Place the query builder in an application toolbar or toolbar slot. It renders an icon-only filter button and has no internal toolbar, border, or toolbar padding.
+
+Set `definition` and `query` as JavaScript properties, not HTML attributes. The definition supplies fields and operators, including stable field IDs, JSON Pointer paths, and JSON Schemas for values. A query is a versioned document that can contain nested groups. The host application executes the query and is responsible for authorization and translation to its backend format.
+
+Listen for `query-apply` to apply a query in your application:
+
+```ts
+import {
+    fvQueryBuilderTag,
+    type QueryBuilderDefinition,
+    type QueryDocument
+} from '@ni/ok-components/dist/esm/fv/query-builder';
+
+declare function applyToResults(query: QueryDocument): void;
+
+
+const definition: QueryBuilderDefinition = {
+    version: 1,
+    fields: [{
+        id: 'status',
+        path: '/status',
+        label: 'Status',
+        valueSchema: {
+            oneOf: [
+                { const: 'failed', title: 'Failed' },
+                { const: 'passed', title: 'Passed' }
+            ]
+        },
+        operatorIds: ['is'],
+        editor: { kind: 'select' }
+    }],
+    operators: [{
+        id: 'is',
+        label: 'Is',
+        operand: { kind: 'field-value' }
+    }]
+};
+
+const query: QueryDocument = {
+    version: 1,
+    root: {
+        kind: 'predicate',
+        fieldId: 'status',
+        operatorId: 'is',
+        value: 'failed'
+    }
+};
+
+const builder = document.createElement(fvQueryBuilderTag);
+builder.definition = definition;
+builder.query = query;
+builder.addEventListener('query-apply', event => {
+    applyToResults((event as CustomEvent<{ readonly query: QueryDocument }>).detail.query);
+});
+```
+
+### Applying queries
+
+The filter button opens the condition editor in a popover. **Apply** validates the draft, closes the popover, and emits `query-apply`. **Cancel**, Escape, and clicking outside close the popover and keep the draft for the next time it opens.
+
+`query-apply` includes the validated document. An empty query is valid and means no filtering. `query-change` includes the draft, a validated document or `null`, the condition count (`ruleCount`), and validity. The `issues` property and `validity-change` event report invalid assignments.
+
+### Optional features
+
+`showNigelPrompt` defaults to `true`. To opt out in HTML, use the boolean attribute `hide-nigel-prompt`.
+
+```html
+<ok-fv-query-builder hide-nigel-prompt></ok-fv-query-builder>
+```
+
+### Nigel assistance
+
+When a user sends an **Ask Nigel** prompt, the builder emits `query-ai-request` with the trimmed prompt, current draft, and a valid query document or `null`. Your application can respond by setting `aiQueryPreview` to a generated query document for the user to review. The builder does not call an AI service or save generated queries.
+
+Set `showNigelPrompt` to `false` to hide the prompt and preview. Use `labels` to localize the builder and editor.
+
+## Accessibility
+
+The filter button opens the editor and focuses the query input. Closing the popover returns focus to the filter button. Apply errors are announced.
+
+Drag the popover header to move it or its bottom corner to resize it. To use the keyboard, press Shift+Tab from the first control to focus the popover, then use the arrow keys to move it or Shift+arrow keys to resize it. Double-clicking the header or closing the popover restores its anchored position. Closing retains the resized dimensions.
+
+The [query editor documentation](?path=/docs/ok-fv-query-editor--docs) describes condition editing and keyboard interaction.

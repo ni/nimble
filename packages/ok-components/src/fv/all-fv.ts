@@ -12,6 +12,8 @@ import './filter-bar';
 import './master-detail-list-item';
 import './master-detail-list';
 import './multi-select';
+import './query-builder';
+import './query-editor';
 import './split-button';
 import './split-button-anchor';
 import './sticky-header';

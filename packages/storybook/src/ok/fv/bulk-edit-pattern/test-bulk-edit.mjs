@@ -146,12 +146,12 @@ try {
     await row(3).click({ modifiers: ['Shift'] });
     await page.getByRole('heading', { name: 'Edit — 3 rows' }).waitFor();
     await page.getByRole('textbox', { name: 'Search assets' }).fill('Precision DMM');
-    await page.getByText('20 records', { exact: true }).waitFor();
+    await page.locator('.table-footer').getByText('20 records', { exact: true }).waitFor();
     await page.getByRole('checkbox', { name: 'Select all rows', exact: true }).click();
     await page.getByRole('heading', { name: 'Edit — 22 rows' }).waitFor();
     await page.getByRole('checkbox', { name: 'Select all rows', exact: true }).click();
     await page.getByRole('heading', { name: 'Edit — 2 rows' }).waitFor();
-    await page.getByRole('combobox', { name: 'Filter by status', exact: true }).waitFor();
+    await page.locator('ok-fv-query-builder').getByRole('button', { name: 'Query', exact: true }).waitFor();
 
     await page.setViewportSize({ width: 900, height: 650 });
     const geometry = await page.locator('.bulk-edit-example').evaluate(el => {
