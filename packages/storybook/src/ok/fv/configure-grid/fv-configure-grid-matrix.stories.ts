@@ -1,6 +1,7 @@
 import type { Meta, StoryFn } from '@storybook/html-vite';
 import { html, type ViewTemplate } from '@ni/fast-element';
 import { waitForUpdatesAsync } from '@ni/nimble-components/dist/esm/testing/async-helpers';
+import { waitForEvent } from '@ni/nimble-components/dist/esm/utilities/testing/component';
 import type { Select } from '@ni/nimble-components/dist/esm/select';
 import { fvConfigureGridTag, type FvConfigureGrid } from '@ni/ok-components/dist/esm/fv/configure-grid';
 import { createMatrix, createMatrixThemeStory, sharedMatrixParameters } from '../../../utilities/matrix';
@@ -61,9 +62,11 @@ statesThemeMatrix.play = async ({ canvasElement }) => {
         }
     }
     await waitForUpdatesAsync();
+    const loaded: Promise<void>[] = [];
     for (const grid of canvasElement.querySelectorAll<FvConfigureGrid>(fvConfigureGridTag)) {
         const region = grid.region;
         if (grid.open && region) {
+            loaded.push(waitForEvent(region, 'loaded'));
             region.fixedPlacement = false;
             region.horizontalViewportLock = false;
             region.verticalViewportLock = false;
@@ -75,6 +78,8 @@ statesThemeMatrix.play = async ({ canvasElement }) => {
             region.update();
         }
     }
+    // Selects need the popovers to be laid out before choosing a dropdown position.
+    await Promise.all(loaded);
     await waitForUpdatesAsync();
     for (const grid of canvasElement.querySelectorAll<FvConfigureGrid>(`${fvConfigureGridTag}[data-state="Handle focus"]`)) {
         grid.shadowRoot!.querySelector<HTMLElement>('[data-part="handle"]')!.classList.add('pseudo-focus-visible');
@@ -82,4 +87,5 @@ statesThemeMatrix.play = async ({ canvasElement }) => {
     for (const grid of canvasElement.querySelectorAll<FvConfigureGrid>(`${fvConfigureGridTag}[data-state="Long options"]`)) {
         grid.shadowRoot!.querySelector<Select>('[data-part="select"]')!.open = true;
     }
+    await waitForUpdatesAsync();
 };
