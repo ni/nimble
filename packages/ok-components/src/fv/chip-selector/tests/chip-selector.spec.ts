@@ -336,6 +336,56 @@ describe('FvChipSelector', () => {
         error.remove();
     });
 
+    it('updates input ARIA relationships when referenced targets are added or replaced', async () => {
+        ({ element, connect, disconnect } = await setup());
+        element.setAttribute('aria-describedby', 'dynamic-description');
+        element.setAttribute('aria-errormessage', 'dynamic-error');
+        await connect();
+        await waitForUpdatesAsync();
+        const input = getRequiredElement<HTMLInputElement>('.chip-selector-input');
+        const description = document.createElement('span');
+        const error = document.createElement('span');
+        description.id = 'dynamic-description';
+        error.id = 'dynamic-error';
+        element.parentElement!.append(description, error);
+        await Promise.resolve();
+        expect(input.ariaDescribedByElements).toEqual([description]);
+        expect(input.ariaErrorMessageElements).toEqual([error]);
+
+        const replacement = document.createElement('span');
+        replacement.id = error.id;
+        error.replaceWith(replacement);
+        await Promise.resolve();
+        expect(input.ariaErrorMessageElements).toEqual([replacement]);
+        replacement.id = 'other-error';
+        await Promise.resolve();
+        expect(input.ariaErrorMessageElements ?? []).toEqual([]);
+        description.remove();
+        replacement.remove();
+    });
+
+    it('updates dynamic error references after reconnecting in a shadow root', async () => {
+        const result = await setup();
+        ({ element, connect, disconnect } = result);
+        const wrapper = document.createElement('div');
+        const root = wrapper.attachShadow({ mode: 'open' });
+        element.replaceWith(wrapper);
+        root.append(element);
+        element.ariaErrormessage = 'dynamic-error';
+        await connect();
+        await disconnect();
+        await connect();
+        const error = document.createElement('span');
+        root.append(error);
+        error.id = 'dynamic-error';
+        await Promise.resolve();
+        const input = getRequiredElement<HTMLInputElement>('.chip-selector-input');
+        expect(input.ariaErrorMessageElements).toEqual([error]);
+        error.remove();
+        await Promise.resolve();
+        expect(input.ariaErrorMessageElements ?? []).toEqual([]);
+    });
+
     it('adds a value by clicking an option in the menu', async () => {
         ({ element, connect, disconnect } = await setup());
         await connect();
@@ -845,7 +895,9 @@ describe('FvChipSelector', () => {
         expect(getRequiredElement<HTMLElement>('.chip-selector-field').textContent).toContain('Ready');
 
         element.optionItems = [{ value: 'r', label: 'Ready now' }];
+        await waitForUpdatesAsync();
         expect(element.formatValue(element.typedOptionKey('r'))).toBe('Ready now');
+        expect(getRequiredElement<HTMLElement>('.chip-selector-field').textContent).toContain('Ready now');
     });
 
     it('repositions the popup when a scroller inside an ancestor shadow root scrolls', async () => {

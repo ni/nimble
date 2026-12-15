@@ -1,0 +1,29 @@
+import { Canvas, Controls, Meta, Title } from '@storybook/addon-docs/blocks';
+import ComponentApisLink from '../../../docs/component-apis-link.mdx';
+import * as sliderStories from './th-slider.stories';
+
+<Meta of={sliderStories} />
+<Title of={sliderStories} />
+
+A Nimble-styled Th slider based on the FAST Foundation slider.
+Set `value-visible` to display a live value tooltip beside the thumb as it
+moves.
+
+RTL mirroring is not supported. The horizontal scale always increases from left
+to right; the vertical scale always increases from bottom to top, including in
+RTL containers.
+
+Provide an accessible name with `aria-label`, or reference a visible label with
+`aria-labelledby`. The `value` attribute sets the initial value; read the
+component's `value` property for the current value.
+Values outside the configured `min` and `max` are clamped to the range,
+including when the range changes. Invalid values use the native range input's
+default value.
+
+<Canvas of={sliderStories.slider} />
+
+## API
+
+<Controls of={sliderStories.slider} />
+
+<ComponentApisLink />

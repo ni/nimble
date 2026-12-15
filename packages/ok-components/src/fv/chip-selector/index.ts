@@ -111,6 +111,8 @@ export class FvChipSelector extends FoundationElement {
 
     private removeViewportListeners?: () => void;
 
+    private ariaReferenceObserver?: MutationObserver;
+
     /** @internal */
     public disabledChanged(): void {
         if (this.disabled) {
@@ -151,6 +153,7 @@ export class FvChipSelector extends FoundationElement {
 
     /** @internal */
     public ariaDescribedbyChanged(): void {
+        this.observeAriaReferences();
         DOM.queueUpdate(() => this.syncInputAriaReferences());
     }
 
@@ -161,6 +164,7 @@ export class FvChipSelector extends FoundationElement {
 
     /** @internal */
     public ariaErrormessageChanged(): void {
+        this.observeAriaReferences();
         DOM.queueUpdate(() => this.syncInputAriaReferences());
     }
 
@@ -206,6 +210,7 @@ export class FvChipSelector extends FoundationElement {
     public override connectedCallback(): void {
         super.connectedCallback();
         document.addEventListener('click', this.documentClickHandler);
+        this.observeAriaReferences();
         if (this.open) {
             this.openChanged();
         }
@@ -215,6 +220,7 @@ export class FvChipSelector extends FoundationElement {
     /** @internal */
     public override disconnectedCallback(): void {
         document.removeEventListener('click', this.documentClickHandler);
+        this.ariaReferenceObserver?.disconnect();
         this.removeViewportListeners?.();
         this.removeViewportListeners = undefined;
         super.disconnectedCallback();
@@ -509,6 +515,21 @@ export class FvChipSelector extends FoundationElement {
             this.activeOptionId = `${this.menuId}-option-create`;
         } else {
             this.activeOptionId = `${this.menuId}-option-${this.activeOptionIndex}`;
+        }
+    }
+
+    private observeAriaReferences(): void {
+        this.ariaReferenceObserver?.disconnect();
+        const root = this.getRootNode();
+        if (this.isConnected && (this.ariaDescribedby || this.ariaErrormessage)
+            && (root instanceof Document || root instanceof ShadowRoot)) {
+            this.ariaReferenceObserver ??= new MutationObserver(() => this.syncInputAriaReferences());
+            this.ariaReferenceObserver.observe(root, {
+                childList: true,
+                subtree: true,
+                attributes: true,
+                attributeFilter: ['id']
+            });
         }
     }
 

@@ -44,6 +44,7 @@ import { ChatConversationSection } from './ChatConversationSection';
 import { RectangleSection } from './RectangleSection';
 import { ExSection } from './Ex/ExSection';
 import { FvSection } from './Fv/FvSection';
+import { ThSection } from './Th/ThSection';
 
 export function App(): React.JSX.Element {
     const prefersColorSchemeDarkMediaQuery: MediaQueryList = window.matchMedia(
@@ -114,6 +115,7 @@ export function App(): React.JSX.Element {
                                 <RectangleSection />
                                 <FvSection />
                                 <ExSection />
+                                <ThSection />
                             </div>
                         </div>
                     </div>
