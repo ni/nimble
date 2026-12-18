@@ -4,9 +4,9 @@
     "net10.0": {
       "Microsoft.AspNetCore.App.Internal.Assets": {
         "type": "Direct",
-        "requested": "[10.0.15, )",
-        "resolved": "10.0.15",
-        "contentHash": "cineG7aU2cpo+CC5rDORY4bFRya0mlaULDpzQ+ncfG0tMyZlWATyVAo2P29i0hH40EElK5O204pjT4XEYALb6g=="
+        "requested": "[10.0.16, )",
+        "resolved": "10.0.16",
+        "contentHash": "DPMkjlJejSekXu0ytgotw4WJIEY4hfBAoFuj/sGHTRCEKLwAs/vLKx0KXyP7Id4f2Bek7hbOmdzDgyNiEQbR2A=="
       },
       "Microsoft.AspNetCore.Components.WebAssembly.Server": {
         "type": "Direct",
