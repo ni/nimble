@@ -13,6 +13,7 @@ import { componentDataNimble } from './component-data/nimble';
 import { componentDataSpright } from './component-data/spright';
 import { componentDataOkFv } from './component-data/ok/fv';
 import { componentDataOkTs } from './component-data/ok/ts';
+import { componentDataOkTh } from './component-data/ok/th';
 import { componentDataFuture } from './component-data/future';
 import {
     createUserSelectedThemeStory,
@@ -32,6 +33,7 @@ const components = [
     ...componentDataSpright,
     ...componentDataOkFv,
     ...componentDataOkTs,
+    ...componentDataOkTh,
     ...componentDataFuture,
 ] as const;
 

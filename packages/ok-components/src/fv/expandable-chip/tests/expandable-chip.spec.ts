@@ -101,6 +101,43 @@ describe('FvExpandableChip', () => {
         dialog.remove();
     });
 
+    it('resolves a controlled element created after the expanded update', async () => {
+        ({ element, disconnect } = await setup());
+        element.expanded = true;
+        await waitForUpdatesAsync();
+        const dialog = document.createElement('section');
+        dialog.id = 'status-editor';
+        document.body.append(dialog);
+        await Promise.resolve();
+        const button = element.shadowRoot!.querySelector('button')!;
+        expect(button.ariaControlsElements).toEqual([dialog]);
+
+        const replacement = document.createElement('section');
+        replacement.id = dialog.id;
+        dialog.replaceWith(replacement);
+        await Promise.resolve();
+        expect(button.ariaControlsElements).toEqual([replacement]);
+        replacement.id = 'different-editor';
+        await Promise.resolve();
+        expect(button.ariaControlsElements).toEqual([]);
+        replacement.remove();
+    });
+
+    it('observes for a delayed controlled element after reconnecting while expanded', async () => {
+        ({ element, disconnect } = await setup());
+        element.expanded = true;
+        const parent = element.parentElement!;
+        element.remove();
+        parent.append(element);
+        await waitForUpdatesAsync();
+        const dialog = document.createElement('section');
+        dialog.id = 'status-editor';
+        document.body.append(dialog);
+        await Promise.resolve();
+        expect(element.shadowRoot!.querySelector('button')!.ariaControlsElements).toEqual([dialog]);
+        dialog.remove();
+    });
+
     it('lets the host handle activation', async () => {
         ({ element, disconnect } = await setup());
         const clickSpy = jasmine.createSpy('click');

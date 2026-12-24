@@ -34,6 +34,8 @@ export class FvExpandableChip extends FoundationElement {
     @observable
     public buttonElement?: HTMLButtonElement;
 
+    private controlsObserver?: MutationObserver;
+
     /** @internal */
     public get removeButtonContent(): string {
         return itemRemoveLabel.getValueFor(this);
@@ -49,27 +51,54 @@ export class FvExpandableChip extends FoundationElement {
     public override connectedCallback(): void {
         super.connectedCallback();
         this.syncControlsRelationship();
+        this.observeControls();
+    }
+
+    /** @internal */
+    public override disconnectedCallback(): void {
+        this.controlsObserver?.disconnect();
+        super.disconnectedCallback();
     }
 
     /** @internal */
     public expandedChanged(): void {
-        // The controlled popover may only be rendered once opened, so resolve it again after render.
+        this.observeControls();
         DOM.queueUpdate(() => this.syncControlsRelationship());
     }
 
     /** @internal */
     public controlsChanged(): void {
         this.syncControlsRelationship();
+        this.observeControls();
     }
 
     /** @internal */
     public controlsElementChanged(): void {
         this.syncControlsRelationship();
+        this.observeControls();
     }
 
     /** @internal */
     public buttonElementChanged(): void {
         this.syncControlsRelationship();
+        this.observeControls();
+    }
+
+    private observeControls(): void {
+        this.controlsObserver?.disconnect();
+        const root = this.getRootNode();
+        // A consumer may render or replace the popover after FAST's queued updates.
+        if (this.isConnected && this.expanded && this.controls && !this.controlsElement
+            && this.buttonElement && 'ariaControlsElements' in this.buttonElement
+            && (root instanceof Document || root instanceof ShadowRoot)) {
+            this.controlsObserver ??= new MutationObserver(() => this.syncControlsRelationship());
+            this.controlsObserver.observe(root, {
+                childList: true,
+                subtree: true,
+                attributes: true,
+                attributeFilter: ['id']
+            });
+        }
     }
 
     private syncControlsRelationship(): void {
