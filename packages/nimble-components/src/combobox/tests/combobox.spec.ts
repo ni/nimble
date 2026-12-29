@@ -393,6 +393,76 @@ describe('Combobox', () => {
             expect(element.options[1]!.ariaSelected).toEqual('true');
         });
 
+        it('completes the first matching prefix without filtering inline options', async () => {
+            element.autocomplete = ComboboxAutocomplete.inline;
+            pageObject.setInputText('t');
+            await waitForUpdatesAsync();
+
+            expect(element.control.value).toBe('Two');
+            expect(element.control.selectionStart).toBe(1);
+            expect(element.control.selectionEnd).toBe(3);
+            expect(element.firstSelectedOption?.text).toBe('Two');
+            expect(pageObject.getFilteredOptions()).toEqual([
+                'One',
+                'Two',
+                'Three',
+                'Four'
+            ]);
+        });
+
+        it('navigates beyond the inline match and commits the highlighted option on Enter', async () => {
+            const thirdOption = element.options[2]!;
+            element.autocomplete = ComboboxAutocomplete.inline;
+            element.value = 'Two';
+            await waitForUpdatesAsync();
+            const changeEvent = jasmine.createSpy();
+            element.addEventListener('change', changeEvent);
+
+            pageObject.pressArrowDownKey(); // open dropdown
+            pageObject.pressArrowUpKey();
+            await waitForUpdatesAsync();
+            expect(element.firstSelectedOption?.text).toBe('One');
+            expect(element.control.value).toBe('One');
+            expect(element.value).toBe('Two');
+
+            pageObject.pressArrowDownKey();
+            pageObject.pressArrowDownKey();
+            await waitForUpdatesAsync();
+            expect(element.firstSelectedOption?.text).toBe('Three');
+            expect(element.control.getAttribute('aria-activedescendant')).toBe(
+                thirdOption.id
+            );
+            expect(changeEvent).not.toHaveBeenCalled();
+
+            pageObject.pressEnterKey();
+            expect(element.open).toBeFalse();
+            expect(element.value).toBe('Three');
+            expect(changeEvent).toHaveBeenCalledTimes(1);
+        });
+
+        it('allows navigation without an inline match and closes on Escape without committing', async () => {
+            element.autocomplete = ComboboxAutocomplete.inline;
+            element.value = 'Other';
+            await waitForUpdatesAsync();
+            const changeEvent = jasmine.createSpy();
+            element.addEventListener('change', changeEvent);
+
+            pageObject.pressArrowDownKey(); // open dropdown
+            pageObject.pressArrowDownKey();
+            await waitForUpdatesAsync();
+            expect(element.firstSelectedOption?.text).toBe('One');
+            expect(pageObject.isNoResultsLabelVisible()).toBeFalse();
+
+            element.dispatchEvent(
+                new KeyboardEvent('keydown', { key: 'Escape' })
+            );
+            expect(element.control.value).toBe('Other');
+            expect(element.open).toBeFalse();
+            await pageObject.clickAway();
+            expect(element.value).toBe('Other');
+            expect(changeEvent).not.toHaveBeenCalled();
+        });
+
         const filterOptionSuiteData = [
             {
                 name: ComboboxAutocomplete.inline

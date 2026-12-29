@@ -328,7 +328,7 @@ export class Combobox
             this.filter = '';
         }
 
-        const filter = this.filter.toLowerCase();
+        const filter = this.isAutocompleteList ? this.filter.toLowerCase() : '';
 
         this.filteredOptions = this._options.filter(
             o => o.text.toLowerCase().startsWith(filter) && !o.hidden
@@ -360,8 +360,12 @@ export class Combobox
             }
 
             if (this.isAutocompleteInline) {
-                if (this.filteredOptions.length > 0) {
-                    this.selectedOptions = [this.filteredOptions[0]!];
+                const prefix = this.filter.toLowerCase();
+                const match = this.filteredOptions.find(o =>
+                    o.text.toLowerCase().startsWith(prefix)
+                );
+                if (match) {
+                    this.selectedOptions = [match];
                     this.selectedIndex = this.options.indexOf(
                         this.firstSelectedOption
                     );
@@ -412,6 +416,10 @@ export class Combobox
                 }
 
                 if (this.open) {
+                    if (this.autocomplete === ComboboxAutocomplete.inline) {
+                        this.control.value = this.value;
+                        this.selectedIndex = this.findIndexOfValidOption(this.value);
+                    }
                     this.open = false;
                     break;
                 }
