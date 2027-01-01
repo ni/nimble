@@ -8,7 +8,7 @@
   <ItemGroup>
     <PackageReference Include="Microsoft.AspNetCore.Components.WebAssembly" Version="10.0.16" />
     <PackageReference Include="Microsoft.AspNetCore.Components.WebAssembly.DevServer" Version="10.0.16" PrivateAssets="all" />
-    <PackageReference Include="AspNetCore.SassCompiler" Version="1.108.1" />
+    <PackageReference Include="AspNetCore.SassCompiler" Version="1.109.0" />
   </ItemGroup>
 
   <ItemGroup>
