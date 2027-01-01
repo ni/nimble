@@ -4,9 +4,9 @@
     "net10.0": {
       "AspNetCore.SassCompiler": {
         "type": "Direct",
-        "requested": "[1.108.1, )",
-        "resolved": "1.108.1",
-        "contentHash": "aig2WyB48sKNW896wxH70W0D2TJl8BPyie/UYTB2uPuag91GN/0zimIeeBoD71vO+572jcclOK2reHa7sSStjw=="
+        "requested": "[1.109.0, )",
+        "resolved": "1.109.0",
+        "contentHash": "wkixJkdsiMqCUde1HLnVSFtAlC1cC2OuCuIlLObRneI9G7LZgzFAJSEcBB6XbcKY9a7NjiRVE/TAMQMpzVT85g=="
       },
       "Microsoft.AspNetCore.App.Internal.Assets": {
         "type": "Direct",
@@ -93,7 +93,7 @@
       "demo.shared": {
         "type": "Project",
         "dependencies": {
-          "AspNetCore.SassCompiler": "[1.108.1, )",
+          "AspNetCore.SassCompiler": "[1.109.0, )",
           "NI.CSharp.Analyzers": "[2.0.35, )",
           "NimbleBlazor": "[1.0.0, )",
           "OkBlazor": "[1.0.0, )",
